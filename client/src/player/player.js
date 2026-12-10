@@ -8,6 +8,7 @@ import { locked } from '../input/pointer-lock.js';
 import { SWING_DUR } from './targeting.js';
 import { BOW_SHOOT_DUR } from '../combat/arrows.js';
 import { playTone } from '../audio/sound.js';
+import { MAX_FLY_Y } from '../../../shared/config/world.mjs';
 import { wsBroadcastMove } from '../net/websocket.js';
 import { animateCharacter, poseFor } from '../media/visuals/index.js';
 
@@ -94,7 +95,7 @@ export function updatePlayer(dt) {
     p.y += player.vel.y * dt;
     if (playerOverlaps()) { p.y -= player.vel.y * dt; }
 
-    p.y = Math.max(0, Math.min(40, p.y));
+    p.y = Math.max(0, Math.min(MAX_FLY_Y, p.y));
 
   } else {
     // ── WALK / SWIM MODE ──

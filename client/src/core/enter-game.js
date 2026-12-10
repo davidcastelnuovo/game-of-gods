@@ -2,7 +2,7 @@ import { state } from './state.js';
 import { camera, scene } from '../render/scene.js';
 import { setupSky } from '../render/sky.js';
 import { setOcean, world } from '../world/world-store.js';
-import { SEA_LEVEL, SEA_SURFACE, isSeaWorld } from '../../../shared/config/world.mjs';
+import { SEA_LEVEL, SEA_SURFACE, isSeaWorld, MAX_FLY_Y } from '../../../shared/config/world.mjs';
 import { ARCHIPELAGO } from '../../../shared/config/islands.mjs';
 import { archipelagoSpawn } from '../../../shared/world/archipelago.mjs';
 import { EYE, player } from '../player/player.js';
@@ -84,9 +84,8 @@ export async function enterGame(worldData, inviteCode) {
 }
 
 // Highest solid (non-water) block of a column, or -1.
-const MAX_SPAWN_SCAN = 128;
 function topBlockAt(x, z) {
-  for (let y = MAX_SPAWN_SCAN; y >= 1; y--) {
+  for (let y = MAX_FLY_Y; y >= 1; y--) {
     const info = world.get(`${x}|${y}|${z}`);
     if (info && info.id !== 'water') return y;
   }

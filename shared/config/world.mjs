@@ -13,3 +13,7 @@ export const SEABED = 0;
 /** World types whose open sea is implicit (the live sea, not water blocks). */
 export const SEA_WORLD_TYPES = ['cyclades'];
 export const isSeaWorld = (type) => SEA_WORLD_TYPES.includes(type);
+
+/** Flight ceiling and top of the spawn scan. Must stay above the tallest generated peak
+ *  (Paros reaches ~62) and inside the camera far plane (400) / sky radius (380). */
+export const MAX_FLY_Y = 160;
