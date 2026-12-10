@@ -1,22 +1,19 @@
 /**
  * A settlement: whitewashed houses packed along cobbled alleys around a centre,
- * a blue-domed chapel, a windmill on the nearest rise, and a harbour if it has one.
+ * its church, a windmill on the nearest rise, and a harbour if it has one.
+ * What gets built per settlement type is data in shared/config/settlements.mjs.
  */
 import { SEA_LEVEL } from '../../config/world.mjs';
+import { SETTLEMENT_STYLES } from '../../config/settlements.mjs';
+import { blueprint } from '../../config/blueprints/index.mjs';
 import { idx, isLand, groundAt, setColumn, eachInRadius } from '../grid.mjs';
 import { rng } from '../noise.mjs';
+import { facingRotation, rotationToward, cornerForCentre } from '../blueprint.mjs';
 import { buildHouse } from './house.mjs';
-import { buildChapel } from './chapel.mjs';
-import { buildWindmill } from './windmill.mjs';
+import { buildOnLand } from './footprint.mjs';
 import { buildHarbor } from './harbor.mjs';
-
-const STYLE = {
-  port:     { density: 1.0, tiled: 0.25, floorsMax: 2 },
-  fishing:  { density: 0.9, tiled: 0.15, floorsMax: 2 },
-  mountain: { density: 1.2, tiled: 0.05, floorsMax: 2 },
-  village:  { density: 0.8, tiled: 0.2,  floorsMax: 1 },
-  marina:   { density: 0.6, tiled: 0.3,  floorsMax: 1 },
-};
+import { seaDirection } from './sea-direction.mjs';
+import { gradeSite } from './grade.mjs';
 
 function alleys(g, cx, cz, radius) {
   eachInRadius(g, cx, cz, radius, (x, z) => {
@@ -25,47 +22,59 @@ function alleys(g, cx, cz, radius) {
   });
 }
 
-function houses(g, s, cx, cz, r) {
-  const style = STYLE[s.type] || STYLE.village;
-  const target = Math.round(s.radius * s.radius * 0.18 * style.density);
+/**
+ * Pack houses from the centre outward: every column in the radius is a candidate,
+ * nearest first (with a little seeded jitter), so the village grows as one dense
+ * cluster of alleys instead of scattered houses.
+ */
+function houses(g, s, style, cx, cz, r) {
+  const target = Math.round(s.radius * s.radius * 0.14 * style.density);
+  const spots = [];
+  eachInRadius(g, cx, cz, s.radius, (x, z, d) => spots.push({ x, z, k: d + r() * 2.5 }));
+  spots.sort((a, b) => a.k - b.k);
   let built = 0;
-  for (let attempt = 0; attempt < target * 25 && built < target; attempt++) {
-    const a = r() * Math.PI * 2, d = Math.sqrt(r()) * s.radius;
-    const w = 3 + Math.floor(r() * 3), dd = 3 + Math.floor(r() * 3);
-    const x0 = Math.round(cx + Math.cos(a) * d - w / 2), z0 = Math.round(cz + Math.sin(a) * d - dd / 2);
-    if (buildHouse(g, x0, z0, w, dd, r, { faceX: cx, faceZ: cz, tiled: style.tiled, floorsMax: style.floorsMax })) built++;
+  for (const p of spots) {
+    if (built >= target) break;
+    if (!isLand(g, p.x, p.z) || g.reserved[idx(g, p.x, p.z)]) continue;
+    if (buildHouse(g, p.x, p.z, r, { houses: style.houses, faceX: cx, faceZ: cz })) built++;
   }
 }
 
-function chapel(g, s, cx, cz, r) {
-  for (let attempt = 0; attempt < 60; attempt++) {
-    const a = r() * Math.PI * 2, d = s.radius * (0.3 + r() * 0.7);
-    if (buildChapel(g, Math.round(cx + Math.cos(a) * d), Math.round(cz + Math.sin(a) * d))) return;
+/** The settlement's church, near the centre with its door toward it. */
+function church(g, s, style, cx, cz, r) {
+  const bp = blueprint(style.church);
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const a = r() * Math.PI * 2, d = s.radius * (0.2 + r() * 0.8);
+    const x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+    const rot = rotationToward(x, z, cx, cz);
+    const [x0, z0] = cornerForCentre(bp, x, z, rot);
+    if (buildOnLand(g, bp, x0, z0, { rot, margin: 1, foundation: 'marble' })) return;
   }
 }
 
 /** Windmill on the highest buildable spot just outside the village, sails toward the sea. */
 function windmill(g, s, cx, cz) {
-  let best = null;
+  const spots = [];
   eachInRadius(g, cx, cz, s.radius + 8, (x, z, d) => {
-    if (d < s.radius * 0.7 || !isLand(g, x, z)) return;
-    const h = groundAt(g, x, z);
-    if (!best || h > best.h) best = { x, z, h };
+    if (d >= s.radius * 0.7 && isLand(g, x, z)) spots.push({ x, z, h: groundAt(g, x, z) });
   });
-  if (!best) return;
-  const sea = [[1, 0], [-1, 0], [0, 1], [0, -1]].reduce((acc, dir) => {
-    let n = 0; while (n < 40 && isLand(g, best.x + dir[0] * n, best.z + dir[1] * n)) n++;
-    return n < acc.n ? { n, dir } : acc;
-  }, { n: Infinity, dir: [1, 0] });
-  buildWindmill(g, best.x, best.z, sea.dir);
+  spots.sort((a, b) => b.h - a.h || a.x - b.x || a.z - b.z);
+  const bp = blueprint('windmill');
+  for (const p of spots.slice(0, 30)) {
+    const rot = facingRotation(...seaDirection(g, p.x, p.z));
+    const [x0, z0] = cornerForCentre(bp, p.x, p.z, rot);
+    if (buildOnLand(g, bp, x0, z0, { rot, maxSlope: 3 })) return;
+  }
 }
 
 export function buildSettlement(g, isl, s, seed) {
   const cx = isl.center[0] + s.at[0], cz = isl.center[1] + s.at[1];
+  const style = SETTLEMENT_STYLES[s.type] || SETTLEMENT_STYLES.village;
   const r = rng(seed);
-  if (s.harbor) buildHarbor(g, s, cx, cz, r);
-  if (s.church) chapel(g, s, cx, cz, r);
-  houses(g, s, cx, cz, r);
+  gradeSite(g, cx, cz, s.radius, style.grade);
+  if (s.harbor && style.harbor) buildHarbor(g, s, style.harbor, cx, cz, r);
+  if (s.church) church(g, s, style, cx, cz, r);
+  houses(g, s, style, cx, cz, r);
   if (s.windmill) windmill(g, s, cx, cz);
   alleys(g, cx, cz, s.radius);
 }

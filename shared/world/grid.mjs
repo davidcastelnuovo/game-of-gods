@@ -63,3 +63,6 @@ export function distanceToSea(g, x, z, max = 4) {
   }
   return max + 1;
 }
+
+/** The four compass steps in the grid plane. */
+export const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
