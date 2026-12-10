@@ -5794,6 +5794,8 @@ const _inviteFromURL = _urlParams.get('invite');
 
 // ── API helper ─────────────────────────────────────────
 async function api(method, urlPath, body) {
+  // גרסת ארטיפקט (בלי שרת): artifact/local-api.js מממש את אותם נתיבים מקומית
+  if (window.GOG_LOCAL_API) return window.GOG_LOCAL_API(method, urlPath, body);
   const headers = { 'Content-Type': 'application/json' };
   if (currentUser?.token) headers['Authorization'] = 'Bearer ' + currentUser.token;
   const res = await fetch(urlPath, {
@@ -6674,6 +6676,7 @@ function userColorFromId(id) {
 
 // ── WebSocket ──────────────────────────────────────────
 function connectWS(worldId, inviteCode) {
+  if (window.GOG_LOCAL_API) return; // אין מולטיפלייר בגרסת ארטיפקט
   if (gameWs) { try { gameWs.close(); } catch {} }
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   const ws = new WebSocket(`${proto}://${location.host}/ws`);
@@ -6878,6 +6881,8 @@ function spawnCreatureAt(emoji, x, y, z) {
 
 async function saveWorldNow(silent) {
   if (!currentWorld || !isOwner) return;
+  // לא לשמור באמצע טעינת עולם: serializeWorld היה מחזיר עולם חלקי ומוחק את השאר
+  if (document.getElementById('loadBar')?.style.display === 'block') return;
   try {
     await api('PUT', `/api/worlds/${currentWorld.id}/save`, { blocks: serializeWorld() });
     const sb = document.getElementById('saveBtn');
@@ -9229,6 +9234,12 @@ function initAuth() {
   document.getElementById('gameOverExitBtn').addEventListener('click', _exitToMenu);
 
   // ── Show initial screen ──
+  // גרסת ארטיפקט: אין חשבונות — נכנסים ישר לבחירת עולם
+  if (window.GOG_LOCAL_API) {
+    currentUser = { token: 'local', userId: 'local', id: 'local', username: 'שחקן' };
+    afterLogin();
+    return;
+  }
   document.getElementById('loginScreen').style.display = 'flex';
 }
 
