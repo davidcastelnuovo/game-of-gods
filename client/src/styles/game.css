@@ -17,7 +17,9 @@ body { overflow:hidden; background:#87CEEB; font-family:'Courier New',monospace;
   font-size:19px; color:#fff; gap:1px; transition:all .12s;
   user-select:none;
 }
-.tb span { font-size:8px; opacity:.9; }
+.tb { background-size:cover; image-rendering:pixelated; justify-content:flex-end; overflow:hidden; }
+.tb span { font-size:8px; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; padding:1px 0; background:rgba(0,0,0,.55); text-shadow:0 1px 1px #000; }
+.libGroupTitle { flex-basis:100%; margin:8px 0 2px; color:#FFD700; font-size:12px; font-weight:bold; border-bottom:1px solid rgba(255,215,0,.3); }
 .tb:hover { border-color:#FFD700; transform:scale(1.1); }
 .tb.sel { border-color:#FFD700; background:#555; box-shadow:0 0 10px #FFD700; transform:scale(1.13); }
 #overlay {

@@ -1,6 +1,6 @@
 /** Aegean blue: church domes, doors and shutters. */
 import { RAMPS } from '../../palette.js';
-import { noiseFill, courses, blotches, bevel, band } from '../painters.js';
+import { noiseFill, courses, blotches, bevel, band, planks } from '../painters.js';
 import { shade, fromRamp } from '../color.js';
 import { hash2 } from '../noise.js';
 
@@ -20,13 +20,7 @@ export const blue_dome = {
 /** Painted plank door with a white frame. */
 export const blue_door = {
   all: (s) => {
-    const plank = s.size / 4;
-    s.each((x, y) => {
-      const p = Math.floor(x / plank);
-      const seam = x % plank === 0;
-      const base = fromRamp(RAMPS.aegeanBlue, hash2(p, 0, 52));
-      return seam ? shade(base, 0.7) : shade(base, 0.92 + 0.14 * hash2(x, y, 53));
-    });
+    planks(s, RAMPS.aegeanBlue, { count: 4, seed: 52 });
     band(s, 0, 2, (x, y) => fromRamp(RAMPS.whitewash, hash2(x, y, 54)));
     band(s, s.size - 2, s.size, (x, y) => fromRamp(RAMPS.whitewash, hash2(x, y, 55)));
   },
