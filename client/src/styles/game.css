@@ -10,11 +10,6 @@ body { overflow:hidden; background:#87CEEB; font-family:'Courier New',monospace;
 }
 #crosshair::before { width:2px; height:100%; left:50%; transform:translateX(-50%); }
 #crosshair::after  { width:100%; height:2px; top:50%; transform:translateY(-50%); }
-#hud {
-  position:fixed; top:10px; left:0; right:0; text-align:center;
-  color:#FFD700; font-size:1.3rem; text-shadow:2px 2px #000;
-  pointer-events:none; z-index:5;
-}
 .tb {
   width:54px; height:54px; border:3px solid #555; border-radius:8px;
   cursor:pointer; display:flex; flex-direction:column;
@@ -465,36 +460,6 @@ body { overflow:hidden; background:#87CEEB; font-family:'Courier New',monospace;
   padding:8px 12px; display:none; line-height:1.7; color:#ffd700;
 }
 
-/* ── Stats HUD Bar ── */
-#statsBar {
-  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-  z-index: 10; display: none;
-  background: rgba(10,8,4,0.88);
-  box-shadow: 0 0 0 2px #1a1200, 0 0 0 4px #b8860b, 0 0 0 6px #1a1200;
-  border-radius: 4px; padding: 6px 16px;
-  gap: 18px; align-items: center; direction: rtl;
-  font-family: 'Press Start 2P', monospace;
-}
-.statItem {
-  display: flex; align-items: center; gap: 5px;
-}
-.statIcon { font-size: 0.9rem; }
-.statLabel {
-  color: #c8b89a; font-size: 0.45rem; text-transform: uppercase;
-}
-.statVal {
-  color: #ffd700; font-size: 0.55rem; min-width: 28px; text-align: center;
-  font-weight: bold;
-}
-.statBarBg {
-  width: 70px; height: 10px; background: #2a1a0a;
-  border: 2px solid #5a3a10; border-radius: 2px; overflow: hidden;
-}
-.statBarFill {
-  height: 100%; background: linear-gradient(to right, #ff2222, #ff4444);
-  transition: width 0.3s;
-}
-
 /* ── Lib Panel Close Button ── */
 #libCloseBtn {
   flex-shrink: 0; z-index: 20;
@@ -540,44 +505,6 @@ body { overflow:hidden; background:#87CEEB; font-family:'Courier New',monospace;
 .modeDesc {
   font-family: 'Nunito', sans-serif; font-size: .82rem; color: #c8b89a;
   line-height: 1.7; direction: rtl;
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   GAME MODE HUD
-═══════════════════════════════════════════════════════════════ */
-#gameModeHUD {
-  position: fixed; top: 50px; left: 50%; transform: translateX(-50%);
-  z-index: 12; display: flex; gap: 14px; align-items: center;
-  background: rgba(245,240,232,.92); border: 2px solid #1a6bb5; border-radius: 10px;
-  padding: 6px 16px; font-family: 'Cinzel', 'Press Start 2P', serif;
-  box-shadow: 0 4px 20px rgba(0,80,180,.25), 0 2px 8px rgba(0,0,0,.3);
-}
-#gmStageBar {
-  display: flex; align-items: center; gap: 6px;
-  color: #1a6bb5; font-size: .6rem;
-  border-right: 1px solid #8ab4d4; padding-right: 12px;
-}
-#gmPowerBar, #gmBelieversBar {
-  display: flex; align-items: center; gap: 5px;
-}
-.gmBarLabel { color: #c8a840; font-size: .45rem; white-space: nowrap; }
-.gmBarTrack {
-  width: 80px; height: 10px; background: rgba(0,0,0,.6);
-  border: 1px solid #7a5800; border-radius: 3px; overflow: hidden;
-}
-.gmBarFill {
-  height: 100%; background: linear-gradient(to right, #ff6600, #ffd700);
-  transition: width .3s; border-radius: 2px;
-}
-.gmBarVal { color: #fff; font-size: .5rem; min-width: 24px; text-align: center; }
-#gmWaveInfo {
-  display: flex; align-items: center; gap: 6px;
-  color: #ff6666; font-size: .5rem;
-  border-left: 1px solid #5a4a20; padding-left: 12px;
-}
-#gmVillagerCount {
-  color: #88cc66; font-size: .5rem;
-  border-left: 1px solid #5a4a20; padding-left: 12px;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -1099,18 +1026,23 @@ body { overflow:hidden; background:#87CEEB; font-family:'Courier New',monospace;
   font-family: 'Cinzel Decorative', serif !important;
 }
 
-/* ═══ CYCLADES WAVE BAR ═══════════════════════════════════════════════════════ */
-.gmBarFill {
-  height: 100%; background: linear-gradient(to right, #0096c7, #1a6bb5) !important;
-  transition: width .3s; border-radius: 2px;
-}
-.gmBarLabel { color: #1a6bb5 !important; }
-.gmBarVal   { color: #1a3a5c !important; }
-#gmWaveInfo { color: #c9184a !important; border-left-color: #8ab4d4 !important; }
-#gmVillagerCount { color: #1a6bb5 !important; border-left-color: #8ab4d4 !important; }
-
 /* ── גרסת ארטיפקט: אין חשבונות והזמנות ── */
 html.gog-artifact #inviteBtn,
 html.gog-artifact #logoutBtn,
 html.gog-artifact .inviteRow,
 html.gog-artifact #worldSelectScreen .gpDivider { display: none !important; }
+
+/* ── HUD: בר מאמינים אחד ── */
+#believersBar {
+  position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  display: none; align-items: center; gap: 8px; z-index: 6; pointer-events: none;
+  padding: 5px 12px; border-radius: 999px; background: rgba(0, 0, 0, .28);
+  color: #fff; font: 700 14px/1 'Heebo', 'Nunito', sans-serif; text-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+#believersBar .bbIcon { font-size: 15px; }
+#believersBar .bbTrack { width: clamp(90px, 22vw, 180px); height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; }
+#believersBar .bbFill { height: 100%; width: 0; background: #ffd54f; transition: width .4s ease; }
+#believersBar .bbVal { min-width: 2ch; text-align: start; }
+#believersBar .bbLife { position: absolute; left: 14px; right: 14px; bottom: -5px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.2); opacity: 0; transition: opacity .3s; }
+#believersBar .bbLife.hurt { opacity: 1; }
+#believersBar .bbLifeFill { height: 100%; width: 100%; background: #ff5252; transition: width .2s; }

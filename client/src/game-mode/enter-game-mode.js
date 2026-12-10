@@ -9,7 +9,7 @@ import { _clearWorld } from '../world/persistence.js';
 import { genGameWorld } from './world-gen.js';
 import { spawnVillager, villagers } from './villagers.js';
 import { gmMonsters } from './monsters.js';
-import { initGameModeState, updateGameModeHUD } from './game-mode.js';
+import { initGameModeState } from './game-mode.js';
 import { applyGodPassive } from '../gods/passives.js';
 
 // ── Enter Game Mode ──────────────────────────────────────────
@@ -92,8 +92,7 @@ export async function enterGameMode() {
   gmMonsters.length = 0;
 
   // Show game mode HUD, hide canvas-specific buttons
-  document.getElementById('gameModeHUD').style.display = 'flex';
-  document.getElementById('statsBar').style.display = 'flex';
+  document.getElementById('believersBar').style.display = 'flex';
   document.getElementById('exitGameBtn').style.display = 'block';
   document.getElementById('menuToggleBtn').style.display = 'block';
   document.getElementById('saveBtn').style.display = 'none';
@@ -108,9 +107,7 @@ export async function enterGameMode() {
   state.playerHP = 100; state.playerMaxHP = 100;
   state.playerBelievers = 0; state.playerGold = 0; state.playerDivinity = 0;
   updateStatsHUD();
-  updateGameModeHUD();
 
-  document.getElementById('hud').textContent = `⚔️ ${fakeWorldData.name}`;
   updateCostumeHUD();
 
   // Show overlay to start

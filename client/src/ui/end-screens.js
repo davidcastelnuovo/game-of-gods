@@ -27,7 +27,7 @@ export function _showVictoryScreen() {
     stats.innerHTML = _buildStatRows([
       ['🏆 שלבים שהושלמו', GM_STAGES.length + '/' + GM_STAGES.length],
       ['👹 מפלצות שהוכנעו', state.gmState?.totalKills ?? 0],
-      ['🙏 מאמינים שנצברו', state.gmState?.believers ?? 0],
+      ['🙏 מאמינים שנצברו', state.playerBelievers],
       ['⚡ כוח שנותר', Math.round(state.gmState?.power ?? 0) + '%'],
       ['⏱️ זמן משחק', _fmtTime(elapsed)],
       ['🏘️ כפריים ששרדו', villagers.filter(v => v.alive).length],
@@ -47,7 +47,7 @@ export function _showGameOverScreen() {
     stats.innerHTML = _buildStatRows([
       ['⚔️ שלב שהגעת אליו', (state.gmState?.stage ?? 0) + 1 + '/' + GM_STAGES.length],
       ['👹 מפלצות שהוכנעו', state.gmState?.totalKills ?? 0],
-      ['🙏 מאמינים שנצברו', state.gmState?.believers ?? 0],
+      ['🙏 מאמינים שנצברו', state.playerBelievers],
       ['⏱️ זמן שרידה', _fmtTime(elapsed)],
     ]);
   }

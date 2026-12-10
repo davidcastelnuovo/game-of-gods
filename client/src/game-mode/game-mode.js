@@ -2,7 +2,7 @@ import { state } from '../core/state.js';
 import { player } from '../player/player.js';
 import { playTone } from '../audio/sound.js';
 import { showInfo } from '../ui/info.js';
-import { damagePlayer } from '../ui/library-cards.js';
+import { addBelievers, damagePlayer } from '../ui/library-cards.js';
 import { killVillager, updateVillagers, villagers } from './villagers.js';
 import { _spawnAcidSpit, _updateAcidProjectiles, gmMonsters, spawnGMMonster } from './monsters.js';
 import { _showGameOverScreen, _showStageAnnouncement, _showVictoryScreen } from '../ui/end-screens.js';
@@ -45,7 +45,6 @@ export function initGameModeState() {
   return {
     power: 100,
     maxPower: 100,
-    believers: 0,
     stage: 0,
     wave: 0,
     waveTimer: 0,
@@ -58,40 +57,6 @@ export function initGameModeState() {
     totalKills: 0,
     startTime: Date.now(),   // for elapsed time tracking
   };
-}
-
-export function updateGameModeHUD() {
-  if (!state.gmState) return;
-  const pf = document.getElementById('gmPowerFill');
-  const pv = document.getElementById('gmPowerVal');
-  const bv = document.getElementById('gmBelieversVal');
-  const st = document.getElementById('gmStageText');
-  const wt = document.getElementById('gmWaveText');
-  const ec = document.getElementById('gmEnemyCount');
-  const vc = document.getElementById('gmVillagerVal');
-
-  if (pf) pf.style.width = Math.max(0, (state.gmState.power / state.gmState.maxPower) * 100) + '%';
-  if (pv) pv.textContent = Math.round(state.gmState.power);
-  if (bv) bv.textContent = state.gmState.believers;
-  if (st) {
-    const stage = GM_STAGES[state.gmState.stage];
-    st.textContent = stage ? `שלב ${state.gmState.stage+1} — ${stage.name}` : 'ניצחון!';
-  }
-  if (wt) {
-    const stage = GM_STAGES[state.gmState.stage];
-    const totalWaves = stage ? stage.waves.length : 0;
-    wt.textContent = `גל ${Math.min(state.gmState.wave+1, totalWaves)}/${totalWaves}`;
-  }
-  if (ec) ec.textContent = '👹 ' + gmMonsters.filter(m => m.hp > 0).length;
-  if (vc) vc.textContent = villagers.filter(v => v.alive).length;
-
-  // Power bar color
-  if (pf) {
-    const pct = state.gmState.power / state.gmState.maxPower;
-    if (pct > 0.5) pf.style.background = 'linear-gradient(to right, #ff8800, #ffd700)';
-    else if (pct > 0.25) pf.style.background = 'linear-gradient(to right, #ff6600, #ff9900)';
-    else pf.style.background = 'linear-gradient(to right, #cc2222, #ff4444)';
-  }
 }
 
 export function updateGameMode(dt) {
@@ -223,7 +188,7 @@ export function updateGameMode(dt) {
       // Reward: more believers if monster was threatening villagers
       const nearVillager = m._gmTargetVillager && m._gmTargetVillager.alive;
       const baseReward = nearVillager ? 5 : 2;
-      state.gmState.believers += baseReward;
+      addBelievers(baseReward);
       state.gmState.power = Math.min(state.gmState.maxPower, state.gmState.power + 3);
       // Mark nearby villagers as "saved"
       if (nearVillager) {
@@ -246,12 +211,12 @@ export function updateGameMode(dt) {
     const aliveV = villagers.filter(v => v.alive).length;
     if (aliveV > 0) {
       const bonus = aliveV * 2;
-      state.gmState.believers += bonus;
+      addBelievers(bonus);
       showInfo(`🏘️ +${bonus} מאמינים מ-${aliveV} כפריים שנשארו בחיים!`, '#88cc66', 3000);
     }
 
     if (state.gmState.wave >= stage.waves.length) {
-      state.gmState.believers += stage.reward.believers;
+      addBelievers(stage.reward.believers);
       state.gmState.power = Math.min(state.gmState.maxPower, state.gmState.power + stage.reward.power);
       state.gmState.stage++;
       state.gmState.wave = 0;
@@ -281,7 +246,6 @@ export function updateGameMode(dt) {
     _showGameOverScreen();
   }
 
-  updateGameModeHUD();
 }
 
 // ── Monster hits villager ──

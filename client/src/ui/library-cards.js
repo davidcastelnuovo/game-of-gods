@@ -1,3 +1,4 @@
+import { BELIEVER_MILESTONES } from '../config/hud.js';
 import { state } from '../core/state.js';
 import { SZ } from '../world/world-store.js';
 import { hasBlock, setBlock } from '../world/instanced-blocks.js';
@@ -116,10 +117,6 @@ export function updateCostumeHUD() {
   if (armor)  parts.push(armor.e);
   if (weapon) parts.push(weapon.e);
   if (tool)   parts.push(tool.e);
-  const hudEl = document.getElementById('hud');
-  if (state.currentWorld) {
-    hudEl.textContent = `⚡ ${state.currentWorld.name}  ${parts.join(' ')}`;
-  }
   updateFPWeapon();    // נשק על ידי המצלמה (מבט ראשון)
   updateBodyWeapon();  // נשק על גוף הדמות (מבט שלישי)
   // Rebuild body to reflect armor/costume visually
@@ -166,23 +163,17 @@ state.playerGold = 0;
 state.playerDivinity = 0;
 
 export function updateStatsHUD() {
-  const hpPct = Math.max(0, Math.min(100, (state.playerHP / state.playerMaxHP) * 100));
-  const hpBar = document.getElementById('hpBar');
-  const hpVal = document.getElementById('hpVal');
-  if (hpBar) hpBar.style.width = hpPct + '%';
-  if (hpVal) hpVal.textContent = Math.round(state.playerHP);
-  // Color HP bar based on health
-  if (hpBar) {
-    if (hpPct > 60) hpBar.style.background = 'linear-gradient(to right, #22cc22, #44ff44)';
-    else if (hpPct > 30) hpBar.style.background = 'linear-gradient(to right, #ccaa00, #ffdd22)';
-    else hpBar.style.background = 'linear-gradient(to right, #cc2222, #ff4444)';
-  }
-  const bv = document.getElementById('believersVal');
-  if (bv) bv.textContent = state.playerBelievers;
-  const gv = document.getElementById('goldVal');
-  if (gv) gv.textContent = state.playerGold;
-  const dv = document.getElementById('divinityVal');
-  if (dv) dv.textContent = state.playerDivinity;
+  // מאמינים: מספר + בר עד היעד הבא (config/hud.js)
+  const n = state.playerBelievers;
+  const next = BELIEVER_MILESTONES.find(m => m > n) ?? n;
+  const prev = [...BELIEVER_MILESTONES].reverse().find(m => m <= n) ?? 0;
+  const pct = next > prev ? ((n - prev) / (next - prev)) * 100 : 100;
+  document.getElementById('believersVal').textContent = n;
+  document.getElementById('believersFill').style.width = pct + '%';
+  // חיים: קו דק שמופיע רק כשהשחקן פגוע
+  const hp = Math.max(0, Math.min(1, state.playerHP / state.playerMaxHP));
+  document.getElementById('lifeLine').classList.toggle('hurt', hp < 1);
+  document.getElementById('lifeFill').style.width = hp * 100 + '%';
 }
 
 export function addGold(n) { state.playerGold += n; updateStatsHUD(); }

@@ -82,8 +82,7 @@ export async function enterGame(worldData, inviteCode) {
   document.getElementById('exitGameBtn').style.display = 'block';
   document.getElementById('onlinePlayers').style.display = 'block';
   document.getElementById('menuToggleBtn').style.display = 'block';
-  document.getElementById('statsBar').style.display = 'flex';
-  document.getElementById('gameModeHUD').style.display = 'none';
+  document.getElementById('believersBar').style.display = 'flex';
   updateOnlinePlayersHUD();
 
   // Reset game stats
@@ -92,7 +91,6 @@ export async function enterGame(worldData, inviteCode) {
   updateStatsHUD();
 
   // Update HUD title (with costume emojis if equipped)
-  document.getElementById('hud').textContent = `⚡ ${worldData.name}`;
   updateCostumeHUD();
 
   // Connect WebSocket

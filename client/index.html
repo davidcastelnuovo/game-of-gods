@@ -175,29 +175,6 @@
 </div>
 
 <!-- ── GAME MODE HUD ───────────────────────────────────── -->
-<div id="gameModeHUD" style="display:none">
-  <div id="gmStageBar">
-    <span id="gmStageIcon">⚔️</span>
-    <span id="gmStageText">שלב 1 — הגן על הכפר</span>
-  </div>
-  <div id="gmPowerBar">
-    <div class="gmBarLabel">⚡ כוח אלוהי</div>
-    <div class="gmBarTrack"><div class="gmBarFill" id="gmPowerFill" style="width:100%"></div></div>
-    <span class="gmBarVal" id="gmPowerVal">100</span>
-  </div>
-  <div id="gmBelieversBar">
-    <div class="gmBarLabel">🙏 מאמינים</div>
-    <span class="gmBarVal" id="gmBelieversVal">0</span>
-  </div>
-  <div id="gmWaveInfo">
-    <span id="gmWaveText">גל 1/5</span>
-    <span id="gmEnemyCount">👹 0</span>
-  </div>
-  <div id="gmVillagerCount">
-    <span>🏘️ כפריים: </span><span id="gmVillagerVal">0</span>
-  </div>
-</div>
-
 <!-- ── IN-GAME HUD EXTRAS ──────────────────────────────── -->
 
 <!-- Dropdown menu for left-side buttons -->
@@ -212,28 +189,12 @@
   </div>
 </div>
 
-<!-- ── HUD Stats Bar ── -->
-<div id="statsBar">
-  <div class="statItem" id="statHP">
-    <span class="statIcon">❤️</span>
-    <div class="statBarBg"><div class="statBarFill" id="hpBar" style="width:100%"></div></div>
-    <span class="statVal" id="hpVal">100</span>
-  </div>
-  <div class="statItem" id="statBelievers">
-    <span class="statIcon">🙏</span>
-    <span class="statLabel">מאמינים</span>
-    <span class="statVal" id="believersVal">0</span>
-  </div>
-  <div class="statItem" id="statGold">
-    <span class="statIcon">🪙</span>
-    <span class="statLabel">זהב</span>
-    <span class="statVal" id="goldVal">0</span>
-  </div>
-  <div class="statItem" id="statDivinity">
-    <span class="statIcon">⚡</span>
-    <span class="statLabel">אלוהות</span>
-    <span class="statVal" id="divinityVal">0</span>
-  </div>
+<!-- ── HUD: בר אחד — מאמינים (וקו חיים דק שמופיע רק כשנפגעים) ── -->
+<div id="believersBar">
+  <span class="bbIcon">🙏</span>
+  <div class="bbTrack"><div class="bbFill" id="believersFill"></div></div>
+  <span class="bbVal" id="believersVal">0</span>
+  <div class="bbLife" id="lifeLine"><div class="bbLifeFill" id="lifeFill"></div></div>
 </div>
 <div id="underwaterOverlay">
   <div class="uw-tint"></div>
@@ -303,8 +264,7 @@
 </div>
 
 <div id="crosshair"></div>
-<div id="hud">⚡ משחקי האלים — Game of GODS</div>
-<div id="info">📚 בחר בלוק מהתפריט</div>
+<div id="info"></div>
 
 <button id="libBtn" title="ספריית מבנים ויצורים">📚</button>
 

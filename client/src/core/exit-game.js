@@ -42,7 +42,7 @@ export async function exitGame() {
   creatures.forEach(c => scene.remove(c.group)); creatures.length = 0;
   remotePlayers.forEach(rp => scene.remove(rp.group)); remotePlayers.clear();
   // Hide in-game HUD
-  ['saveBtn','inviteBtn','exitGameBtn','onlinePlayers','godBadge','gameModeHUD'].forEach(id => {
+  ['saveBtn','inviteBtn','exitGameBtn','onlinePlayers','godBadge','believersBar'].forEach(id => {
     const el = document.getElementById(id); if (el) el.style.display = 'none';
   });
   // Clean up game mode

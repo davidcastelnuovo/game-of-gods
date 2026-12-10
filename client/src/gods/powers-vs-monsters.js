@@ -4,7 +4,7 @@ import { camera, scene } from '../render/scene.js';
 import { player } from '../player/player.js';
 import { playTone } from '../audio/sound.js';
 import { showInfo } from '../ui/info.js';
-import { updateStatsHUD } from '../ui/library-cards.js';
+import { addBelievers, updateStatsHUD } from '../ui/library-cards.js';
 import { gmMonsters } from '../game-mode/monsters.js';
 
 // ── God R-power vs GM monsters ──────────────────────────────
@@ -185,9 +185,7 @@ export function _godRPowerVsMonsters() {
       m._dying = true;
       scene.remove(m.group);
       state.gmState.totalKills++;
-      state.gmState.believers = (state.gmState.believers || 0) + (m.def?.reward || 1);
-      state.playerBelievers += (m.def?.reward || 1);
-      updateStatsHUD();
+      addBelievers(m.def?.reward || 1);
     }
   });
 }
