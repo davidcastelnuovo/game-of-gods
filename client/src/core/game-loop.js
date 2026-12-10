@@ -12,6 +12,7 @@ import { _tickGodCooldown } from '../gods/god-powers.js';
 import { cullDistantBlocks, updateFarLOD } from '../render/culling.js';
 import { updateWaterFlow } from '../world/water-flow.js';
 import { animateBlocks } from '../render/animated-blocks.js';
+import { flushChunks } from '../world/chunks/chunk-meshes.js';
 import { updateGhostEdges } from '../render/world-wrap.js';
 import { _enterUnderwater, _exitUnderwater, spawnWaterSplash } from '../effects/splash.js';
 import { updateRemotePlayers } from '../net/remote-players.js';
@@ -24,6 +25,7 @@ export function animate(t) {
   requestAnimationFrame(animate);
   const dt = Math.min((t - prev) / 1000, .05);
   prev = t;
+  flushChunks(); // rebuild chunks changed since last frame (also while paused)
   if (locked) {
     updateSky(dt);
     updatePlayer(dt);

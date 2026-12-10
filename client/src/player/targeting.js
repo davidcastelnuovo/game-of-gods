@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { camera, scene } from '../render/scene.js';
-import { world } from '../world/world-store.js';
-import { imeshByID } from '../world/instanced-blocks.js';
+import { world, wk } from '../world/world-store.js';
+import { chunkMeshes } from '../world/chunks/chunk-meshes.js';
 import { interactWorld } from '../world/interactive-blocks.js';
 import { EYE, player } from './player.js';
 import { creatures } from '../creatures/creatures.js';
@@ -32,8 +32,7 @@ export function updateRayCast() {
   // Build targets list in place. intersectObjects(recursive=true) will
   // descend into each creature group on its own, so we just pass the root
   // group — no per-frame traversal / flattening allocation.
-  _raycastTargets.length = 0;
-  for (const id in imeshByID) _raycastTargets.push(imeshByID[id]);
+  chunkMeshes(_raycastTargets);
   const seen = new Set();
   interactWorld.forEach(obj => {
     if (!seen.has(obj)) { seen.add(obj); _raycastTargets.push(obj); }
@@ -47,12 +46,10 @@ export function updateRayCast() {
   let validHit = null;
   let validCreatureHit = null;
   for (const h of hits) {
-    // Normalize InstancedMesh block hits into a mesh-like wrapper with userData{x,y,z,id}.
+    // Normalize chunk hits into a mesh-like wrapper with userData{x,y,z,id}.
     // Downstream code reads h.object.userData.{x,y,z,id}/isDoorPanel, and h.face.normal — both work with this.
-    if (h.object.isInstancedMesh && h.instanceId != null) {
-      const im   = h.object;
-      const key  = im.userData.slotKey[h.instanceId];
-      const info = key && world.get(key);
+    if (h.object.userData.isChunk) {
+      const info = blockBehindFace(h);
       if (!info) continue;
       h.object = {
         isMesh: true,
@@ -116,6 +113,12 @@ export function updateRayCast() {
     hlBox.scale.setScalar(1);
     hlBox.visible = false;
   }
+}
+
+// The block a chunk hit belongs to: step half a block back along the face normal.
+function blockBehindFace(h) {
+  const n = h.face.normal;
+  return world.get(wk(Math.floor(h.point.x - n.x * 0.5), Math.floor(h.point.y - n.y * 0.5), Math.floor(h.point.z - n.z * 0.5)));
 }
 
 // ── אנימציית נשק ─────────────────────────────────────────

@@ -3,7 +3,7 @@ import { renderer } from '../render/renderer.js';
 import { camera, scene } from '../render/scene.js';
 import { teardownSky } from '../render/sky.js';
 import { animBlocks, setOcean, world } from '../world/world-store.js';
-import { imeshByID } from '../world/instanced-blocks.js';
+import { clearChunks } from '../world/chunks/chunk-meshes.js';
 import { animInteract, interactWorld } from '../world/interactive-blocks.js';
 import { locked, overlay } from '../input/pointer-lock.js';
 import { ray } from '../player/targeting.js';
@@ -30,14 +30,7 @@ export async function exitGame() {
   if (locked) { try { document.exitPointerLock(); } catch {} }
   state.gameStarted = false;
   overlay.style.display = 'none';
-  // Clear Three.js scene objects — reuses the same zeroing as _clearWorld
-  for (const id in imeshByID) {
-    const im = imeshByID[id];
-    im.count = 0;
-    im.userData.slotKey.length = 0;
-    im.userData.slotKey.length = im.userData.capacity;
-    im.instanceMatrix.needsUpdate = true;
-  }
+  clearChunks();
   world.clear(); animBlocks.clear(); setOcean(null);
   creatures.forEach(c => scene.remove(c.group)); creatures.length = 0;
   remotePlayers.forEach(rp => scene.remove(rp.group)); remotePlayers.clear();

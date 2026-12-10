@@ -1,14 +1,11 @@
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { scene } from './scene.js';
-import { BGEOM } from '../config/blocks.js';
-import { world } from '../world/world-store.js';
-import { imeshByID } from '../world/instanced-blocks.js';
+import { CHUNK, forEachChunk } from '../world/chunks/chunk-meshes.js';
 
 // ── GHOST EDGE MESHES — seamless toroidal wrap ────────
-// When the player is close to a world edge, clones of visible blocks from the
+// When the player is close to a world edge, clones of the chunks on the
 // opposite edge are shown at offset positions so the wrap looks continuous.
-// Clones share geometry + materials so they cost almost nothing to create.
 export const ghostMeshes = [];
 let   ghostTick   = 0;
 
@@ -32,20 +29,22 @@ export function updateGhostEdges(px, pz) {
 
   if (offsets.length === 0) return;
 
-  // Iterate the world info map; materials come from the appropriate InstancedMesh.
-  world.forEach(info => {
-    const bx = info.x, bz = info.z;
+  // Clone the chunk meshes of the opposite edge strip. Clones share geometry
+  // and materials, so each costs one draw call and no memory.
+  forEachChunk(c => {
+    const x0 = c.cx * CHUNK, x1 = x0 + CHUNK, z0 = c.cz * CHUNK, z1 = z0 + CHUNK;
     for (const [ox, oz] of offsets) {
-      // Only copy blocks from the edge strip relevant to this offset
-      const inX = ox !== 0 ? (ox > 0 ? bx > sz - T : bx < T) : true;
-      const inZ = oz !== 0 ? (oz > 0 ? bz > sz - T : bz < T) : true;
+      const inX = ox !== 0 ? (ox > 0 ? x1 > sz - T : x0 < T) : true;
+      const inZ = oz !== 0 ? (oz > 0 ? z1 > sz - T : z0 < T) : true;
       if (!inX || !inZ) continue;
-      const im = imeshByID[info.id];
-      if (!im) continue;
-      const ghost = new THREE.Mesh(BGEOM, im.material); // shared geo+mat = ~free
-      ghost.position.set(info.x + 0.5 + ox, info.y + 0.5, info.z + 0.5 + oz);
-      scene.add(ghost);
-      ghostMeshes.push(ghost);
+      for (const src of [c.solid, c.translucent]) {
+        if (!src) continue;
+        const ghost = new THREE.Mesh(src.geometry, src.material);
+        ghost.position.set(ox, 0, oz);
+        ghost.renderOrder = src.renderOrder;
+        scene.add(ghost);
+        ghostMeshes.push(ghost);
+      }
     }
   });
 }

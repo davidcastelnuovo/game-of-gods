@@ -1,7 +1,8 @@
 import { state } from '../core/state.js';
 import { scene } from '../render/scene.js';
 import { animBlocks, world } from './world-store.js';
-import { imeshByID, setBlock } from './instanced-blocks.js';
+import { setBlock } from './instanced-blocks.js';
+import { clearChunks, flushChunks } from './chunks/chunk-meshes.js';
 import { INTERACTIVE_TYPES, animInteract, interactWorld, setInteractBlock } from './interactive-blocks.js';
 import { CREATURE_DEFS, creatures, spawnCreature } from '../creatures/creatures.js';
 import { showInfo } from '../ui/info.js';
@@ -13,7 +14,6 @@ import { acidProjectiles, gmMonsters } from '../game-mode/monsters.js';
 // ── World load / save ──────────────────────────────────
 function serializeWorld() {
   const blocks = [];
-  // world values are now plain info objects {id,x,y,z,instanceId}
   world.forEach(info => {
     blocks.push({ x: info.x, y: info.y, z: info.z, id: info.id });
   });
@@ -37,15 +37,7 @@ export function loadWorldBlocks(blocks) {
 }
 
 export function _clearWorld() {
-  // Reset every InstancedMesh: drop count to 0 and clear slot-to-key registry.
-  // We keep the imeshes themselves so capacity doesn't have to re-grow from scratch.
-  for (const id in imeshByID) {
-    const im = imeshByID[id];
-    im.count = 0;
-    im.userData.slotKey.length = 0;
-    im.userData.slotKey.length = im.userData.capacity;
-    im.instanceMatrix.needsUpdate = true;
-  }
+  clearChunks();
   world.clear();
   animBlocks.clear();
   creatures.forEach(c => scene.remove(c.group));
@@ -85,6 +77,7 @@ function _loadWorldSync(blocks) {
     else if (INTERACTIVE_TYPES.has(b.id)) setInteractBlock(b.x, b.y, b.z, b.id, { orientX: !!b.orientX });
     else setBlock(b.x, b.y, b.z, b.id);
   });
+  flushChunks();
   _spawnCreatureBlocks(creatureSpawns);
 }
 
@@ -101,11 +94,13 @@ function _loadWorldAsync(blocks) {
     blocks.forEach(b =>
       (b.id && b.id.startsWith('creature:') ? creatures : regular).push(b));
 
-    const BATCH = 300, total = regular.length;
+    // Placing blocks is cheap now (meshes are built once at the end), so each
+    // frame fills a time budget instead of a fixed batch.
+    const FRAME_BUDGET_MS = 25, total = regular.length;
     let i = 0;
     function step() {
-      const end = Math.min(i + BATCH, total);
-      for (; i < end; i++) {
+      const until = performance.now() + FRAME_BUDGET_MS;
+      for (; i < total && (i % 256 !== 0 || performance.now() < until); i++) {
         const b = regular[i];
         if (INTERACTIVE_TYPES.has(b.id)) setInteractBlock(b.x, b.y, b.z, b.id, { orientX: !!b.orientX });
         else setBlock(b.x, b.y, b.z, b.id);
@@ -114,6 +109,7 @@ function _loadWorldAsync(blocks) {
       loadBarFill.style.width = pct + '%';
       if (overlayMsg) overlayMsg.textContent = `טוען... ${pct}%`;
       if (i < total) { requestAnimationFrame(step); return; }
+      flushChunks();
       _spawnCreatureBlocks(creatures);
       loadBar.style.display = 'none';
       if (overlayMsg) overlayMsg.textContent = 'לחץ בכל מקום כדי להתחיל לשחק';
