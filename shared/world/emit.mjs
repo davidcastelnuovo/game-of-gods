@@ -36,6 +36,7 @@ export function emitBlocks(g) {
     }
   }
   for (const [key, id] of g.structures) {
+    if (id === null) { out.delete(key); continue; }   // a blueprint's "_": clear the cell
     const [x, y, z] = key.split('|').map(Number);
     add(x, y, z, id);
   }

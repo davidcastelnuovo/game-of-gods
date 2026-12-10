@@ -5,6 +5,7 @@ import { setBlock } from './instanced-blocks.js';
 import { clearChunks, flushChunks } from './chunks/chunk-meshes.js';
 import { INTERACTIVE_TYPES, animInteract, interactWorld, setInteractBlock } from './interactive-blocks.js';
 import { CREATURE_DEFS, creatures, spawnCreature } from '../creatures/index.js';
+import { clearNpcs } from '../npcs/index.js';
 import { showInfo } from '../ui/info.js';
 import { farTiles } from '../render/culling.js';
 import { api } from '../net/api.js';
@@ -43,6 +44,7 @@ export function _clearWorld() {
   animBlocks.clear();
   creatures.forEach(c => scene.remove(c.group));
   creatures.length = 0;
+  clearNpcs();
   interactWorld.forEach(m => scene.remove(m));
   interactWorld.clear();
   animInteract.clear();

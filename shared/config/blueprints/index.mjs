@@ -7,8 +7,9 @@ import * as churches from './churches.mjs';
 import { temple } from './temple.mjs';
 import { windmill } from './windmill.mjs';
 import * as boats from './boats.mjs';
+import * as olympus from './olympus.mjs';
 
-export const BLUEPRINTS = { ...houses, ...churches, temple, windmill, ...boats };
+export const BLUEPRINTS = { ...houses, ...churches, temple, windmill, ...boats, ...olympus };
 
 export function blueprint(id) {
   const bp = BLUEPRINTS[id];

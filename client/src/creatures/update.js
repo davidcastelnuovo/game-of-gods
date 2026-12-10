@@ -6,15 +6,24 @@ import { state } from '../core/state.js';
 import { CREATURE_BEHAVIOUR as B } from '../config/creatures.js';
 import { creatures } from './registry.js';
 import { think } from './brain.js';
-import { groundY } from './ground.js';
-import { restHeight } from './spawn.js';
+import { groundUnder, walkTo } from './ground.js';
+import { restHeight, hoverHeight } from './spawn.js';
 import { beginDeath, updateDying, updateFlash } from './damage.js';
 
 function move(c, dt) {
   const p = c.group.position;
   const nx = p.x + c.vx * dt, nz = p.z + c.vz * dt;
-  if (nx > 0 && nx < state.worldSZ) p.x = nx;
-  if (nz > 0 && nz < state.worldSZ) p.z = nz;
+  const inWorld = nx > 0 && nx < state.worldSZ && nz > 0 && nz < state.worldSZ;
+  if (c.def.move === 'ground') {
+    // Walkers step up one block at most; a wall turns them round.
+    const floor = inWorld ? walkTo(p.y, nx, nz) : null;
+    if (floor === null) { c.vx = c.vz = 0; c.stateTimer = 0; return 0; }
+    p.set(nx, floor, nz);
+  } else {
+    if (inWorld) { p.x = nx; p.z = nz; }
+    // Flyers and swimmers ease toward their hover height.
+    p.y += (restHeight(c.def, groundUnder(p.x, p.y - hoverHeight(c.def), p.z)) - p.y) * Math.min(1, dt * 2);
+  }
 
   const speed = Math.hypot(c.vx, c.vz);
   if (speed > 0.05) {
@@ -22,10 +31,6 @@ function move(c, dt) {
     const diff = ((target - c.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     c.group.rotation.y += diff * Math.min(1, B.turnRate * dt);
   }
-  // Ground creatures follow the terrain; flyers and swimmers ease toward their hover height.
-  const rest = restHeight(c.def, groundY(p.x, p.z));
-  if (c.def.move === 'ground') p.y = rest;
-  else p.y += (rest - p.y) * Math.min(1, dt * 2);
   return speed;
 }
 

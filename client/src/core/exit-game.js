@@ -7,6 +7,7 @@ import { clearChunks } from '../world/chunks/chunk-meshes.js';
 import { animInteract, interactWorld } from '../world/interactive-blocks.js';
 import { locked } from '../input/pointer-lock.js';
 import { ray } from '../player/targeting.js';
+import { clearNpcs } from '../npcs/index.js';
 import { creatures } from '../creatures/index.js';
 import { farTiles } from '../render/culling.js';
 import { ghostMeshes } from '../render/world-wrap.js';
@@ -36,6 +37,7 @@ export async function exitGame({ ask = true } = {}) {
   clearChunks();
   world.clear(); animBlocks.clear(); setOcean(null);
   creatures.forEach(c => scene.remove(c.group)); creatures.length = 0;
+  clearNpcs();
   remotePlayers.forEach(rp => scene.remove(rp.group)); remotePlayers.clear();
   // Clean up game mode
   villagers.forEach(v => scene.remove(v.group)); villagers.length = 0;

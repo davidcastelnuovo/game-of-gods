@@ -10,8 +10,11 @@
  * Piso Livadi and Golden Beach on the east, Antiparos across a narrow channel to the SW.
  */
 
+import { OLYMPUS } from './olympus.mjs';
+
 export const ARCHIPELAGO = {
   size: 320,
+  sky: OLYMPUS,              // Mount Olympus floating above Paros (shared/config/olympus.mjs)
   seed: 1999,
   spawn: { island: 'paros', x: -48, z: -7 },  // on Parikia's quay, facing the open square
 

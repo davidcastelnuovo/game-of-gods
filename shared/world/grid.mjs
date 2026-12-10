@@ -66,3 +66,15 @@ export function distanceToSea(g, x, z, max = 4) {
 
 /** The four compass steps in the grid plane. */
 export const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+/** Spiral outward from (x, z) in rings of 1 block, up to `radius`. */
+export function* spiralAround(x, z, radius) {
+  yield [x, z];
+  for (let r = 1; r <= radius; r++) {
+    for (let k = -r; k <= r; k++) {
+      yield [x + k, z - r]; yield [x + k, z + r];
+      if (k > -r && k < r) { yield [x - r, z + k]; yield [x + r, z + k]; }
+    }
+  }
+}
+

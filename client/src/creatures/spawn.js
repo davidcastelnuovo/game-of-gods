@@ -8,13 +8,17 @@ import { creatures } from './registry.js';
 import { buildCreatureModel } from './body.js';
 import { groundY } from './ground.js';
 
+/** How high a creature hovers above the ground (0 for walkers). */
+export const hoverHeight = (def) => (def.move === 'ground' ? 0 : def.floatH || 0);
+
 /** Height a creature rests at above the ground under it. */
-export const restHeight = (def, ground) => ground + (def.move === 'ground' ? 0 : def.floatH || 0);
+export const restHeight = (def, ground) => ground + hoverHeight(def);
 
 /**
  * Add a creature to the world.
  * @param {string} defId
- * @param {{x:number,z:number}|null} atPos  exact spot (placing with F); null = near the player
+ * @param {{x:number,z:number,y?:number,home?:number}|null} atPos  exact spot (placing with F); null = near
+ *   the player. `y` = the floor to stand on (e.g. on Olympus), `home` = stay within this many blocks of the spot.
  * @param {boolean} silent  no sound / message
  */
 export function spawnCreature(defId, atPos = null, silent = false) {
@@ -28,7 +32,7 @@ export function spawnCreature(defId, atPos = null, silent = false) {
 
   const x = atPos ? atPos.x : player.pos.x + (Math.random() - 0.5) * 10;
   const z = atPos ? atPos.z : player.pos.z + (Math.random() - 0.5) * 10;
-  const baseY = restHeight(def, groundY(x, z));
+  const baseY = restHeight(def, groundY(x, z, atPos?.y));
   group.position.set(x, baseY, z);
   group.rotation.y = Math.random() * Math.PI * 2;
   scene.add(group);
@@ -41,6 +45,7 @@ export function spawnCreature(defId, atPos = null, silent = false) {
     phase: Math.random() * Math.PI * 2,
     state: 'idle',
     stateTimer: Math.random() * 2,
+    home: atPos?.home ? { x, z, r: atPos.home } : null,
   };
   creatures.push(c);
   // Raycasts land on meshes; this leads them back to the creature.
