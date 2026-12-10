@@ -4,7 +4,7 @@ import { scene } from '../render/scene.js';
 import { hasBlock } from '../world/instanced-blocks.js';
 import { player } from '../player/player.js';
 import { playTone } from '../audio/sound.js';
-import { CREATURE_DEFS, spawnCreature } from '../creatures/creatures.js';
+import { CREATURE_DEFS, spawnCreature } from '../creatures/index.js';
 import { deathParticles } from '../gods/god-powers.js';
 import { showInfo } from '../ui/info.js';
 import { damagePlayer } from '../ui/library-cards.js';

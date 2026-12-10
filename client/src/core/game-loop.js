@@ -7,7 +7,7 @@ import { player, playerHeadInWater, playerInWater, updatePlayer } from '../playe
 import { locked } from '../input/pointer-lock.js';
 import { updateRayCast } from '../player/targeting.js';
 import { updateArrows, updateDeathParticles } from '../combat/arrows.js';
-import { updateCreatures } from '../creatures/creatures.js';
+import { updateCreatures } from '../creatures/index.js';
 import { _tickGodCooldown } from '../gods/god-powers.js';
 import { cullDistantBlocks, updateFarLOD } from '../render/culling.js';
 import { updateWaterFlow } from '../world/water-flow.js';

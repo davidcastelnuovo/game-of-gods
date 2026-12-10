@@ -5,7 +5,7 @@ import { world, wk } from '../world/world-store.js';
 import { chunkMeshes } from '../world/chunks/chunk-meshes.js';
 import { interactWorld } from '../world/interactive-blocks.js';
 import { EYE, player } from './player.js';
-import { creatures } from '../creatures/creatures.js';
+import { creatures } from '../creatures/index.js';
 import { playerCostume } from './costume.js';
 
 // ── RAYCASTER + BLOCK HIGHLIGHT ───────────────────────

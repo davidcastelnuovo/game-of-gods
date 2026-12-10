@@ -4,7 +4,7 @@ import { animBlocks, world } from './world-store.js';
 import { setBlock } from './instanced-blocks.js';
 import { clearChunks, flushChunks } from './chunks/chunk-meshes.js';
 import { INTERACTIVE_TYPES, animInteract, interactWorld, setInteractBlock } from './interactive-blocks.js';
-import { CREATURE_DEFS, creatures, spawnCreature } from '../creatures/creatures.js';
+import { CREATURE_DEFS, creatures, spawnCreature } from '../creatures/index.js';
 import { showInfo } from '../ui/info.js';
 import { farTiles } from '../render/culling.js';
 import { api } from '../net/api.js';

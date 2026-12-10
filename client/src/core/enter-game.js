@@ -6,7 +6,7 @@ import { SEA_LEVEL, SEA_SURFACE, isSeaWorld, MAX_FLY_Y } from '../../../shared/c
 import { ARCHIPELAGO } from '../../../shared/config/islands.mjs';
 import { archipelagoSpawn } from '../../../shared/world/archipelago.mjs';
 import { EYE, player } from '../player/player.js';
-import { spawnCreature } from '../creatures/creatures.js';
+import { spawnCreature } from '../creatures/index.js';
 import { updateCostumeHUD, updateStatsHUD } from '../ui/library-cards.js';
 import { updateOnlinePlayersHUD } from '../ui/online-players.js';
 import { connectWS } from '../net/websocket.js';

@@ -7,7 +7,7 @@ import { EYE, player } from '../player/player.js';
 import { locked } from '../input/pointer-lock.js';
 import { hlBox, lastHit } from '../player/targeting.js';
 import { playTone } from '../audio/sound.js';
-import { creatures } from '../creatures/creatures.js';
+import { creatures, hurtCreature, beginDeath, creatureColor } from '../creatures/index.js';
 import { deathParticles } from '../gods/god-powers.js';
 import { WEAPON_DEFS, playerCostume } from '../player/costume.js';
 import { showInfo } from '../ui/info.js';
@@ -148,20 +148,7 @@ export function updateArrows(dt) {
 
 function attackCreatureDirectDamage(c, damage) {
   c.hp -= damage;
-  c.group.traverse(o => {
-    if (o.isMesh && o.material && o.material.color) {
-      if (o._origHex == null) o._origHex = o.material.color.getHex();
-      o.material.color.setHex(0xFF3333);
-    }
-  });
-  setTimeout(() => {
-    c.group.traverse(o => {
-      if (o.isMesh && o.material && o.material.color && o._origHex != null) {
-        o.material.color.setHex(o._origHex);
-        o._origHex = null;
-      }
-    });
-  }, 130);
+  hurtCreature(c);
   playTone(180, 0.12, 'sawtooth');
   showInfo(`🏹 ${c.def.e} HP: ${Math.max(0, c.hp)} / ${c.def.hp}`, '#FF6B6B', 1200);
   state.weaponSwingDir *= -1;
@@ -174,21 +161,7 @@ function attackCreature(c) {
   if (!wDef) return;
   c.hp -= (playerCostume._gogWeaponDamage || wDef.damage);
 
-  // Flash אדום קצר על כל meshes של היצור
-  c.group.traverse(o => {
-    if (o.isMesh && o.material && o.material.color) {
-      if (o._origHex == null) o._origHex = o.material.color.getHex();
-      o.material.color.setHex(0xFF3333);
-    }
-  });
-  setTimeout(() => {
-    c.group.traverse(o => {
-      if (o.isMesh && o.material && o.material.color && o._origHex != null) {
-        o.material.color.setHex(o._origHex);
-        o._origHex = null;
-      }
-    });
-  }, 130);
+  hurtCreature(c);
 
   playTone(180, 0.12, 'sawtooth');
   showInfo(`${c.def.e} HP: ${Math.max(0, c.hp)} / ${c.def.hp}`, '#FF6B6B', 1200);
@@ -209,13 +182,7 @@ function killCreature(c) {
 
   // Spawn crumble particles
   const pos = c.group.position;
-  // Try to pick a colour from the creature's primary mesh
-  let color = 0xE57373;
-  c.group.traverse(o => {
-    if (o.isMesh && o.material && o.material.color && !o.userData.isDoorPanel) {
-      color = o.material.color.getHex(); // last mesh colour wins (body)
-    }
-  });
+  const color = creatureColor(c.def);
   for (let i = 0; i < 10; i++) {
     const sz = 0.12 + Math.random() * 0.15;
     const mesh = new THREE.Mesh(
@@ -236,7 +203,7 @@ function killCreature(c) {
     deathParticles.push({ mesh, vel, life: 1.4 });
   }
 
-  scene.remove(c.group);
+  beginDeath(c);
   playTone(90, 0.35, 'sawtooth');
 
   // Reward: gold coins + believers + divinity

@@ -9,7 +9,7 @@ import { locked } from '../input/pointer-lock.js';
 import { lastHit } from '../player/targeting.js';
 import { placeStructure } from '../structures/structures.js';
 import { facingRotation } from '../../../shared/world/blueprint.mjs';
-import { spawnCreature } from '../creatures/creatures.js';
+import { spawnCreature } from '../creatures/index.js';
 import { ARMOR_DEFS, TOOL_DEFS, WEAPON_DEFS, playerCostume } from '../player/costume.js';
 import { selectLibItem } from './library.js';
 import { showInfo } from './info.js';

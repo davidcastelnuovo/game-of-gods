@@ -6,6 +6,7 @@ import { playTone } from '../audio/sound.js';
 import { showInfo } from '../ui/info.js';
 import { addBelievers, updateStatsHUD } from '../ui/library-cards.js';
 import { gmMonsters } from '../game-mode/monsters.js';
+import { hurtCreature, beginDeath } from '../creatures/index.js';
 
 // ── God R-power vs GM monsters ──────────────────────────────
 // Each god has a unique area-of-effect or targeted attack
@@ -183,7 +184,7 @@ export function _godRPowerVsMonsters() {
   gmMonsters.forEach(m => {
     if (m.hp <= 0 && !m._dying) {
       m._dying = true;
-      scene.remove(m.group);
+      beginDeath(m);
       state.gmState.totalKills++;
       addBelievers(m.def?.reward || 1);
     }
@@ -191,11 +192,5 @@ export function _godRPowerVsMonsters() {
 }
 
 function _flashMonster(m, hexColor) {
-  if (!m.group) return;
-  const saved = [];
-  m.group.traverse(o => {
-    const c = o.material?.color;
-    if (c) { saved.push([c, c.getHex()]); c.setHex(hexColor); }
-  });
-  setTimeout(() => saved.forEach(([c, hex]) => c.setHex(hex)), 250);
+  if (m.group) hurtCreature(m, hexColor);
 }
