@@ -8,6 +8,7 @@ import { buildHeightmap } from './heightmap.mjs';
 import { paintSurfaces } from './surface.mjs';
 import { carveStreams } from './streams.mjs';
 import { buildSettlement } from './features/village.mjs';
+import { buildLandmarks } from './features/landmarks.mjs';
 import { layRoads } from './roads.mjs';
 import { plantGroves } from './features/trees.mjs';
 import { emitBlocks } from './emit.mjs';
@@ -20,6 +21,7 @@ export function generateArchipelago(arch) {
   carveStreams(g, arch);
   arch.islands.forEach((isl, n) => {
     isl.settlements.forEach((s, k) => buildSettlement(g, isl, s, arch.seed + n * 1000 + k * 17));
+    buildLandmarks(g, isl);
   });
   layRoads(g, arch);
   plantGroves(g, arch);

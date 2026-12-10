@@ -3,9 +3,19 @@ import { setBlock } from '../world/instanced-blocks.js';
 import { playTone } from '../audio/sound.js';
 import { STRUCT_DEFS } from '../media/sprites/structure-sprites.js';
 import { showInfo } from '../ui/info.js';
+import { isBlueprint, placeBlueprintAt } from './blueprints.js';
 
 // ── STRUCTURES ────────────────────────────────────────
-export function placeStructure(type, bx, by, bz) {
+/** Each god's temple keeps the shared temple blueprint; only its accent block differs. */
+const TEMPLE_ACCENTS = {
+  temple_zeus: 'gold', temple_hermes: 'diamond', temple_apollo: 'gold', temple_athena: 'bronze',
+  temple_aphrodite: 'bougainvillea', temple_poseidon: 'diamond', temple_hephaestus: 'bronze',
+  temple_ares: 'brick', temple_artemis: 'leaves', temple_demeter: 'leaves',
+  temple_dionysus: 'brick', temple_hades: 'stone',
+};
+
+/** `rot` (0–3) turns blueprint buildings so their front faces the player. */
+export function placeStructure(type, bx, by, bz, rot = 0) {
   const B = (dx,dy,dz,id) => {
     const wx=bx+dx, wy=by+dy, wz=bz+dz;
     if(wx>=0&&wz>=0&&wx<state.worldSZ&&wz<state.worldSZ) setBlock(wx,wy,wz,id);
@@ -97,125 +107,10 @@ export function placeStructure(type, bx, by, bz) {
     }
   }
   else if (type.startsWith('temple_')) {
-    // ── Greek temple builder ──
-    // Temple dimensions: W=12, D=8, columns H=6, roof triangle H=4
-    const W=12, D=8, CH=6;
-    // God-specific accent block
-    const godAccents = {
-      temple_zeus:       'gold',
-      temple_hermes:     'diamond',
-      temple_apollo:     'gold',
-      temple_athena:     'brick',
-      temple_aphrodite:  'brick',
-      temple_poseidon:   'diamond',
-      temple_hephaestus: 'brick',
-      temple_ares:       'brick',
-      temple_artemis:    'leaves',
-      temple_demeter:    'leaves',
-      temple_dionysus:   'brick',
-      temple_hades:      'stone',
-    };
-    const accent = godAccents[type] || 'gold';
-
-    // ── Step platform (3 steps) ──
-    for (let s=0; s<3; s++) {
-      for (let x=-s-1; x<=W+s; x++)
-        for (let z=-s-1; z<=D+s; z++)
-          B(x, -s, z, 'stone');
-    }
-
-    // ── Floor ──
-    for (let x=0; x<W; x++)
-      for (let z=0; z<D; z++)
-        B(x, 1, z, accent);
-
-    // ── Columns (4 on each long side) ──
-    const colPositions = [0, 3, 8, 11]; // x positions
-    for (const cx of colPositions) {
-      for (let h=2; h<=CH+1; h++) {
-        B(cx, h, 0, 'stone');     // front row
-        B(cx, h, D-1, 'stone');   // back row
-      }
-      // Column capitals (wider top)
-      B(cx, CH+2, 0, 'stone'); B(cx, CH+2, D-1, 'stone');
-    }
-    // 2 columns at front entrance sides
-    for (let h=2; h<=CH+1; h++) {
-      B(0, h, 2, 'stone'); B(0, h, D-3, 'stone');
-      B(W-1, h, 2, 'stone'); B(W-1, h, D-3, 'stone');
-    }
-
-    // ── Entablature (horizontal beam on top of columns) ──
-    for (let x=0; x<W; x++) {
-      B(x, CH+2, 0, 'stone');
-      B(x, CH+2, D-1, 'stone');
-      B(x, CH+2, 1, accent);
-      B(x, CH+2, D-2, accent);
-    }
-    for (let z=0; z<D; z++) {
-      B(0, CH+2, z, 'stone');
-      B(W-1, CH+2, z, 'stone');
-    }
-
-    // ── Triangular pediment (front and back) ──
-    const midX = Math.floor(W/2);
-    for (let i=0; i<=midX; i++) {
-      const roofY = CH + 3 + i;
-      // Front pediment
-      B(midX - i, roofY, 0, accent);
-      B(midX + i, roofY, 0, accent);
-      B(midX - i, roofY, D-1, accent);
-      B(midX + i, roofY, D-1, accent);
-    }
-    // Fill pediment triangle (front and back)
-    for (let h=0; h<=midX; h++) {
-      for (let x=midX-h; x<=midX+h; x++) {
-        B(x, CH+3+midX-h, 0, 'stone');
-        B(x, CH+3+midX-h, D-1, 'stone');
-      }
-    }
-
-    // ── Roof (sloped, using stepped blocks) ──
-    for (let i=0; i<=midX; i++) {
-      for (let z=0; z<D; z++) {
-        B(midX - i, CH+3+midX-i, z, accent);
-        if (i > 0) B(midX + i, CH+3+midX-i, z, accent);
-      }
-    }
-
-    // ── Back wall ──
-    for (let x=1; x<W-1; x++)
-      for (let h=2; h<=CH+1; h++)
-        B(x, h, D-1, 'stone');
-
-    // ── Side walls (partial, with openings) ──
-    for (let z=1; z<D-1; z++)
-      for (let h=2; h<=CH+1; h++) {
-        B(0, h, z, 'stone');
-        B(W-1, h, z, 'stone');
-      }
-
-    // ── Front entrance (open doorway) ──
-    for (let x=4; x<8; x++)
-      for (let h=2; h<=CH; h++)
-        B(x, h, 0, null); // clear entrance
-
-    // ── Interior: altar at center back ──
-    const altX = Math.floor(W/2), altZ = D-3;
-    B(altX, 2, altZ, accent);
-    B(altX, 3, altZ, accent);
-    B(altX-1, 2, altZ, 'stone');
-    B(altX+1, 2, altZ, 'stone');
-    // Sacred fire/decoration on altar
-    B(altX, 4, altZ, 'gold');
-
-    // ── Interior columns (2 rows) ──
-    for (const cz of [2, D-3]) {
-      for (let h=2; h<=CH+1; h++) {
-        B(3, h, cz, 'stone');
-        B(W-4, h, cz, 'stone');
-      }
-    }
+    placeBlueprintAt('temple', bx, by, bz, { rot, swap: { A: TEMPLE_ACCENTS[type] || 'gold' } });
+  }
+  else if (isBlueprint(type)) {
+    placeBlueprintAt(type, bx, by, bz, { rot });
   }
 
   playTone(440,.3,'triangle');

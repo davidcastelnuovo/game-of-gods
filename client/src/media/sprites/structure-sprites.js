@@ -199,6 +199,17 @@ export const STRUCT_DEFS = [
   {id:'pool',     n:'בריכה',  e:'<div class="structSprite">'+STRUCT_SPRITES.pool+'</div>',     emoji:'🏊'},
   {id:'igloo',    n:'איגלו',  e:'<div class="structSprite">'+STRUCT_SPRITES.igloo+'</div>',    emoji:'🧊'},
   {id:'pyramid',  n:'פירמידה',e:'<div class="structSprite">'+STRUCT_SPRITES.pyramid+'</div>',  emoji:'🔺'},
+  // ── מבנים יווניים (shared/config/blueprints) ──
+  {id:'house_shutters',   n:'בית יווני',      e:'<div class="structSprite structEmoji">🏠</div>', emoji:'🏠'},
+  {id:'house_two_storey', n:'בית עם מרפסת',   e:'<div class="structSprite structEmoji">🏘️</div>', emoji:'🏘️'},
+  {id:'house_courtyard',  n:'בית עם חצר',     e:'<div class="structSprite structEmoji">🏡</div>', emoji:'🏡'},
+  {id:'church_dome',      n:'כנסייה כחולה',   e:'<div class="structSprite structEmoji">⛪</div>', emoji:'⛪'},
+  {id:'chapel',           n:'קפלה',           e:'<div class="structSprite structEmoji">🕍</div>', emoji:'🕍'},
+  {id:'windmill',         n:'טחנת רוח',       e:'<div class="structSprite structEmoji">🌬️</div>', emoji:'🌬️'},
+  {id:'temple',           n:'מקדש יווני',     e:'<div class="structSprite structEmoji">🏛️</div>', emoji:'🏛️'},
+  {id:'kaiki',            n:'קאיקי',          e:'<div class="structSprite structEmoji">🛶</div>', emoji:'🛶'},
+  {id:'yacht_sail',       n:'יאכטת מפרש',     e:'<div class="structSprite structEmoji">⛵</div>', emoji:'⛵'},
+  {id:'yacht_motor',      n:'יאכטה מנועית',   e:'<div class="structSprite structEmoji">🛥️</div>', emoji:'🛥️'},
   // ── מקדשים יווניים ──
   {id:'temple_zeus',      n:'מקדש זאוס',     e:'<div class="structSprite">'+TEMPLE_SPRITES.temple_zeus+'</div>',      emoji:'⚡'},
   {id:'temple_hermes',    n:'מקדש הרמס',     e:'<div class="structSprite">'+TEMPLE_SPRITES.temple_hermes+'</div>',    emoji:'🪽'},

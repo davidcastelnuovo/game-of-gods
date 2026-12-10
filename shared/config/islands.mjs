@@ -58,16 +58,23 @@ export const ARCHIPELAGO = {
         { id: 'marathi_marble', at: [-16, -10], radius: 5 },
       ],
       settlements: [
-        { id: 'parikia',  name: 'פריקיה', type: 'port',     at: [-46, -2], radius: 13, harbor: true, windmill: true, church: true },
-        { id: 'naoussa',  name: 'נאוסה',  type: 'fishing',  at: [24, -46], radius: 11, harbor: true, windmill: true, church: true },
-        { id: 'lefkes',   name: 'לפקס',   type: 'mountain', at: [6, 18],   radius: 7,  church: true },
-        { id: 'marpissa', name: 'מרפיסה', type: 'village',  at: [44, 4],   radius: 6,  windmill: true },
-        { id: 'piso_livadi', name: 'פיסו ליבאדי', type: 'marina', at: [52, 10], radius: 6, harbor: true },
-        { id: 'drios',    name: 'דריוס',  type: 'fishing',  at: [16, 64],  radius: 5,  harbor: true },
+        { id: 'parikia',  name: 'פריקיה', type: 'port',     at: [-44, -2], radius: 20, harbor: true, windmill: true, church: true },
+        { id: 'naoussa',  name: 'נאוסה',  type: 'fishing',  at: [26, -44], radius: 15, harbor: true, windmill: true, church: true },
+        { id: 'lefkes',   name: 'לפקס',   type: 'mountain', at: [6, 18],   radius: 11,  church: true },
+        { id: 'marpissa', name: 'מרפיסה', type: 'village',  at: [42, 2],   radius: 12,  windmill: true },
+        { id: 'piso_livadi', name: 'פיסו ליבאדי', type: 'marina', at: [54, 12], radius: 11, harbor: true },
+        { id: 'drios',    name: 'דריוס',  type: 'fishing',  at: [16, 64],  radius: 10,  harbor: true },
       ],
       roads: [
         ['parikia', 'naoussa'], ['parikia', 'lefkes'], ['lefkes', 'marpissa'],
         ['marpissa', 'piso_livadi'], ['lefkes', 'drios'], ['naoussa', 'marpissa'],
+      ],
+      // Blueprints placed by name (shared/config/blueprints/), at the nearest buildable spot.
+      landmarks: [
+        { blueprint: 'temple', at: [-28, -28], facing: 'east', maxSlope: 6, search: 6 },    // hilltop sanctuary above Parikia (like the Delion)
+        { blueprint: 'chapel', at: [-2, 6], facing: 'sea' },                   // Profitis Ilias summit
+        { blueprint: 'chapel', at: [22, -22], facing: 'sea' },
+        { blueprint: 'chapel', at: [8, 46], facing: 'sea' },
       ],
       groves: 0.55,              // olive tree density in fields (0..1)
     },
@@ -85,9 +92,10 @@ export const ARCHIPELAGO = {
       beaches: [{ id: 'psaraliki', at: [8, -22], radius: 6 }, { id: 'soros', at: [10, 8], radius: 5 }],
       quarries: [],
       settlements: [
-        { id: 'antiparos_town', name: 'אנטיפרוס', type: 'fishing', at: [4, -24], radius: 6, harbor: true, windmill: true, church: true },
+        { id: 'antiparos_town', name: 'אנטיפרוס', type: 'fishing', at: [4, -22], radius: 12, harbor: true, windmill: true, church: true },
       ],
       roads: [],
+      landmarks: [{ blueprint: 'chapel', at: [0, 6], facing: 'sea' }],
       groves: 0.35,
     },
     {
@@ -95,16 +103,17 @@ export const ARCHIPELAGO = {
       name: 'דספוטיקו',
       realPlace: 'Despotiko (sanctuary of Apollo)',
       center: [80, 258],
-      radius: [9, 8],
+      radius: [16, 12],
       coastNoise: 0.2,
       plain: 5,
       bays: [],
-      mountains: [{ id: 'despotiko_hill', at: [0, 0], height: 6, radius: 7 }],
+      mountains: [{ id: 'despotiko_hill', at: [-6, 0], height: 4, radius: 10 }],
       springs: [],
-      beaches: [{ id: 'despotiko_beach', at: [7, 2], radius: 4 }],
+      beaches: [{ id: 'despotiko_beach', at: [13, 4], radius: 5 }],
       quarries: [],
       settlements: [],
       roads: [],
+      landmarks: [{ blueprint: 'temple', at: [-2, 0], facing: 'east', maxSlope: 8, search: 6 }],
       groves: 0.1,
     },
   ],
