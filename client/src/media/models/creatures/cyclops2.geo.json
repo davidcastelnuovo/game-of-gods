@@ -1,0 +1,308 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.gog.cyclops2",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 6,
+    "visible_bounds_height": 5,
+    "visible_bounds_offset": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "leg_l",
+     "pivot": [
+      2.78,
+      11,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        0.3,
+        0,
+        -2.47
+       ],
+       "size": [
+        4.95,
+        11,
+        4.95
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "leg_r",
+     "pivot": [
+      -2.77,
+      11,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -5.25,
+        0,
+        -2.47
+       ],
+       "size": [
+        4.95,
+        11,
+        4.95
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "body",
+     "pivot": [
+      0,
+      11,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -6.05,
+        11,
+        -3.85
+       ],
+       "size": [
+        12.1,
+        12.1,
+        7.7
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "head",
+     "pivot": [
+      0,
+      23.1,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -4.4,
+        22.1,
+        -4.4
+       ],
+       "size": [
+        8.8,
+        8.8,
+        8.8
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "arm_l",
+     "pivot": [
+      8.53,
+      22.1,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        6.05,
+        11,
+        -2.47
+       ],
+       "size": [
+        4.95,
+        13.1,
+        4.95
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "arm_r",
+     "pivot": [
+      -8.52,
+      22.1,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -11,
+        11,
+        -2.47
+       ],
+       "size": [
+        4.95,
+        13.1,
+        4.95
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "cloth",
+     "pivot": [
+      0,
+      11,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -6.35,
+        8,
+        -4.15
+       ],
+       "size": [
+        12.7,
+        4,
+        8.3
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "belt",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -6.45,
+        12,
+        -4.25
+       ],
+       "size": [
+        12.9,
+        1.5,
+        8.5
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "club",
+     "pivot": [
+      -8.52,
+      12,
+      0
+     ],
+     "parent": "arm_r",
+     "cubes": [
+      {
+       "origin": [
+        -9.9,
+        9,
+        -9.9
+       ],
+       "size": [
+        2.75,
+        2.75,
+        11
+       ],
+       "uv": [
+        0,
+        0
+       ],
+       "pivot": [
+        -8.52,
+        10.38,
+        -4.4
+       ],
+       "rotation": [
+        20,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -10.73,
+        8,
+        -12.65
+       ],
+       "size": [
+        4.4,
+        4.4,
+        5.5
+       ],
+       "uv": [
+        0,
+        0
+       ],
+       "pivot": [
+        -8.53,
+        10.2,
+        -9.9
+       ],
+       "rotation": [
+        20,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

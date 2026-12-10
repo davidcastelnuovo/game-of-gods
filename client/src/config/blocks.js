@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { RAMPS, BOAT } from '../media/visuals/palette.js';
+
+/** Picker/fallback colours (top, side, bottom) taken from a palette ramp. */
+const tones = (ramp) => ({ t: ramp[0], s: ramp[1], b: ramp[3] ?? ramp[ramp.length - 1] });
 
 // ── BLOCK DEFINITIONS ─────────────────────────────────
 export const BD = {
@@ -33,12 +37,37 @@ export const BD = {
   volcanic:    { n:'בזלת',       e:'⚫', t:0x3D3535, s:0x2A2222, b:0x1A1212 },
   blue_door:   { n:'דלת כחולה',  e:'🚪', t:0x1A6BB5, s:0x0D4F8B, b:0x083A6B },
   blue_window: { n:'חלון כחול',  e:'🪟', t:0x48CAE4, s:0x00B4D8, b:0x0096C7, op:0.55 },
+  // ── Building materials (looks in media/visuals/textures/blocks/) ──
+  plaster_ochre: { n:'טיח אוכרה',    e:'🟨', ...tones(RAMPS.ochre) },
+  roof_tiles:    { n:'רעפי חרס',     e:'🏠', ...tones(RAMPS.terracotta) },
+  blue_shutter:  { n:'תריס כחול',    e:'🟦', ...tones(RAMPS.aegeanBlue) },
+  green_shutter: { n:'תריס ירוק',    e:'🟩', ...tones(RAMPS.shutterGreen) },
+  flagstone:     { n:'מרצפת סמטה',   e:'🔲', ...tones(RAMPS.slate) },
+  pebble_mosaic: { n:'פסיפס חלוקים', e:'⚪', ...tones(RAMPS.pebbleDark) },
+  limestone:     { n:'אבן גיר',      e:'🏛️', ...tones(RAMPS.limestone) },
+  marble_column: { n:'עמוד שיש',     e:'🏛️', ...tones(RAMPS.marble) },
+  marble_capital:{ n:'כותרת עמוד',   e:'🌀', ...tones(RAMPS.marble) },
+  marble_frieze: { n:'אפריז מאנדר',  e:'〰️', ...tones(RAMPS.marble) },
+  marble_floor:  { n:'רצפת שיש',     e:'🏁', ...tones(RAMPS.marble) },
+  bronze:        { n:'ארד',          e:'🛡️', ...tones(RAMPS.bronze) },
+  dock_planks:   { n:'קרשי רציף',    e:'🪵', ...tones(RAMPS.driftwood) },
+  kaiki_hull:    { n:'דופן קאיקי',   e:'🚣', t: BOAT.deck, s: BOAT.hull, b: BOAT.stripeLow },
+  yacht_hull:    { n:'דופן יאכטה',   e:'🛥️', t: RAMPS.wood[0], s: 0xFAFAF8, b: RAMPS.yachtNavy[0] },
+  sailcloth:     { n:'בד מפרש',      e:'⛵', ...tones(RAMPS.sailcloth) },
 };
 
-export const PALETTE = ['grass','dirt','stone','wood','leaves','sand','water',
-                 'gold','diamond','lava','snow','brick','glass','cloud','rainbow','TNT',
-                 'whitewash','blue_dome','cobble_aegean','terracotta','marble','volcanic',
-                 'bougainvillea','sea_shallow','sea_deep','blue_door','blue_window'];
+/** Block picker sections (📚 menu), in display order. Every placeable block appears once. */
+export const BLOCK_GROUPS = [
+  { n:'טבע',        ids:['grass','dirt','sand','stone','volcanic','wood','leaves','bougainvillea','snow','water','sea_shallow','sea_deep'] },
+  { n:'כפר יווני',  ids:['whitewash','plaster_ochre','blue_dome','roof_tiles','terracotta','blue_door','blue_window',
+                         'blue_shutter','green_shutter','cobble_aegean','flagstone','pebble_mosaic'] },
+  { n:'מקדש',       ids:['marble','limestone','marble_column','marble_capital','marble_frieze','marble_floor','bronze','gold'] },
+  { n:'נמל וסירות', ids:['dock_planks','kaiki_hull','yacht_hull','sailcloth'] },
+  { n:'מיוחד',      ids:['brick','glass','diamond','lava','cloud','rainbow','TNT'] },
+];
+
+/** Flat order used by number keys and the mouse wheel. */
+export const PALETTE = BLOCK_GROUPS.flatMap(g => g.ids);
 
 // Shared geometry
 export const BGEOM      = new THREE.BoxGeometry(1,1,1);

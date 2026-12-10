@@ -7,7 +7,7 @@ import { clearChunks } from '../world/chunks/chunk-meshes.js';
 import { animInteract, interactWorld } from '../world/interactive-blocks.js';
 import { locked } from '../input/pointer-lock.js';
 import { ray } from '../player/targeting.js';
-import { creatures } from '../creatures/creatures.js';
+import { creatures } from '../creatures/index.js';
 import { farTiles } from '../render/culling.js';
 import { ghostMeshes } from '../render/world-wrap.js';
 import { remotePlayers } from '../net/session.js';
