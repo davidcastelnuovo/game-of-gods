@@ -11,7 +11,6 @@ export const house_small = {
     ['WWDWW', 'S...S', 'G...G', 'S...S', 'WSGSW'],
     ['WWWWW', 'W...W', 'W...W', 'W...W', 'WWWWW'],
     ['WWWWW', 'WWWWW', 'WWWWW', 'WWWWW', 'WWWWW'],
-    ['W...W', '.....', '.....', '.....', 'W...W'],
   ],
 };
 

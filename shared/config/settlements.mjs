@@ -20,7 +20,7 @@ export const SETTLEMENT_STYLES = {
     harbor: { piers: 3, length: [7, 10], boats: { kaiki: 3, kaiki_motor: 3, yacht_sail: 1 } },
   },
   mountain: {
-    grade: 0.5,
+    grade: 0.8,
     density: 1.2,
     houses: { house_small: 3, house_shutters: 2, house_two_storey: 3, house_courtyard: 1 },
     church: 'church_dome',

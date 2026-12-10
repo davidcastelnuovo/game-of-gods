@@ -61,9 +61,9 @@ export const ARCHIPELAGO = {
         { id: 'parikia',  name: 'פריקיה', type: 'port',     at: [-44, -2], radius: 20, harbor: true, windmill: true, church: true },
         { id: 'naoussa',  name: 'נאוסה',  type: 'fishing',  at: [26, -44], radius: 15, harbor: true, windmill: true, church: true },
         { id: 'lefkes',   name: 'לפקס',   type: 'mountain', at: [6, 18],   radius: 11,  church: true },
-        { id: 'marpissa', name: 'מרפיסה', type: 'village',  at: [42, 2],   radius: 9,  windmill: true },
-        { id: 'piso_livadi', name: 'פיסו ליבאדי', type: 'marina', at: [54, 12], radius: 8, harbor: true },
-        { id: 'drios',    name: 'דריוס',  type: 'fishing',  at: [16, 64],  radius: 8,  harbor: true },
+        { id: 'marpissa', name: 'מרפיסה', type: 'village',  at: [42, 2],   radius: 12,  windmill: true },
+        { id: 'piso_livadi', name: 'פיסו ליבאדי', type: 'marina', at: [54, 12], radius: 11, harbor: true },
+        { id: 'drios',    name: 'דריוס',  type: 'fishing',  at: [16, 64],  radius: 10,  harbor: true },
       ],
       roads: [
         ['parikia', 'naoussa'], ['parikia', 'lefkes'], ['lefkes', 'marpissa'],
@@ -92,7 +92,7 @@ export const ARCHIPELAGO = {
       beaches: [{ id: 'psaraliki', at: [8, -22], radius: 6 }, { id: 'soros', at: [10, 8], radius: 5 }],
       quarries: [],
       settlements: [
-        { id: 'antiparos_town', name: 'אנטיפרוס', type: 'fishing', at: [4, -22], radius: 9, harbor: true, windmill: true, church: true },
+        { id: 'antiparos_town', name: 'אנטיפרוס', type: 'fishing', at: [4, -22], radius: 12, harbor: true, windmill: true, church: true },
       ],
       roads: [],
       landmarks: [{ blueprint: 'chapel', at: [0, 6], facing: 'sea' }],

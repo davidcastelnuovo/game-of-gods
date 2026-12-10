@@ -123,6 +123,7 @@ body { overflow:hidden; background:#87CEEB; font-family:'Courier New',monospace;
 .libItem span { font-size: 8px; color: #c8b89a; font-family: 'Nunito', sans-serif; text-align: center; }
 .structSprite { width: 42px; height: 42px; image-rendering: pixelated; }
 .structSprite svg { width: 100%; height: 100%; }
+.structEmoji { display: flex; align-items: center; justify-content: center; font-size: 30px; }
 .libItem:hover {
   box-shadow: 0 0 0 2px #1a1200, 0 0 0 3px #ffd700, 0 0 8px rgba(255,215,0,.35);
   transform: scale(1.06);
