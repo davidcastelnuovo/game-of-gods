@@ -1,0 +1,33 @@
+/**
+ * Generate an archipelago world from its config (shared/config/islands.mjs).
+ * Deterministic: the same config always gives the same blocks, which the
+ * artifact build relies on to save only the player's changes.
+ */
+import { createGrid } from './grid.mjs';
+import { buildHeightmap } from './heightmap.mjs';
+import { paintSurfaces } from './surface.mjs';
+import { carveStreams } from './streams.mjs';
+import { buildSettlement } from './features/village.mjs';
+import { layRoads } from './roads.mjs';
+import { plantGroves } from './features/trees.mjs';
+import { emitBlocks } from './emit.mjs';
+import { SEA_LEVEL } from '../config/world.mjs';
+
+export function generateArchipelago(arch) {
+  const g = createGrid(arch.size);
+  buildHeightmap(g, arch);
+  paintSurfaces(g, arch);
+  carveStreams(g, arch);
+  arch.islands.forEach((isl, n) => {
+    isl.settlements.forEach((s, k) => buildSettlement(g, isl, s, arch.seed + n * 1000 + k * 17));
+  });
+  layRoads(g, arch);
+  plantGroves(g, arch);
+  return emitBlocks(g);
+}
+
+/** World position where a new player starts (the configured spawn, e.g. Parikia's quay). */
+export function archipelagoSpawn(arch) {
+  const isl = arch.islands.find((i) => i.id === arch.spawn.island);
+  return { x: isl.center[0] + arch.spawn.x, z: isl.center[1] + arch.spawn.z, minY: SEA_LEVEL + 1 };
+}

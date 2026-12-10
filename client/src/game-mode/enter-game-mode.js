@@ -6,7 +6,7 @@ import { _updateCooldownHUD } from '../gods/god-powers.js';
 import { showInfo } from '../ui/info.js';
 import { updateCostumeHUD, updateStatsHUD } from '../ui/library-cards.js';
 import { _clearWorld } from '../world/persistence.js';
-import { genGameWorld } from './world-gen.js';
+import { GM_SEA_SURFACE, genGameWorld } from './world-gen.js';
 import { spawnVillager, villagers } from './villagers.js';
 import { gmMonsters } from './monsters.js';
 import { initGameModeState, updateGameModeHUD } from './game-mode.js';
@@ -64,7 +64,7 @@ export async function enterGameMode() {
   camera.rotation.x = player.pitch;
 
   // Sky
-  setupSky();
+  setupSky({ seaSurface: GM_SEA_SURFACE });
 
   applyGodPassive();
   loadBarFill.style.width = '85%';

@@ -3,7 +3,10 @@
  * and in GLSL (the sea surface moves with it). Edit WAVES and both stay in sync.
  */
 
-export const SEA_LEVEL = 5.45;
+import { SEA_SURFACE } from '../../../../../shared/config/world.mjs';
+
+/** Calm sea height, shared with the world generator so beaches meet the water. */
+export const SEA_LEVEL = SEA_SURFACE;
 
 /** Directional sine waves: direction (x, z), wavelength, amplitude, speed. */
 export const WAVES = [

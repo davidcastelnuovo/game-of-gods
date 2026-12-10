@@ -8,10 +8,11 @@ import { createSky, createSea } from '../media/visuals/index.js';
 let sky = null;
 let sea = null;
 
-export function setupSky() {
+/** seaSurface: world y of the live sea, or null for a world without open sea. */
+export function setupSky({ seaSurface = null } = {}) {
   teardownSky();
   sky = createSky(scene, { sun, hemi: hemiLight, ambient: ambientLight });
-  sea = createSea(scene);
+  if (seaSurface !== null) sea = createSea(scene, { level: seaSurface });
 }
 
 export function teardownSky() {
@@ -22,7 +23,7 @@ export function teardownSky() {
 export function updateSky(dt) {
   if (!sky) return;
   sky.update(dt, camera);
-  sea.update(dt, camera, sky);
+  if (sea) sea.update(dt, camera, sky);
 }
 
 /** Hide sky and sea (underwater) or show them again. */

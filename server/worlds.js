@@ -32,7 +32,8 @@ function randomCode(len = 6) {
 // ── Terrain Generation ─────────────────────────────────────
 // The generator lives in shared/terrain.mjs so the browser-only artifact build uses the same code.
 let generateTerrain = () => { throw new Error('terrain generator still loading'); };
-import('../shared/terrain.mjs').then(m => { generateTerrain = m.generateTerrain; });
+let worldSize = () => { throw new Error('terrain generator still loading'); };
+import('../shared/terrain.mjs').then(m => { generateTerrain = m.generateTerrain; worldSize = m.worldSize; });
 
 // ── GET /api/worlds — list user's worlds ───────────────────
 router.get('/', requireAuth, (req, res) => {
@@ -68,15 +69,7 @@ router.post('/', requireAuth, (req, res) => {
   const validTypes = ['cyclades', 'adventure', 'flat', 'block'];
   const wtype = validTypes.includes(type) ? type : 'cyclades';
 
-  // Cyclades worlds have a fixed 128×128 size; legacy types keep their
-  // request-provided sizes for backwards compatibility with old saves.
-  let sz;
-  if (wtype === 'cyclades') {
-    sz = 128;
-  } else {
-    const validSizes = [26, 64, 100];
-    sz = validSizes.includes(Number(req.body?.size)) ? Number(req.body.size) : 26;
-  }
+  const sz = worldSize(wtype, req.body?.size);
 
   console.log(`Generating ${wtype} world "${name}" (${sz}×${sz})…`);
   const blocks = generateTerrain(wtype, sz);

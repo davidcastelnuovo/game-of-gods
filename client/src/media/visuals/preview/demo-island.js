@@ -39,12 +39,12 @@ function terrain(blocks, { cx, cz, radius, peak, seed, rock }) {
       const d = Math.hypot(dx, dz) / radius;
       if (d > 1.35) continue;
       const n = fbm(dx + 64, dz + 64, 128, { cells: 8, seed });
-      const h = Math.floor(3 + Math.max(0, 1 - d * d) * peak + (n - 0.5) * 3);
+      const h = Math.floor(4 + Math.max(0, 1 - d * d) * peak + (n - 0.5) * 3);
       const x = cx + dx, z = cz + dz;
       for (let y = 0; y <= h; y++) {
         const top = y === h;
         let id = 'stone';
-        if (h <= 5) id = 'sand';
+        if (h <= 6) id = 'sand';
         else if (top) id = h > peak + 1 ? rock : 'grass';
         else if (y >= h - 2) id = 'dirt';
         blocks.put(x, y, z, id);

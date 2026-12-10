@@ -2,7 +2,7 @@ import { state } from './state.js';
 import { renderer } from '../render/renderer.js';
 import { camera, scene } from '../render/scene.js';
 import { teardownSky } from '../render/sky.js';
-import { animBlocks, world } from '../world/world-store.js';
+import { animBlocks, setOcean, world } from '../world/world-store.js';
 import { imeshByID } from '../world/instanced-blocks.js';
 import { animInteract, interactWorld } from '../world/interactive-blocks.js';
 import { locked, overlay } from '../input/pointer-lock.js';
@@ -38,7 +38,7 @@ export async function exitGame() {
     im.userData.slotKey.length = im.userData.capacity;
     im.instanceMatrix.needsUpdate = true;
   }
-  world.clear(); animBlocks.clear();
+  world.clear(); animBlocks.clear(); setOcean(null);
   creatures.forEach(c => scene.remove(c.group)); creatures.length = 0;
   remotePlayers.forEach(rp => scene.remove(rp.group)); remotePlayers.clear();
   // Hide in-game HUD

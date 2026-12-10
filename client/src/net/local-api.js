@@ -7,7 +7,7 @@
  * אחסון: מאגר הנתונים של הארטיפקט (claude.use("db"), פרטי לכל משתמש, נשמר בין מכשירים)
  * ובנוסף עותק ב-localStorage. בלי db (לא מחובר / תצוגה מקומית) עובדים רק עם localStorage.
  */
-import { generateTerrain } from '../../../shared/terrain.mjs';
+import { generateTerrain, worldSize } from '../../../shared/terrain.mjs';
 
 
 var LS_KEY = 'gog.worlds.v1';
@@ -74,7 +74,7 @@ function sig(b) { return b.id + (b.orientX ? '|x' : ''); }
 function base(w) {
   if (!baseCache[w.id]) {
     var m = new Map();
-    generateTerrain(w.type, w.size).forEach(function (b) { m.set(key(b), b); });
+    generateTerrain(w.type, worldSize(w.type, w.size)).forEach(function (b) { m.set(key(b), b); });
     baseCache[w.id] = m;
   }
   return baseCache[w.id];
@@ -111,7 +111,7 @@ function uuid() {
 }
 function err(msg) { return Promise.reject(new Error(msg)); }
 function meta(w) {
-  return { id: w.id, name: w.name, type: w.type, size: w.size, inviteCode: '', createdAt: w.createdAt,
+  return { id: w.id, name: w.name, type: w.type, size: worldSize(w.type, w.size), inviteCode: '', createdAt: w.createdAt,
            updatedAt: w.updatedAt, blockCount: base(w).size };
 }
 
@@ -131,7 +131,7 @@ export async function localApi(method, path, body) {
     var name = body && body.name;
     if (!name) return err('שם העולם נדרש');
     var type = ['cyclades', 'adventure', 'flat', 'block'].indexOf(body.type) >= 0 ? body.type : 'cyclades';
-    var size = type === 'cyclades' ? 128 : ([26, 64, 100].indexOf(Number(body.size)) >= 0 ? Number(body.size) : 26);
+    var size = worldSize(type, body.size);
     var now = new Date().toISOString();
     var w = { id: uuid(), ownerId: 'local', ownerName: 'שחקן', name: String(name).slice(0, 60), type: type, size: size,
               set: '', del: '', createdAt: now, updatedAt: now };
