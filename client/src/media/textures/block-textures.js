@@ -1,41 +1,6 @@
 import * as THREE from 'three';
 import { BD, mat } from '../../config/blocks.js';
-
-// ── Minecraft-style leaves texture ─────────────────────────
-// Generates a 16×16 pixelated leaf pattern with transparent gaps
-let _leavesMat = null;
-function getLeavesMat() {
-  if (_leavesMat) return _leavesMat;
-  const sz = 16;
-  const c = document.createElement('canvas');
-  c.width = c.height = sz;
-  const ctx = c.getContext('2d');
-  // Minecraft oak-leaf color palette (darkest to lightest green)
-  const palette = ['#1b5e20','#2e7d32','#388e3c','#43a047','#4caf50','#66bb6a','#81c784'];
-  for (let y = 0; y < sz; y++) {
-    for (let x = 0; x < sz; x++) {
-      // Deterministic pseudo-noise to decide if this pixel is a gap
-      const h1 = Math.sin(x * 7.319 + y * 13.741) * 43758.5453;
-      const noise = h1 - Math.floor(h1);
-      if (noise < 0.14) continue; // transparent gap (~14% of pixels)
-      // Pick a shade from the palette using a different hash
-      const h2 = Math.sin(x * 3.147 + y * 5.713) * 43758.5453;
-      const shade = h2 - Math.floor(h2);
-      ctx.fillStyle = palette[Math.floor(shade * palette.length)];
-      ctx.fillRect(x, y, 1, 1);
-    }
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.magFilter = THREE.NearestFilter; // pixelated, not blurred
-  tex.minFilter = THREE.NearestFilter;
-  _leavesMat = new THREE.MeshLambertMaterial({
-    map:         tex,
-    transparent: true,
-    alphaTest:   0.05,   // punch-through alpha for gaps
-    side:        THREE.DoubleSide, // visible from inside a tree too
-  });
-  return _leavesMat;
-}
+import { hasBlockLook, createBlockMaterials } from '../visuals/textures/block-textures.js';
 
 // ── PIXEL ART BLOCK TEXTURES ─────────────────────────────────
 // Deterministic pseudo-noise in [0,1) — same value for same (x,y,seed)
@@ -61,123 +26,11 @@ const _PMC = {};
 
 export function getPixelMats(id) {
   if (_PMC[id]) return _PMC[id];
+  // Greek-island looks (media/visuals) win over the classic pixel textures below.
+  if (hasBlockLook(id)) return (_PMC[id] = createBlockMaterials(id));
   let m6;
 
-  if (id === 'leaves') {
-    const lm = getLeavesMat();
-    m6 = [lm, lm, lm, lm, lm, lm];
-
-  } else if (id === 'grass') {
-    const top = makePixelMat((ctx, sz) => {
-      const pal = ['#2d7a1e','#3a9428','#4caf50','#56c936','#5cb82a','#43a047','#388e3c','#2e8b22','#4a9e35','#3d8b29'];
-      for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
-        ctx.fillStyle = pal[Math.floor(pnoise(x, y, 1) * pal.length)];
-        ctx.fillRect(x, y, 1, 1);
-      }
-    });
-    const side = makePixelMat((ctx, sz) => {
-      const gPal = ['#2d7a1e','#3a9428','#4caf50','#56c936','#388e3c'];
-      const dPal = ['#9c7a3c','#8B6914','#7a5c2e','#a68240'];
-      for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
-        const n = pnoise(x, y, 2);
-        ctx.fillStyle = y <= 2
-          ? gPal[Math.floor(n * gPal.length)]
-          : dPal[Math.floor(n * dPal.length)];
-        ctx.fillRect(x, y, 1, 1);
-      }
-    });
-    const bot = makePixelMat((ctx, sz) => {
-      const pal = ['#7a5828','#8B6914','#9c7a3c','#7a5c2e','#a68240','#6b4f20','#8a6030'];
-      for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
-        ctx.fillStyle = pal[Math.floor(pnoise(x, y, 3) * pal.length)];
-        ctx.fillRect(x, y, 1, 1);
-      }
-    });
-    m6 = [side, side, top, bot, side, side];
-
-  } else if (id === 'dirt') {
-    const m = makePixelMat((ctx, sz) => {
-      const pal = ['#9c7a3c','#8B6914','#7a5c2e','#a68240','#b08d5c'];
-      for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
-        ctx.fillStyle = pal[Math.floor(pnoise(x, y, 4) * pal.length)];
-        ctx.fillRect(x, y, 1, 1);
-      }
-    });
-    m6 = [m, m, m, m, m, m];
-
-  } else if (id === 'stone') {
-    const m = makePixelMat((ctx, sz) => {
-      const pal = ['#9E9E9E','#858585','#777777','#6B6B6B','#AAAAAA'];
-      for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
-        const crack = pnoise(x, y, 50);
-        ctx.fillStyle = crack > 0.88 ? '#444444' : pal[Math.floor(pnoise(x, y, 5) * pal.length)];
-        ctx.fillRect(x, y, 1, 1);
-      }
-    });
-    m6 = [m, m, m, m, m, m];
-
-  } else if (id === 'wood') {
-    const top = makePixelMat((ctx, sz) => {
-      // Log cross-section: concentric rings
-      const pal = ['#6B3F1C','#7a4a22','#8B5E3C','#9c6a45','#b07030'];
-      const cx = sz / 2, cy = sz / 2;
-      for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
-        const r = Math.sqrt((x - cx + 0.5) ** 2 + (y - cy + 0.5) ** 2);
-        const dark = (r % 3) < 0.8;
-        const n = pnoise(x, y, 6);
-        ctx.fillStyle = pal[dark ? 0 : Math.min(Math.floor(n * 3) + 2, pal.length - 1)];
-        ctx.fillRect(x, y, 1, 1);
-      }
-    });
-    const side = makePixelMat((ctx, sz) => {
-      // Vertical grain lines
-      const pal = ['#6B3F1C','#7a4a22','#8B5E3C','#9c6028','#b07030'];
-      for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
-        const stripe = pnoise(x, 0, 8);
-        const n = pnoise(x, y, 7);
-        ctx.fillStyle = pal[Math.min(Math.floor(stripe * 3) + (n > 0.7 ? 2 : 0), pal.length - 1)];
-        ctx.fillRect(x, y, 1, 1);
-      }
-    });
-    m6 = [side, side, top, top, side, side];
-
-  } else if (id === 'sand') {
-    const m = makePixelMat((ctx, sz) => {
-      const pal = ['#FFD54F','#F9C825','#E6B800','#FFE082','#FFC107'];
-      for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
-        ctx.fillStyle = pal[Math.floor(pnoise(x, y, 9) * pal.length)];
-        ctx.fillRect(x, y, 1, 1);
-      }
-    });
-    m6 = [m, m, m, m, m, m];
-
-  } else if (id === 'water') {
-    // Liquid water — low opacity, no depth write (avoids stacking artifacts
-    // between adjacent water blocks and lets terrain behind show through clearly).
-    const m = makePixelMat((ctx, sz) => {
-      const pal = ['#0d5fa0','#1565C0','#1a78d8','#1E88E5','#2196F3','#42A5F5','#64B5F6','#0d47a1'];
-      for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
-        const wave = Math.sin(x * 1.1 + y * 0.5) * 0.5 + 0.5;
-        const n    = pnoise(x, y, 10);
-        const idx  = Math.min(Math.floor((n * 0.35 + wave * 0.65) * pal.length), pal.length - 1);
-        ctx.fillStyle = pal[idx];
-        ctx.fillRect(x, y, 1, 1);
-        // White wave glint scattered for a sparkle look
-        if (n > 0.82) { ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(x, y, 1, 1); }
-      }
-    }, {
-      transparent: true,
-      opacity:     0.55,
-      depthWrite:  false,
-      side:        THREE.DoubleSide,
-    });
-    // Tag the texture so we can animate UV scroll in animateBlocks()
-    m.map.wrapS = THREE.RepeatWrapping;
-    m.map.wrapT = THREE.RepeatWrapping;
-    m.userData = { waterScroll: true };
-    m6 = [m, m, m, m, m, m];
-
-  } else if (id === 'gold') {
+  if (id === 'gold') {
     const m = makePixelMat((ctx, sz) => {
       const pal = ['#FFD700','#FFA000','#FF8F00','#FFCA28','#FFE57F'];
       for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {

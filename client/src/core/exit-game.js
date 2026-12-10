@@ -1,7 +1,7 @@
 import { state } from './state.js';
 import { renderer } from '../render/renderer.js';
 import { camera, scene } from '../render/scene.js';
-import { gameClouds } from '../render/sky.js';
+import { teardownSky } from '../render/sky.js';
 import { animBlocks, world } from '../world/world-store.js';
 import { imeshByID } from '../world/instanced-blocks.js';
 import { animInteract, interactWorld } from '../world/interactive-blocks.js';
@@ -53,10 +53,7 @@ export async function exitGame() {
   // Reset selection state
   state.selectedGogCostume = null; state.selectedGogCreature = null;
   // Clean up sky
-  if (state.skyDome)    { scene.remove(state.skyDome);    state.skyDome    = null; }
-  if (state.sunSphere)  { scene.remove(state.sunSphere);  state.sunSphere  = null; }
-  if (state.moonSphere) { scene.remove(state.moonSphere); state.moonSphere = null; }
-  gameClouds.forEach(c => scene.remove(c)); gameClouds.length = 0;
+  teardownSky();
   // Hide minimap and reset cooldown
   const _mmEl = document.getElementById('miniMap');
   if (_mmEl) _mmEl.style.display = 'none';

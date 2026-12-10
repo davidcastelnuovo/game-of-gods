@@ -9,6 +9,7 @@ import { SWING_DUR } from './targeting.js';
 import { BOW_SHOOT_DUR } from '../combat/arrows.js';
 import { playTone } from '../audio/sound.js';
 import { wsBroadcastMove } from '../net/websocket.js';
+import { animateCharacter, poseFor } from '../media/visuals/index.js';
 
 // ── PLAYER ────────────────────────────────────────────
 export const PW=0.3, PH=1.8, EYE=1.6;
@@ -271,8 +272,6 @@ export function updatePlayer(dt) {
     const t      = performance.now() / 1000;
     const moving = K.KeyW || K.KeyA || K.KeyS || K.KeyD ||
                    K.ArrowUp || K.ArrowDown || K.ArrowLeft || K.ArrowRight;
-    const walkFreq  = 7;
-    const walkAmp   = moving ? 0.5 : 0;
     const mineSwing = state.lmbDown ? 0.85 * Math.sin(t * 12) : 0;
     // הנפה אלכסונית גם בגוף
     let swingAngle3p = 0, swingZ3p = 0;
@@ -284,22 +283,14 @@ export function updatePlayer(dt) {
       swingZ3p = state.weaponSwingDir * 0.55 * (1 - 2 * prog);
     }
 
-    const rArm  = state.playerBody.userData.rArm;
-    const lArm  = state.playerBody.userData.lArm;
-    const rLeg  = state.playerBody.userData.rLeg;
-    const lLeg  = state.playerBody.userData.lLeg;
-    const torso = state.playerBody.userData.torso;
-
+    // Base pose (idle / walk / swim) from media/visuals, then weapon swings on top.
+    animateCharacter(state.playerBody, poseFor({ speed: moving ? 3 : 0, inWater: playerInWater() }), t, dt);
+    const rArm = state.playerBody.userData.rArm;
     if (rArm) {
-      rArm.rotation.x =  mineSwing + swingAngle3p + Math.sin(t * walkFreq) * walkAmp;
-      rArm.rotation.z = -0.1 + swingZ3p;  // הטיה קלה + אלכסון
+      rArm.rotation.x += mineSwing + swingAngle3p;
+      rArm.rotation.z += swingZ3p;
     }
-    if (lArm)  lArm.rotation.x  =  Math.sin(t * walkFreq + Math.PI) * walkAmp;
-    if (rLeg)  rLeg.rotation.x  =  Math.sin(t * walkFreq + Math.PI) * walkAmp * 0.8;
-    if (lLeg)  lLeg.rotation.x  =  Math.sin(t * walkFreq) * walkAmp * 0.8;
-    if (torso) torso.rotation.z  =  moving ? Math.sin(t * walkFreq * 2) * 0.02 : 0;
-    // Subtle vertical body-bob while walking
-    state.playerBody.position.y = moving ? p.y + Math.sin(t * walkFreq * 2) * 0.03 : p.y;
+    state.playerBody.position.y = p.y;
   }
 
   // ── First-person hand animation ──────────────────────────

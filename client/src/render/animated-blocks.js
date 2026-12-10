@@ -29,20 +29,6 @@ export function animateBlocks() {
   if (tick % 20 !== 0) return; // color tint + lava update every 20 frames
   if (animBlocks.size === 0) return;
 
-  // Aegean turquoise shimmer — oscillates between turquoise and deep blue
-  const waterIM = imeshByID['water'];
-  if (waterIM && Array.isArray(waterIM.material)) {
-    const t = tick * 0.025;
-    // Turquoise base: 0x00B4D8, shimmer toward 0x0096C7
-    const r = 0x00, g = Math.floor(0xB4 + Math.sin(t) * 0x0E), b = Math.floor(0xD8 - Math.sin(t*0.7) * 0x10);
-    waterIM.material[2].color.setRGB(r/255, g/255, b/255);
-  }
-  const shallowIM = imeshByID['sea_shallow'];
-  if (shallowIM && Array.isArray(shallowIM.material)) {
-    const t = tick * 0.02;
-    const g = Math.floor(0xCA + Math.sin(t) * 0x0A), b = Math.floor(0xE4 - Math.sin(t*0.8) * 0x0C);
-    shallowIM.material[2].color.setRGB(0x48/255, g/255, b/255);
-  }
   const lavaIM = imeshByID['lava'];
   if (lavaIM && Array.isArray(lavaIM.material)) {
     const t = tick * 0.03;

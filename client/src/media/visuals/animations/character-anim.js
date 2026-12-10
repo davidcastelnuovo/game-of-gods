@@ -45,19 +45,21 @@ const lerp = (a, b, k) => a + (b - a) * k;
  * @param {number} dt         frame time, for smooth blending between poses
  */
 export function animateCharacter(body, pose, t, dt = 1 / 60) {
-  const p = (POSES[pose] || POSES.idle)(t);
+  const target = (POSES[pose] || POSES.idle)(t);
   const { rArm, lArm, rLeg, lLeg, torso, headMesh } = body.userData;
+  const st = body.userData.animState ||
+    (body.userData.animState = { baseY: torso ? torso.position.y : 0, cur: { ...POSES.idle(0) } });
+  // Blend in our own state (not from the meshes), so callers can add swings on top each frame.
   const k = Math.min(1, dt * 10);
-  const st = body.userData.animState || (body.userData.animState = { baseY: torso ? torso.position.y : 0, lean: 0 });
+  for (const key in target) st.cur[key] = lerp(st.cur[key], target[key], k);
+  const p = st.cur;
 
-  if (lArm) { lArm.rotation.x = lerp(lArm.rotation.x, p.armL, k); lArm.rotation.z = lerp(lArm.rotation.z, p.armSpread, k); }
-  if (rArm) { rArm.rotation.x = lerp(rArm.rotation.x, p.armR, k); rArm.rotation.z = lerp(rArm.rotation.z, -p.armSpread, k); }
-  if (lLeg) lLeg.rotation.x = lerp(lLeg.rotation.x, p.legL, k);
-  if (rLeg) rLeg.rotation.x = lerp(rLeg.rotation.x, p.legR, k);
-  if (headMesh) headMesh.rotation.y = lerp(headMesh.rotation.y, p.head, k);
-
-  st.lean = lerp(st.lean, p.lean, k);
-  body.rotation.x = st.lean;
+  if (lArm) { lArm.rotation.x = p.armL; lArm.rotation.z = p.armSpread; }
+  if (rArm) { rArm.rotation.x = p.armR; rArm.rotation.z = -p.armSpread; }
+  if (lLeg) lLeg.rotation.x = p.legL;
+  if (rLeg) rLeg.rotation.x = p.legR;
+  if (headMesh) headMesh.rotation.y = p.head;
+  body.rotation.x = p.lean;
   if (torso) torso.position.y = st.baseY + p.bob;
 }
 

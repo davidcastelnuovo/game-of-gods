@@ -39,6 +39,7 @@ export function createSky(scene, { sun, hemi, ambient, phase = 0.18 } = {}) {
     setPhase(p) { t = ((p % 1) + 1) % 1; },
     setPaused(v) { paused = v; },
     update(dt, camera) {
+      if (!root.visible) return;   // hidden (e.g. underwater): leave fog and background to the caller
       if (!paused) t = (t + dt / STYLE.dayLength) % 1;
       const s = dayState(t, sunDirection);
       sunColor.setHex(s.sun);

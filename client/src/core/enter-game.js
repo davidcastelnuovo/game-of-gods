@@ -1,6 +1,6 @@
 import { state } from './state.js';
 import { camera, scene } from '../render/scene.js';
-import { gameClouds, setupSky } from '../render/sky.js';
+import { setupSky } from '../render/sky.js';
 import { world } from '../world/world-store.js';
 import { EYE, player } from '../player/player.js';
 import { spawnCreature } from '../creatures/creatures.js';
@@ -63,11 +63,6 @@ export async function enterGame(worldData, inviteCode) {
   camera.rotation.x = player.pitch;
 
   // Setup sky dome / sun / clouds (reset if re-entering game)
-  if (state.skyDome) { scene.remove(state.skyDome); state.skyDome = null; }
-  if (state.sunSphere) { scene.remove(state.sunSphere); state.sunSphere = null; }
-  if (state.moonSphere) { scene.remove(state.moonSphere); state.moonSphere = null; }
-  gameClouds.forEach(c => scene.remove(c));
-  gameClouds.length = 0;
   setupSky();
 
   // Apply selected god passive effects

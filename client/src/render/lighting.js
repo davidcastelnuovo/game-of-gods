@@ -28,5 +28,6 @@ export const sunTarget = new THREE.Object3D();
 scene.add(sunTarget);
 sun.target = sunTarget;
 
-const hemiLight = new THREE.HemisphereLight(0x6bb8e8, 0x5c3a1a, 0.70);
-scene.add(sun, new THREE.AmbientLight(0x223040, 0.40), hemiLight);
+export const hemiLight = new THREE.HemisphereLight(0x6bb8e8, 0x5c3a1a, 0.70);
+export const ambientLight = new THREE.AmbientLight(0x223040, 0.40);
+scene.add(sun, ambientLight, hemiLight);

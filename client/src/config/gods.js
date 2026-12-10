@@ -8,6 +8,7 @@ import { lastHit } from '../player/targeting.js';
 import { playTone } from '../audio/sound.js';
 import { spawnCreature } from '../creatures/creatures.js';
 import { showInfo } from '../ui/info.js';
+import { setSkyPhase } from '../render/sky.js';
 import { wsSendBlock } from '../net/websocket.js';
 import { triggerDirtySave } from '../world/persistence.js';
 
@@ -43,10 +44,9 @@ export const GOD_DEFS = [
     power:'ראייה x2 | R: שנה שמיים',
     speedMult:1.0, flyMult:1.0, rayMult:2.0,
     keyR: () => {
-      const skies=[{b:0x87CEEB,l:'☀️ יום!'},{b:0xFF8C42,l:'🌅 שקיעה!'},{b:0x1a1a4e,l:'🌙 לילה!'},{b:0xFFB3BA,l:'🌸 שחר!'}];
+      const skies=[{phase:0.22,l:'☀️ יום!'},{phase:0.49,l:'🌅 שקיעה!'},{phase:0.7,l:'🌙 לילה!'},{phase:0.005,l:'🌸 שחר!'}];
       state.apolloSkyIdx=(state.apolloSkyIdx+1)%skies.length;
-      scene.background.setHex(skies[state.apolloSkyIdx].b);
-      scene.fog.color.setHex(skies[state.apolloSkyIdx].b);
+      setSkyPhase(skies[state.apolloSkyIdx].phase);
       showInfo(skies[state.apolloSkyIdx].l,'#FF8F00',1500);
     }},
   { id:'athena',    emoji:'🦉',  name:'אתנה',      domain:'אלת החכמה',

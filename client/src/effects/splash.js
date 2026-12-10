@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { scene } from '../render/scene.js';
-import { gameClouds } from '../render/sky.js';
+import { setSkyVisible } from '../render/sky.js';
 import { hasBlock, isWaterAt } from '../world/instanced-blocks.js';
 import { player, wrapX, wrapZ } from '../player/player.js';
 import { playTone } from '../audio/sound.js';
@@ -130,10 +130,7 @@ export function _enterUnderwater() {
   // Brighter, clearer blue so the player still sees the world around them
   if (scene.background) scene.background.setHex(0x1a6aa8);
   scene.fog.color.setHex(0x1a6aa8);
-  if (state.skyDome) state.skyDome.visible = false;
-  if (state.sunSphere) state.sunSphere.visible = false;
-  if (state.moonSphere) state.moonSphere.visible = false;
-  gameClouds.forEach(c => { c.visible = false; });
+  setSkyVisible(false);
   // Looser fog → much more visibility underwater
   scene.fog.near = 6;
   scene.fog.far  = 40;
@@ -144,10 +141,7 @@ export function _exitUnderwater() {
   document.getElementById('underwaterOverlay').style.display = 'none';
   if (scene.background) scene.background.setHex(0x87CEEB);
   scene.fog.color.setHex(0x87CEEB);
-  if (state.skyDome) state.skyDome.visible = true;
-  if (state.sunSphere) state.sunSphere.visible = true;
-  if (state.moonSphere) state.moonSphere.visible = true;
-  gameClouds.forEach(c => { c.visible = true; });
+  setSkyVisible(true);
   // Restore invisible default horizon (no fog)
   scene.fog.near = 9000;
   scene.fog.far  = 10000;
