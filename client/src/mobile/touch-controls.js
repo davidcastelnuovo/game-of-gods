@@ -3,7 +3,7 @@
  * שני ג'ויסטיקים בלבד:
  *   שמאל — הליכה (קדימה/אחורה/צדדים). בטיסה: הטיית המבט למעלה/למטה תוך כדי הליכה = עלייה/ירידה.
  *   ימין — סיבוב המבט. הקשה עליו = קפיצה, הקשה כפולה = טיסה/נחיתה (סמל ⤒ / 🕊️ על הידית).
- * ובלי כפתורים: הקשה על המסך = שבירה/תקיפה, לחיצה ארוכה = הנחת בלוק, גרירה על המסך = מבט.
+ * ובלי כפתורים: הקשה על המסך = שבירה/תקיפה, לחיצה ארוכה = בנייה (טבעת מתמלאת תחת האצבע), גרירה על המסך = מבט.
  * בלוקים ופריטים נבחרים מתפריט 📚.
  *
  * הבקרים לא נוגעים בלוגיקת המשחק: הם שולחים אירועי מקלדת/עכבר שהמשחק כבר מכיר
@@ -16,12 +16,14 @@ const LOOK_DRAG = 0.0055;   // רדיאנים לפיקסל בגרירה על ה�
 const LOOK_STICK = 2.6;     // רדיאנים לשנייה בהטיה מלאה של ג'ויסטיק המבט
 const DEAD = 0.18;          // אזור מת של הג'ויסטיקים
 const TAP_MS = 300, LONG_MS = 450, MOVE_TOL = 10;
+const HOLD_TOL = 18;        // אצבע רועדת קצת בלחיצה ארוכה: עד כאן זו עדיין בנייה ולא גרירה
 const DOUBLE_MS = 400;      // שתי הקשות על ג'ויסטיק המבט בתוך זמן זה = טיסה
-const HINT_KEY = 'gog.touchHint.v1';
+const HINT_KEY = 'gog.touchHint.v2';
 const FLY_PITCH = 0.35;     // הטיית מבט שמעליה טיסה עולה/יורדת
 
 const KEYS = { Space: ' ', ShiftLeft: 'Shift', KeyF: 'f', KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd' };
-const key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, key: KEYS[code] || code, bubbles: true }));
+// נשלח ל-document (ומבעבע ל-window), כדי שיגיע גם למאזינים על document וגם על window
+const key = (type, code) => document.dispatchEvent(new KeyboardEvent(type, { code, key: KEYS[code] || code, bubbles: true }));
 const mouse = (type, button) => document.dispatchEvent(new MouseEvent(type, { button, bubbles: true }));
 const click = (button) => { mouse('mousedown', button); setTimeout(() => mouse('mouseup', button), 90); };
 
@@ -140,7 +142,8 @@ export function initTouchControls(G) {
     // רמז חד-פעמי: איך קופצים ועפים
     if (!localStorage.getItem(HINT_KEY)) {
       localStorage.setItem(HINT_KEY, '1');
-      setTimeout(() => showInfo('⤒ הקש על הג׳ויסטיק הימני לקפיצה · הקשה כפולה לטיסה', '#FFD700', 6000), 800);
+      setTimeout(() => showInfo('👆 הקשה על המסך = שבירה · לחיצה ארוכה = בנייה · בלוקים בתפריט 📚', '#FFD700', 6000), 800);
+      setTimeout(() => showInfo('⤒ הקשה על הג׳ויסטיק הימני = קפיצה · הקשה כפולה = טיסה', '#FFD700', 5000), 7000);
     }
   });
 
@@ -149,14 +152,26 @@ export function initTouchControls(G) {
     if (G.placingItem) { key('keydown', 'KeyF'); key('keyup', 'KeyF'); }
     else click(2);
   };
+  // טבעת שמתמלאת תחת האצבע: מלמדת שהחזקה = בנייה
+  const holdRing = (x, y) => {
+    const r = document.createElement('div');
+    r.className = 'tcHold';
+    r.style.left = x + 'px'; r.style.top = y + 'px';
+    r.style.animationDuration = LONG_MS + 'ms';
+    root.appendChild(r);
+    return r;
+  };
   const touches = {};
   canvas.addEventListener('touchstart', e => {
     e.preventDefault();
     if (!isLocked()) { canvas.requestPointerLock(); return; }
     for (const t of e.changedTouches) {
       const s = { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, t0: performance.now(), moved: false, long: false };
+      s.ring = holdRing(t.clientX, t.clientY);
       s.timer = setTimeout(() => {
-        if (!s.moved) { s.long = true; place(); if (navigator.vibrate) navigator.vibrate(20); }
+        if (s.moved) return;
+        s.long = true; place(); if (navigator.vibrate) navigator.vibrate(20);
+        s.ring.classList.add('done'); setTimeout(() => s.ring.remove(), 250);
       }, LONG_MS);
       touches[t.identifier] = s;
     }
@@ -170,7 +185,7 @@ export function initTouchControls(G) {
       if (!s) continue;
       const dx = t.clientX - s.x, dy = t.clientY - s.y;
       s.x = t.clientX; s.y = t.clientY;
-      if (!s.moved && Math.hypot(t.clientX - s.sx, t.clientY - s.sy) > MOVE_TOL) { s.moved = true; clearTimeout(s.timer); }
+      if (!s.moved && Math.hypot(t.clientX - s.sx, t.clientY - s.sy) > HOLD_TOL) { s.moved = true; clearTimeout(s.timer); s.ring.remove(); }
       if (s.moved) {
         p.yaw -= dx * LOOK_DRAG;
         p.pitch = Math.max(-1.5, Math.min(1.5, p.pitch - dy * LOOK_DRAG));
@@ -182,6 +197,7 @@ export function initTouchControls(G) {
       const s = touches[t.identifier];
       if (!s) continue;
       clearTimeout(s.timer);
+      if (!s.long) s.ring.remove();
       if (!s.moved && !s.long && performance.now() - s.t0 < TAP_MS && isLocked()) click(0);
       delete touches[t.identifier];
     }

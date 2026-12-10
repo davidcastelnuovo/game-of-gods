@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { camera, scene } from '../render/scene.js';
-import { hasBlock, isWaterAt, setBlock } from '../world/instanced-blocks.js';
+import { setBlock } from '../world/instanced-blocks.js';
 import { INTERACTIVE_TYPES, setInteractBlock, toggleInteractable } from '../world/interactive-blocks.js';
-import { EYE, PH, PW, player } from '../player/player.js';
+import { EYE, player } from '../player/player.js';
 import { locked } from '../input/pointer-lock.js';
 import { hlBox, lastHit } from '../player/targeting.js';
 import { playTone } from '../audio/sound.js';
@@ -12,9 +12,9 @@ import { deathParticles } from '../gods/god-powers.js';
 import { WEAPON_DEFS, playerCostume } from '../player/costume.js';
 import { showInfo } from '../ui/info.js';
 import { addBelievers, addDivinity, addGold } from '../ui/library-cards.js';
-import { queueWaterSpread } from '../world/water-flow.js';
 import { wsSendBlock } from '../net/websocket.js';
 import { triggerDirtySave } from '../world/persistence.js';
+import { placeSelectedBlock } from '../player/building.js';
 
   // שניות לנדנוד מלא
 
@@ -337,37 +337,7 @@ document.addEventListener('mousedown', e => {
     triggerDirtySave();
 
   } else if (e.button === 2) {
-    // Place
-    const n = lastHit.face.normal;
-    const nx=x+Math.round(n.x), ny=y+Math.round(n.y), nz=z+Math.round(n.z);
-    // Don't place inside player
-    const pp = player.pos;
-    const inX = nx+1 > pp.x-PW && nx < pp.x+PW;
-    const inY = ny+1 > pp.y     && ny < pp.y+PH;
-    const inZ = nz+1 > pp.z-PW && nz < pp.z+PW;
-    if (inX && inY && inZ) return;
-
-    // ── הנחת דלת/חלון → setInteractBlock ──
-    if (INTERACTIVE_TYPES.has(state.selBlock)) {
-      // כיוון לפי מבט הדמות: אם פונה בעיקר לציר X → דלת דקה ב-X, אחרת דקה ב-Z
-      const orientX = Math.abs(Math.sin(player.yaw)) > Math.abs(Math.cos(player.yaw));
-      setInteractBlock(nx, ny, nz, state.selBlock, { orientX });
-      playTone(480, .08, 'sine');
-      triggerDirtySave();
-      return;
-    }
-
-    // ── בלוק מוצק שוקע דרך מים עד לקרקעית ──
-    let placeY = ny;
-    if (state.selBlock !== 'water') {
-      while (placeY > 1 && isWaterAt(nx, placeY, nz) && !hasBlock(nx, placeY - 1, nz)) placeY--;
-    }
-    setBlock(nx, placeY, nz, state.selBlock);
-    // ── מים שהונחו מתחילים לזרום ──
-    if (state.selBlock === 'water') queueWaterSpread(nx, placeY, nz, 0);
-    playTone(480, .08, 'sine');
-    wsSendBlock(nx, placeY, nz, state.selBlock);
-    triggerDirtySave();
+    placeSelectedBlock();
   }
 });
 

@@ -1,16 +1,14 @@
 import { state } from '../core/state.js';
 import { scene } from '../render/scene.js';
 import { BD, PALETTE } from '../config/blocks.js';
-import { setBlock } from '../world/instanced-blocks.js';
-import { PH, PW, player } from '../player/player.js';
+import { player } from '../player/player.js';
 import { locked } from './pointer-lock.js';
-import { lastHit } from '../player/targeting.js';
 import { playTone } from '../audio/sound.js';
 import { _startGodCooldown } from '../gods/god-powers.js';
 import { clearLibPlacing } from '../ui/library.js';
 import { showInfo } from '../ui/info.js';
-import { triggerDirtySave } from '../world/persistence.js';
 import { _godRPowerVsMonsters } from '../gods/powers-vs-monsters.js';
+import { placeSelectedBlock } from '../player/building.js';
 
 // ── INPUT ─────────────────────────────────────────────
 export const K = {};
@@ -80,8 +78,8 @@ window.addEventListener('keydown', e => {
     showInfo(modeNames[state.camMode], '#FFD700', 1500);
   }
 
-  // F → cycle render distance (12 → 20 → 30 → 40 → back to 12)
-  if (e.code === 'KeyF' && locked && !e.repeat) {
+  // G → cycle render distance (12 → 20 → 30 → 40 → back to 12)
+  if (e.code === 'KeyG' && locked && !e.repeat) {
     const dists = [12, 20, 30, 40];
     const next = dists[(dists.indexOf(state.RENDER_DIST) + 1) % dists.length];
     state.RENDER_DIST = next;
@@ -93,16 +91,7 @@ window.addEventListener('keydown', e => {
     showInfo(`🌄 מרחק תצוגה: ${state.RENDER_DIST}`, '#87CEEB', 2000);
   }
 
-  // F → place block in front of player (fallback for right-click, only when no lib item selected)
-  if (e.code === 'KeyF' && locked && lastHit && !state.placingItem) {
-    const n = lastHit.face.normal;
-    const {x,y,z} = lastHit.object.userData;
-    const nx=x+Math.round(n.x), ny=y+Math.round(n.y), nz=z+Math.round(n.z);
-    const pp = player.pos;
-    const inX = nx+1 > pp.x-PW && nx < pp.x+PW;
-    const inY = ny+1 > pp.y     && ny < pp.y+PH;
-    const inZ = nz+1 > pp.z-PW && nz < pp.z+PW;
-    if (!(inX && inY && inZ)) { setBlock(nx,ny,nz,state.selBlock); playTone(480,.08,'sine'); triggerDirtySave(); }
-  }
+  // F → place block (same as right click; with a library item selected, library-cards places it)
+  if (e.code === 'KeyF' && locked && !state.placingItem) placeSelectedBlock();
 });
 window.addEventListener('keyup', e => { K[e.code] = false; });

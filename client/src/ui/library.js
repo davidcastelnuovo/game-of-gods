@@ -6,12 +6,16 @@ import { STRUCT_DEFS } from '../media/sprites/structure-sprites.js';
 
 // ── LIBRARY UI ────────────────────────────────────────
 
-// Unified library item selection — press F to place at look target
+// How to place a selected item: F on a keyboard, a long press on touch screens
+const PLACE_ACTION = window.GOG_TOUCH ? 'לחיצה ארוכה להנחה' : 'לחץ F להנחה';
+document.querySelector('#tab-structs .lSection').textContent = '⚒ לחץ על מבנה ← ' + PLACE_ACTION;
+
+// Unified library item selection — place at look target
 export function selectLibItem(type, id, emoji, name, btnEl) {
   state.placingItem = { type, id };
   document.querySelectorAll('.libItem').forEach(b => b.classList.remove('placing'));
   if (btnEl) btnEl.classList.add('placing');
-  showInfo(`🎯 ${emoji} ${name} — לחץ F להנחה`, '#00E5FF', 60000);
+  showInfo(`🎯 ${emoji} ${name} — ${PLACE_ACTION}`, '#00E5FF', 60000);
   document.getElementById('libPanel').classList.remove('open');
   if (!locked) renderer.domElement.requestPointerLock();
 }

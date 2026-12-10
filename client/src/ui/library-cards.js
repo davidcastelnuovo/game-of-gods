@@ -205,7 +205,7 @@ document.addEventListener('keydown', e => {
       const u = lastHit.object.userData;
       px = u.x; py = u.y + 1; pz = u.z;
     } else {
-      for (let y = 20; y >= 0; y--) { if (hasBlock(px, y, pz)) { py = y + 1; break; } }
+      for (let y = Math.floor(player.pos.y); y >= 0; y--) { if (hasBlock(px, y, pz)) { py = y + 1; break; } }
     }
 
     const { type, id } = state.placingItem;
