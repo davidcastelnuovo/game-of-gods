@@ -21,6 +21,7 @@ import { leaves } from './blocks/olive.js';
 import { wood } from './blocks/wood.js';
 import { bougainvillea } from './blocks/bougainvillea.js';
 import { sea_shallow, sea_deep, water_block } from './blocks/sea.js';
+import { cloud, rainbow, gold } from './blocks/sky.js';
 
 export const BLOCK_LOOKS = {
   whitewash, cobble_aegean, stone, blue_dome, blue_door, blue_window, terracotta,
@@ -30,6 +31,8 @@ export const BLOCK_LOOKS = {
   plaster_ochre, roof_tiles, blue_shutter, green_shutter,
   limestone, marble_column, marble_capital, marble_frieze, marble_floor, bronze,
   flagstone, pebble_mosaic, dock_planks, kaiki_hull, yacht_hull, sailcloth,
+  // sky realm (Olympus)
+  cloud, rainbow, gold,
 };
 
 export const hasBlockLook = (id) => id in BLOCK_LOOKS;

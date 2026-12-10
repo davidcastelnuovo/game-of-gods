@@ -3,7 +3,8 @@ import { SEA_LEVEL } from '../../config/world.mjs';
 import { idx, isLand, groundAt, put } from '../grid.mjs';
 import { hash2, fbm2 } from '../noise.mjs';
 
-function olive(g, x, z, h, tall) {
+/** One olive (or laurel) tree standing on the block at row h. */
+export function plantOlive(g, x, z, h, tall) {
   for (let y = 1; y <= tall; y++) put(g, x, h + y, z, 'wood');
   for (let dx = -1; dx <= 1; dx++) {
     for (let dz = -1; dz <= 1; dz++) {
@@ -32,7 +33,7 @@ export function plantGroves(g, arch) {
         if (g.reserved[j] || g.water[j] > SEA_LEVEL || Math.abs(groundAt(g, x + dx, z + dz) - h) > 1) { clear = false; break; }
       }
       if (!clear) continue;
-      olive(g, x, z, h, 2 + (hash2(x, z, 5) > 0.6 ? 1 : 0));
+      plantOlive(g, x, z, h, 2 + (hash2(x, z, 5) > 0.6 ? 1 : 0));
       for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) g.reserved[idx(g, x + dx, z + dz)] = 1;
     }
   }

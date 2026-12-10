@@ -57,7 +57,7 @@ export function updateDying(dt) {
     const p = c.group.position;
     c.model.player.update(dt);
     updateFlash(c, dt);
-    const floor = groundY(p.x, p.z);
+    const floor = groundY(p.x, p.z, p.y + 1);
     if (p.y > floor) { c.fallV += 18 * dt; p.y = Math.max(floor, p.y - c.fallV * dt); }
     if (!c.model.player.finished) continue;
     c.corpseT += dt;

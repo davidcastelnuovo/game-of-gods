@@ -14,6 +14,10 @@ export const SEABED = 0;
 export const SEA_WORLD_TYPES = ['cyclades'];
 export const isSeaWorld = (type) => SEA_WORLD_TYPES.includes(type);
 
-/** Flight ceiling and top of the spawn scan. Must stay above the tallest generated peak
- *  (Paros reaches ~62) and inside the camera far plane (400) / sky radius (380). */
-export const MAX_FLY_Y = 160;
+/** Everything that grows from the ground stays below this row (Paros peaks reach ~62);
+ *  sky realms such as Olympus float above it. Spawn and creature ground scans start here. */
+export const SKY_FLOOR = 80;
+
+/** Flight ceiling. Must stay above the highest sky realm (Olympus' temple roof ~136)
+ *  and inside the camera far plane (400) / sky radius (380). */
+export const MAX_FLY_Y = 180;

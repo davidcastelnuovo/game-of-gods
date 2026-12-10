@@ -4,15 +4,9 @@ import { playTone } from '../audio/sound.js';
 import { STRUCT_DEFS } from '../media/sprites/structure-sprites.js';
 import { showInfo } from '../ui/info.js';
 import { isBlueprint, placeBlueprintAt } from './blueprints.js';
+import { godSwap } from '../../../shared/config/god-accents.mjs';
 
 // ── STRUCTURES ────────────────────────────────────────
-/** Each god's temple keeps the shared temple blueprint; only its accent block differs. */
-const TEMPLE_ACCENTS = {
-  temple_zeus: 'gold', temple_hermes: 'diamond', temple_apollo: 'gold', temple_athena: 'bronze',
-  temple_aphrodite: 'bougainvillea', temple_poseidon: 'diamond', temple_hephaestus: 'bronze',
-  temple_ares: 'brick', temple_artemis: 'leaves', temple_demeter: 'leaves',
-  temple_dionysus: 'brick', temple_hades: 'stone',
-};
 
 /** `rot` (0–3) turns blueprint buildings so their front faces the player. */
 export function placeStructure(type, bx, by, bz, rot = 0) {
@@ -107,7 +101,8 @@ export function placeStructure(type, bx, by, bz, rot = 0) {
     }
   }
   else if (type.startsWith('temple_')) {
-    placeBlueprintAt('temple', bx, by, bz, { rot, swap: { A: TEMPLE_ACCENTS[type] || 'gold' } });
+    // Each god's temple keeps the shared temple blueprint; only its accent block differs.
+    placeBlueprintAt('temple', bx, by, bz, { rot, swap: godSwap(type.slice('temple_'.length)) });
   }
   else if (isBlueprint(type)) {
     placeBlueprintAt(type, bx, by, bz, { rot });

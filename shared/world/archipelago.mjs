@@ -12,6 +12,7 @@ import { buildLandmarks } from './features/landmarks.mjs';
 import { layRoads } from './roads.mjs';
 import { plantGroves } from './features/trees.mjs';
 import { emitBlocks } from './emit.mjs';
+import { buildOlympus } from './olympus/index.mjs';
 import { SEA_LEVEL } from '../config/world.mjs';
 
 export function generateArchipelago(arch) {
@@ -25,6 +26,7 @@ export function generateArchipelago(arch) {
   });
   layRoads(g, arch);
   plantGroves(g, arch);
+  if (arch.sky) buildOlympus(g, arch.sky);
   return emitBlocks(g);
 }
 

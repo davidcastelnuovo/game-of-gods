@@ -8,6 +8,7 @@ import { locked } from '../input/pointer-lock.js';
 import { updateRayCast } from '../player/targeting.js';
 import { updateArrows, updateDeathParticles } from '../combat/arrows.js';
 import { updateCreatures } from '../creatures/index.js';
+import { updateNpcs } from '../npcs/index.js';
 import { _tickGodCooldown } from '../gods/god-powers.js';
 import { cullDistantBlocks, updateFarLOD } from '../render/culling.js';
 import { updateWaterFlow } from '../world/water-flow.js';
@@ -36,6 +37,7 @@ export function animate(t) {
     updateFarLOD(player.pos.x, player.pos.z);
     updateGhostEdges(player.pos.x, player.pos.z);
     updateCreatures(dt);
+    updateNpcs(dt);
     updateDeathParticles(dt);
     updateArrows(dt);
     updateWaterFlow();
