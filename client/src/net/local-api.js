@@ -74,7 +74,7 @@ function sig(b) { return b.id + (b.orientX ? '|x' : ''); }
 function base(w) {
   if (!baseCache[w.id]) {
     var m = new Map();
-    generateTerrain(w.type, worldSize(w.type, w.size)).forEach(function (b) { m.set(key(b), b); });
+    generateTerrain(w.type, sizeOf(w)).forEach(function (b) { m.set(key(b), b); });
     baseCache[w.id] = m;
   }
   return baseCache[w.id];
@@ -110,8 +110,16 @@ function uuid() {
   return (crypto.randomUUID ? crypto.randomUUID() : 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2));
 }
 function err(msg) { return Promise.reject(new Error(msg)); }
+// The terrain is regenerated from type + size on every load, so the size must be
+// the one the generator uses now, not the one stored when the world was made
+// (old Cyclades worlds were saved as 128 while the archipelago is 320; the
+// stale size made the world wrap mid-island and throw the player back).
+function sizeOf(w) { return worldSize(w.type, w.size); }
+function withBlocks(w) {
+  return Object.assign({}, w, { size: sizeOf(w), inviteCode: '', blocks: materialize(w) });
+}
 function meta(w) {
-  return { id: w.id, name: w.name, type: w.type, size: worldSize(w.type, w.size), inviteCode: '', createdAt: w.createdAt,
+  return { id: w.id, name: w.name, type: w.type, size: sizeOf(w), inviteCode: '', createdAt: w.createdAt,
            updatedAt: w.updatedAt, blockCount: base(w).size };
 }
 
@@ -136,7 +144,7 @@ export async function localApi(method, path, body) {
     var w = { id: uuid(), ownerId: 'local', ownerName: 'שחקן', name: String(name).slice(0, 60), type: type, size: size,
               set: '', del: '', createdAt: now, updatedAt: now };
     await s.put(w);
-    return Object.assign({}, w, { inviteCode: '', blocks: materialize(w) });
+    return withBlocks(w);
   }
   if ((m = p.match(/^\/api\/worlds\/invite\//))) return err('הזמנות זמינות רק בגרסת השרת');
   if ((m = p.match(/^\/api\/worlds\/([^/]+)\/save$/)) && method === 'PUT') {
@@ -153,7 +161,7 @@ export async function localApi(method, path, body) {
     var w3 = await s.get(m[1]);
     if (!w3) return err('עולם לא נמצא');
     if (method === 'DELETE') { await s.del(w3.id); delete baseCache[w3.id]; return { ok: true }; }
-    return Object.assign({}, w3, { inviteCode: '', blocks: materialize(w3) });
+    return withBlocks(w3);
   }
   return err('לא נתמך בגרסת ארטיפקט: ' + method + ' ' + p);
 }

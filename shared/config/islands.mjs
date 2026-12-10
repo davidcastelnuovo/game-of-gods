@@ -13,7 +13,7 @@
 export const ARCHIPELAGO = {
   size: 320,
   seed: 1999,
-  spawn: { island: 'paros', x: -48, z: 2 },   // on Parikia's quay
+  spawn: { island: 'paros', x: -48, z: -7 },  // on Parikia's quay, facing the open square
 
   islands: [
     {

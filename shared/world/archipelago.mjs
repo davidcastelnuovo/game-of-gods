@@ -26,8 +26,13 @@ export function generateArchipelago(arch) {
   return emitBlocks(g);
 }
 
-/** World position where a new player starts (the configured spawn, e.g. Parikia's quay). */
+/**
+ * Where a new player starts (the configured spawn, e.g. Parikia's quay), and the
+ * yaw that faces the island's centre (camera convention: forward = (-sin, -cos)).
+ */
 export function archipelagoSpawn(arch) {
   const isl = arch.islands.find((i) => i.id === arch.spawn.island);
-  return { x: isl.center[0] + arch.spawn.x, z: isl.center[1] + arch.spawn.z, minY: SEA_LEVEL + 1 };
+  const x = isl.center[0] + arch.spawn.x, z = isl.center[1] + arch.spawn.z;
+  const yaw = Math.atan2(-(isl.center[0] - x), -(isl.center[1] - z));
+  return { x, z, minY: SEA_LEVEL + 1, yaw };
 }

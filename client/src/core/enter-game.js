@@ -36,6 +36,7 @@ export async function enterGame(worldData, inviteCode) {
     : { x: Math.floor(state.worldSZ / 2), z: Math.floor(state.worldSZ / 2), minY: SEA_LEVEL + 1 };
   const { x: spawnX, y: spawnY, z: spawnZ } = findLandNear(start);
   player.pos.set(spawnX + 0.5, spawnY, spawnZ + 0.5);
+  if (start.yaw !== undefined) { player.yaw = start.yaw; player.pitch = 0; }
 
   // Camera
   camera.position.set(player.pos.x, player.pos.y + EYE, player.pos.z);
