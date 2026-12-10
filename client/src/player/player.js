@@ -29,9 +29,10 @@ export const player = {
 state.lastSpaceTime = 0;
 
 // Toroidal wrap helpers — wrap block-lookup coordinates to [0, worldSZ)
-// so the world tiles seamlessly at its edges.
-export function wrapX(x) { const w = state.worldSZ; return ((Math.round(x) % w) + w) % w; }
-export function wrapZ(z) { const w = state.worldSZ; return ((Math.round(z) % w) + w) % w; }
+// so the world tiles seamlessly at its edges. A block at x fills [x, x+1),
+// so a position belongs to the block floor(x).
+export function wrapX(x) { const w = state.worldSZ; return ((Math.floor(x) % w) + w) % w; }
+export function wrapZ(z) { const w = state.worldSZ; return ((Math.floor(z) % w) + w) % w; }
 
 // Check if player AABB overlaps any block (uses wrapped coordinates)
 function playerOverlaps() {
@@ -40,6 +41,21 @@ function playerOverlaps() {
     for (const dz of [-PW, PW])
       for (const dy of [0, PH*.5, PH-0.01])
         if (hasBlock(wrapX(x+dx), y+dy, wrapZ(z+dz))) return true;
+  return false;
+}
+
+// Move along one horizontal axis. Blocked by a single block while on the
+// ground, step up onto it instead (no jump needed, important on touch).
+function walkAxis(axis, d) {
+  const p = player.pos;
+  p[axis] += d;
+  if (!playerOverlaps()) return true;
+  if (player.onGround) {
+    p.y += 1;
+    if (!playerOverlaps()) return true;
+    p.y -= 1;
+  }
+  p[axis] -= d;
   return false;
 }
 
@@ -128,13 +144,9 @@ export function updatePlayer(dt) {
       }
     }
 
-    // ── X ──
-    p.x += player.vel.x * dt;
-    if (playerOverlaps()) { p.x -= player.vel.x * dt; player.vel.x = 0; }
-
-    // ── Z ──
-    p.z += player.vel.z * dt;
-    if (playerOverlaps()) { p.z -= player.vel.z * dt; player.vel.z = 0; }
+    // ── X / Z (walking into a one-block step climbs it) ──
+    if (!walkAxis('x', player.vel.x * dt)) player.vel.x = 0;
+    if (!walkAxis('z', player.vel.z * dt)) player.vel.z = 0;
 
     // ── Y ──
     p.y += player.vel.y * dt;

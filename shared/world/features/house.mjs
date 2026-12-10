@@ -52,8 +52,11 @@ function climber(g, x0, z0, y0, height) {
  * Try to build a house with its corner at (x0, z0). Returns true if built.
  * @param {() => number} r seeded random
  */
+/** Free cells kept around every house: two-wide alleys and a walkway along the shore. */
+const STREET = 2;
+
 export function buildHouse(g, x0, z0, w, d, r, { faceX, faceZ, tiled = 0.2, floorsMax = 2 } = {}) {
-  const base = buildBase(g, x0, z0, w, d);
+  const base = buildBase(g, x0, z0, w, d, { margin: STREET });
   if (base === null) return false;
   claim(g, x0, z0, w, d, base);
   const y0 = base + 1;
