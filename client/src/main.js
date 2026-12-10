@@ -31,6 +31,7 @@ import './audio/sound.js';
 import './structures/structures.js';
 import './media/sprites/structure-sprites.js';
 import { creatures, spawnCreature } from './creatures/index.js';
+import { npcs } from './npcs/index.js';
 import './config/gods.js';
 import './gods/god-powers.js';
 import './player/costume.js';
@@ -90,6 +91,7 @@ window.GOG = {
   releaseMouse()    { state.lmbDown = false; },
   toggleFly,
   creatures,
+  npcs,
   spawnCreature,
 };
 

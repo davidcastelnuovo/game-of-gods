@@ -2,7 +2,7 @@ import { state } from './state.js';
 import { camera, scene } from '../render/scene.js';
 import { setupSky } from '../render/sky.js';
 import { setOcean, world } from '../world/world-store.js';
-import { SEA_LEVEL, SEA_SURFACE, isSeaWorld, MAX_FLY_Y } from '../../../shared/config/world.mjs';
+import { SEA_LEVEL, SEA_SURFACE, isSeaWorld, SKY_FLOOR } from '../../../shared/config/world.mjs';
 import { ARCHIPELAGO } from '../../../shared/config/islands.mjs';
 import { archipelagoSpawn } from '../../../shared/world/archipelago.mjs';
 import { EYE, player } from '../player/player.js';
@@ -12,6 +12,7 @@ import { updateOnlinePlayersHUD } from '../ui/online-players.js';
 import { connectWS } from '../net/websocket.js';
 import { loadWorldBlocks, startAutoSave } from '../world/persistence.js';
 import { applyGodPassive } from '../gods/passives.js';
+import { populateOlympus } from '../olympus/index.js';
 
 // ── Enter game ─────────────────────────────────────────
 export async function enterGame(worldData, inviteCode) {
@@ -73,6 +74,9 @@ export async function enterGame(worldData, inviteCode) {
   // Connect WebSocket
   connectWS(worldData.id, inviteCode || '');
 
+  // The gods and creatures of Olympus (sea worlds float it above Paros)
+  if (isSeaWorld(worldData.type)) populateOlympus();
+
   // Spawn companion creature if selected in creature select
   if (state.selectedGogCreature) {
     setTimeout(() => {
@@ -84,9 +88,9 @@ export async function enterGame(worldData, inviteCode) {
   document.getElementById('overlay').style.display = 'flex';
 }
 
-// Highest solid (non-water) block of a column, or -1.
+// Highest solid (non-water) ground block of a column, or -1 (sky islands don't count).
 function topBlockAt(x, z) {
-  for (let y = MAX_FLY_Y; y >= 1; y--) {
+  for (let y = SKY_FLOOR - 1; y >= 1; y--) {
     const info = world.get(`${x}|${y}|${z}`);
     if (info && info.id !== 'water') return y;
   }
