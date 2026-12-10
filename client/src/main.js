@@ -30,7 +30,7 @@ import './combat/arrows.js';
 import './audio/sound.js';
 import './structures/structures.js';
 import './media/sprites/structure-sprites.js';
-import './creatures/creatures.js';
+import { creatures, spawnCreature } from './creatures/index.js';
 import './config/gods.js';
 import './gods/god-powers.js';
 import './player/costume.js';
@@ -89,6 +89,8 @@ window.GOG = {
   get placingItem() { return state.placingItem; },
   releaseMouse()    { state.lmbDown = false; },
   toggleFly,
+  creatures,
+  spawnCreature,
 };
 
 initTouchControls(window.GOG);

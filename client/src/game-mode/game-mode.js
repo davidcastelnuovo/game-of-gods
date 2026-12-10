@@ -6,6 +6,7 @@ import { addBelievers, damagePlayer } from '../ui/library-cards.js';
 import { killVillager, updateVillagers, villagers } from './villagers.js';
 import { _spawnAcidSpit, _updateAcidProjectiles, gmMonsters, spawnGMMonster } from './monsters.js';
 import { _showGameOverScreen, _showStageAnnouncement, _showVictoryScreen } from '../ui/end-screens.js';
+import { playCreatureAnim } from '../creatures/index.js';
 
 // ── Game mode state & logic ──────────────────────────────────
 export const GM_STAGES = [
@@ -152,6 +153,7 @@ export function updateGameMode(dt) {
       m._gmSpitTimer = (m._gmSpitTimer || 0) + dt;
       if (m._gmSpitTimer >= 3.0 && closestV && closestVD < 18) {
         m._gmSpitTimer = 0;
+        playCreatureAnim(m, 'attack');
         _spawnAcidSpit(mx, m.group.position.y + 2, mz,
                        closestV.group.position.x, closestV.group.position.y + 0.5,
                        closestV.group.position.z);
@@ -165,6 +167,7 @@ export function updateGameMode(dt) {
       if (closestV && closestVD < 2.5) {
         m._gmAttackTimer = 0;
         _monsterHitVillager(closestV, m);
+        playCreatureAnim(m, 'attack');
       }
       // Attack player if nearby
       const playerDist = Math.sqrt((player.pos.x - mx)**2 + (player.pos.z - mz)**2);
@@ -172,6 +175,7 @@ export function updateGameMode(dt) {
         m._gmAttackTimer = 0;
         const dmg = 5 + Math.floor(Math.random() * 5);
         damagePlayer(dmg);
+        playCreatureAnim(m, 'attack');
         state.gmState.power -= 2;
       }
     }

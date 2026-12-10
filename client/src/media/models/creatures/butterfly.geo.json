@@ -1,0 +1,308 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.gog.butterfly",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 6,
+    "visible_bounds_height": 5,
+    "visible_bounds_offset": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "body",
+     "pivot": [
+      0,
+      5,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -0.75,
+        4,
+        -4
+       ],
+       "size": [
+        1.5,
+        1.5,
+        8
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "head",
+     "pivot": [
+      0,
+      5,
+      -4
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        4,
+        -6
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "antenna",
+     "pivot": [
+      0,
+      6,
+      -5
+     ],
+     "parent": "head",
+     "cubes": [
+      {
+       "origin": [
+        0.6,
+        5.5,
+        -9
+       ],
+       "size": [
+        0.4,
+        0.4,
+        4
+       ],
+       "uv": [
+        0,
+        0
+       ],
+       "pivot": [
+        0.8,
+        5.7,
+        -7
+       ],
+       "rotation": [
+        -30,
+        15,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -1,
+        5.5,
+        -9
+       ],
+       "size": [
+        0.4,
+        0.4,
+        4
+       ],
+       "uv": [
+        0,
+        0
+       ],
+       "pivot": [
+        -0.8,
+        5.7,
+        -7
+       ],
+       "rotation": [
+        -30,
+        -15,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "wing_l",
+     "pivot": [
+      0.75,
+      5.5,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        1,
+        5.4,
+        -6
+       ],
+       "size": [
+        10,
+        0.3,
+        9
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "wing_l_tip",
+     "pivot": [
+      3,
+      5.5,
+      3
+     ],
+     "parent": "wing_l",
+     "cubes": [
+      {
+       "origin": [
+        1.5,
+        5.3,
+        3
+       ],
+       "size": [
+        7,
+        0.3,
+        6
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "spot_l",
+     "pivot": [
+      6,
+      5.6,
+      -1.5
+     ],
+     "parent": "wing_l",
+     "cubes": [
+      {
+       "origin": [
+        5.5,
+        5.6,
+        -3.5
+       ],
+       "size": [
+        3,
+        0.3,
+        3
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "wing_r",
+     "pivot": [
+      -0.75,
+      5.5,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -11,
+        5.4,
+        -6
+       ],
+       "size": [
+        10,
+        0.3,
+        9
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "wing_r_tip",
+     "pivot": [
+      -3,
+      5.5,
+      3
+     ],
+     "parent": "wing_r",
+     "cubes": [
+      {
+       "origin": [
+        -8.5,
+        5.3,
+        3
+       ],
+       "size": [
+        7,
+        0.3,
+        6
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "spot_r",
+     "pivot": [
+      -6,
+      5.6,
+      -1.5
+     ],
+     "parent": "wing_r",
+     "cubes": [
+      {
+       "origin": [
+        -8.5,
+        5.6,
+        -3.5
+       ],
+       "size": [
+        3,
+        0.3,
+        3
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

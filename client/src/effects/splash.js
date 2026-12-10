@@ -5,7 +5,7 @@ import { setSkyVisible } from '../render/sky.js';
 import { hasBlock, isWaterAt } from '../world/instanced-blocks.js';
 import { player, wrapX, wrapZ } from '../player/player.js';
 import { playTone } from '../audio/sound.js';
-import { creatures, spawnCreature } from '../creatures/creatures.js';
+import { creatures, spawnCreature } from '../creatures/index.js';
 import { deathParticles } from '../gods/god-powers.js';
 
      // מבני אלמוגים זמניים
