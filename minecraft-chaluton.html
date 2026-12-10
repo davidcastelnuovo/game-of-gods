@@ -2,7 +2,15 @@
 <html lang="he">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a2520">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="משחקי האלים">
+<link rel="manifest" href="/mobile/web/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/mobile/web/icons/apple-touch-icon.png">
+<script src="/mobile/web/pointer-lock-shim.js"></script>
 <title>משחקי האלים ⚡ Game of GODS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;800;900&family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Heebo:wght@300;400;500;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
@@ -5786,6 +5794,8 @@ const _inviteFromURL = _urlParams.get('invite');
 
 // ── API helper ─────────────────────────────────────────
 async function api(method, urlPath, body) {
+  // גרסת ארטיפקט (בלי שרת): artifact/local-api.js מממש את אותם נתיבים מקומית
+  if (window.GOG_LOCAL_API) return window.GOG_LOCAL_API(method, urlPath, body);
   const headers = { 'Content-Type': 'application/json' };
   if (currentUser?.token) headers['Authorization'] = 'Bearer ' + currentUser.token;
   const res = await fetch(urlPath, {
@@ -6666,6 +6676,7 @@ function userColorFromId(id) {
 
 // ── WebSocket ──────────────────────────────────────────
 function connectWS(worldId, inviteCode) {
+  if (window.GOG_LOCAL_API) return; // אין מולטיפלייר בגרסת ארטיפקט
   if (gameWs) { try { gameWs.close(); } catch {} }
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   const ws = new WebSocket(`${proto}://${location.host}/ws`);
@@ -6870,6 +6881,8 @@ function spawnCreatureAt(emoji, x, y, z) {
 
 async function saveWorldNow(silent) {
   if (!currentWorld || !isOwner) return;
+  // לא לשמור באמצע טעינת עולם: serializeWorld היה מחזיר עולם חלקי ומוחק את השאר
+  if (document.getElementById('loadBar')?.style.display === 'block') return;
   try {
     await api('PUT', `/api/worlds/${currentWorld.id}/save`, { blocks: serializeWorld() });
     const sb = document.getElementById('saveBtn');
@@ -9221,6 +9234,12 @@ function initAuth() {
   document.getElementById('gameOverExitBtn').addEventListener('click', _exitToMenu);
 
   // ── Show initial screen ──
+  // גרסת ארטיפקט: אין חשבונות — נכנסים ישר לבחירת עולם
+  if (window.GOG_LOCAL_API) {
+    currentUser = { token: 'local', userId: 'local', id: 'local', username: 'שחקן' };
+    afterLogin();
+    return;
+  }
   document.getElementById('loginScreen').style.display = 'flex';
 }
 
@@ -9267,7 +9286,18 @@ requestAnimationFrame(animate);
 // Show login screen (or auto-join via invite link)
 initAuth();
 
+// ── גשר לבקרי המגע במובייל (mobile/web/touch-controls.js) ──
+// הקוד כולו בתוך IIFE, אז חושפים רק את מה שהבקרים צריכים.
+window.GOG = {
+  renderer,
+  K,
+  get player()      { return player; },
+  get placingItem() { return placingItem; },
+  releaseMouse()    { lmbDown = false; },
+};
+
 })();
 </script>
+<script src="/mobile/web/touch-controls.js"></script>
 </body>
 </html>
