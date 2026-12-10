@@ -1,46 +1,20 @@
-/**
- * REST helper for /api/auth and /api/worlds.
- * Extracted from minecraft-chaluton.html (api function).
- */
+import * as THREE from 'three';
+import { state } from '../core/state.js';
 
-/**
- * @param {() => string | null | undefined} getToken
- * @returns {(method: string, urlPath: string, body?: unknown) => Promise<unknown>}
- */
-export function createApiClient(getToken = () => null) {
-  return async function api(method, urlPath, body) {
-    const headers = { 'Content-Type': 'application/json' };
-    const token = getToken();
-    if (token) headers.Authorization = `Bearer ${token}`;
-
-    const res = await fetch(urlPath, {
-      method,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
-
-    const text = await res.text();
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = { error: text };
-    }
-    if (!res.ok) {
-      throw new Error(data.error || `HTTP ${res.status}`);
-    }
-    return data;
-  };
-}
-
-/** Singleton-style client; setToken / clearToken mirror legacy `currentUser.token`. */
-let _token = null;
-export const api = createApiClient(() => _token);
-
-export function setApiToken(token) {
-  _token = token;
-}
-
-export function clearApiToken() {
-  _token = null;
+// ── API helper ─────────────────────────────────────────
+export async function api(method, urlPath, body) {
+  // גרסת ארטיפקט (בלי שרת): artifact/local-api.js מממש את אותם נתיבים מקומית
+  if (window.GOG_LOCAL_API) return window.GOG_LOCAL_API(method, urlPath, body);
+  const headers = { 'Content-Type': 'application/json' };
+  if (state.currentUser?.token) headers['Authorization'] = 'Bearer ' + state.currentUser.token;
+  const res = await fetch(urlPath, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = { error: text }; }
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
 }

@@ -1,0 +1,1115 @@
+* { margin:0; padding:0; box-sizing:border-box; }
+body { overflow:hidden; background:#87CEEB; font-family:'Courier New',monospace; }
+#crosshair {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:24px; height:24px; pointer-events:none; z-index:5;
+}
+#crosshair::before, #crosshair::after {
+  content:''; position:absolute; background:rgba(255,255,255,0.9);
+  box-shadow:0 0 2px #000;
+}
+#crosshair::before { width:2px; height:100%; left:50%; transform:translateX(-50%); }
+#crosshair::after  { width:100%; height:2px; top:50%; transform:translateY(-50%); }
+#hud {
+  position:fixed; top:10px; left:0; right:0; text-align:center;
+  color:#FFD700; font-size:1.3rem; text-shadow:2px 2px #000;
+  pointer-events:none; z-index:5;
+}
+#toolbar {
+  position:fixed; bottom:8px; left:50%; transform:translateX(-50%);
+  display:flex; gap:5px; background:rgba(0,0,0,0.78);
+  padding:7px; border-radius:12px; z-index:5;
+}
+.tb {
+  width:54px; height:54px; border:3px solid #555; border-radius:8px;
+  cursor:pointer; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  font-size:19px; color:#fff; gap:1px; transition:all .12s;
+  user-select:none;
+}
+.tb span { font-size:8px; opacity:.9; }
+.tb:hover { border-color:#FFD700; transform:scale(1.1); }
+.tb.sel { border-color:#FFD700; background:#555; box-shadow:0 0 10px #FFD700; transform:scale(1.13); }
+#overlay {
+  position:fixed; inset:0; z-index:20;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:14px; cursor:pointer; text-align:center;
+  background-color:#2a2520;
+  background-image:
+    repeating-linear-gradient(0deg,   transparent 0px,transparent 30px,rgba(0,0,0,.50) 30px,rgba(0,0,0,.50) 33px),
+    repeating-linear-gradient(90deg,  transparent 0px,transparent 47px,rgba(0,0,0,.50) 47px,rgba(0,0,0,.50) 50px);
+}
+#overlay h1 {
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(1rem,2.5vw,1.8rem); color:#ffd700;
+  text-shadow:3px 3px 0 #000,0 6px 0 #7a5a00,0 8px 14px rgba(0,0,0,0.7);
+  letter-spacing:2px;
+}
+#overlay p     { color:#c8b89a; font-size:.9rem; font-family:'Nunito',sans-serif; direction:rtl; }
+#overlay small { color:#7a6a50; font-size:.78rem; line-height:1.8; font-family:'Nunito',sans-serif; direction:rtl; }
+#info {
+  position:fixed; top:48px; left:50%; transform:translateX(-50%);
+  color:rgba(255,255,255,0.75); font-size:.75rem;
+  pointer-events:none; z-index:5; text-shadow:1px 1px #000;
+}
+/* ── Library Button ── */
+#libBtn {
+  position: fixed; top: 12px; right: 14px; z-index: 10;
+  background: rgba(22,16,8,.9);
+  box-shadow: 0 0 0 2px #1a1200, 0 0 0 4px #b8860b, 0 0 0 5px #1a1200;
+  border: none; border-radius: 3px;
+  color: #ffd700; font-size: 1.3rem; padding: 7px 12px; cursor: pointer;
+  transition: all .15s; font-family: 'Press Start 2P', monospace;
+}
+#libBtn:hover {
+  box-shadow: 0 0 0 2px #1a1200, 0 0 0 4px #ffd700, 0 0 0 5px #1a1200, 0 0 12px rgba(255,215,0,.4);
+  transform: scale(1.07);
+}
+/* ═══ LIBRARY PANEL — stone-wall pixel-art aesthetic ═══ */
+#libPanel {
+  position: fixed; right: -320px; top: 0; bottom: 0; width: 308px;
+  background-color: #1c160e;
+  background-image:
+    repeating-linear-gradient(0deg,   transparent 0px, transparent 28px, rgba(0,0,0,.55) 28px, rgba(0,0,0,.55) 31px),
+    repeating-linear-gradient(90deg,  transparent 0px, transparent 44px, rgba(0,0,0,.45) 44px, rgba(0,0,0,.45) 47px),
+    repeating-linear-gradient(145deg, rgba(255,255,255,.012) 0px, rgba(255,255,255,.012) 2px, transparent 2px, transparent 12px);
+  box-shadow: -3px 0 0 #0a0800, -5px 0 0 #b8860b, -7px 0 0 #ffd700, -9px 0 0 #b8860b, -11px 0 0 #0a0800;
+  z-index: 15; transition: right .28s cubic-bezier(.4,0,.2,1);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+#libPanel.open { right: 0; }
+
+/* Tab bar */
+#libTabs {
+  display: flex;
+  background: rgba(0,0,0,.5);
+  border-bottom: 3px solid #b8860b;
+  flex-shrink: 0;
+}
+.lTab {
+  flex: 1; padding: 9px 2px 7px; background: transparent; border: none;
+  color: #7a6840; font-size: .62rem; cursor: pointer; transition: .15s;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  line-height: 1.3; text-align: center;
+}
+.lTab.sel {
+  color: #ffd700;
+  background: linear-gradient(to bottom, rgba(255,215,0,.12), transparent);
+  border-bottom: 3px solid #ffd700;
+  margin-bottom: -3px;
+}
+.lTab:hover:not(.sel) { color: #c8a840; }
+
+/* Scrollable body */
+#libBody { flex: 1; overflow-y: auto; padding: 8px 8px 20px; scrollbar-width: thin; scrollbar-color: #b8860b #1c160e; }
+#libBody::-webkit-scrollbar { width: 5px; }
+#libBody::-webkit-scrollbar-track { background: #1c160e; }
+#libBody::-webkit-scrollbar-thumb { background: #b8860b; border-radius: 3px; }
+
+/* Section headers */
+.lSection {
+  color: #c8a840;
+  font-family: 'Press Start 2P', monospace;
+  font-size: .48rem;
+  margin: 10px 0 5px;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #000;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(184,134,11,.35);
+}
+
+/* Standard library items (structures / interact) */
+.libGrid { display: flex; flex-wrap: wrap; gap: 5px; }
+.libItem {
+  width: 72px; height: 66px;
+  background: rgba(22,18,10,.9);
+  box-shadow: 0 0 0 2px #1a1200, 0 0 0 3px #7a5800;
+  border-radius: 2px; cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; color: #fff;
+  font-size: 1.5rem; gap: 2px; transition: .12s; user-select: none;
+}
+.libItem span { font-size: 8px; color: #c8b89a; font-family: 'Nunito', sans-serif; text-align: center; }
+.structSprite { width: 42px; height: 42px; image-rendering: pixelated; }
+.structSprite svg { width: 100%; height: 100%; }
+.libItem:hover {
+  box-shadow: 0 0 0 2px #1a1200, 0 0 0 3px #ffd700, 0 0 8px rgba(255,215,0,.35);
+  transform: scale(1.06);
+}
+.libItem.placing {
+  box-shadow: 0 0 0 2px #001a1a, 0 0 0 3px #00b4d8, 0 0 10px rgba(0,180,216,.5);
+  animation: blink .5s infinite alternate;
+}
+@keyframes blink { from{opacity:1} to{opacity:.6} }
+
+/* ── In-library GOG cards (compact, 2-column) ── */
+.libGogGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.libGogCard {
+  position: relative;
+  border-radius: 3px;
+  cursor: pointer;
+  overflow: hidden;
+  height: 90px;
+  transition: transform .12s, box-shadow .12s;
+  box-shadow:
+    0 0 0 2px #1a1200,
+    0 0 0 4px #b8860b,
+    0 0 0 5px #1a1200,
+    0 4px 10px rgba(0,0,0,.7);
+  animation: gogCardIn .35s ease-out backwards;
+}
+.libGogCard:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 0 0 2px #1a1200, 0 0 0 4px #ffd700, 0 0 0 5px #1a1200,
+              0 0 14px rgba(255,215,0,.4), 0 6px 14px rgba(0,0,0,.8);
+  z-index: 5;
+}
+.libGogCard.sel {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 0 0 2px #001a1a, 0 0 0 4px #00b4d8, 0 0 0 5px #001a1a,
+              0 0 18px rgba(0,229,255,.5), 0 6px 14px rgba(0,0,0,.8);
+  z-index: 6;
+}
+.libGogCardBg  { position: absolute; inset: 0; }
+.libGogCardDeco {
+  position: absolute; top: 2px; left: 0; right: 0;
+  display: flex; justify-content: space-between; padding: 0 5px;
+  font-size: .9rem; z-index: 2; pointer-events: none;
+  filter: drop-shadow(1px 1px 1px rgba(0,0,0,.8));
+}
+.libGogCardChar {
+  position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+  font-size: 1.7rem; z-index: 3; pointer-events: none;
+  filter: drop-shadow(1px 2px 0 rgba(0,0,0,.85));
+}
+.libGogCardName {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,.82); color: #ffd700;
+  font-family: 'Nunito', sans-serif; font-weight: 900;
+  font-size: .6rem; text-align: center; padding: 3px 2px;
+  direction: rtl; border-top: 1px solid #8b6914;
+  z-index: 4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.libGogCard.sel .libGogCardName { color: #90e0ef; border-top-color: #00b4d8; }
+/* World size buttons */
+.wBtn {
+  width:100%; padding:8px 10px; margin:4px 0;
+  background: rgba(22,18,10,.85);
+  box-shadow: 0 0 0 2px #1a1200, 0 0 0 3px #7a5800;
+  border: none; border-radius:2px; color:#c8b89a;
+  cursor:pointer; font-size:.7rem; font-family:'Press Start 2P',monospace;
+  transition:.12s; text-align:right; direction:rtl; line-height:1.5;
+}
+.wBtn:hover { box-shadow:0 0 0 2px #1a1200,0 0 0 3px #ffd700,0 0 6px rgba(255,215,0,.3); color:#ffd700; }
+.wBtn.active { box-shadow:0 0 0 2px #001a1a,0 0 0 3px #00b4d8; color:#90e0ef; }
+
+/* ═══════════════════════════════════════════════
+   ROBLOX-STYLE AUTH / WORLD-SELECT UI
+   ═══════════════════════════════════════════════ */
+
+/* Stone-wall background for all panels */
+.gamePanel {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: 'Nunito', Arial, sans-serif;
+  padding: 16px; overflow-y: auto;
+
+  /* ── Cyclades sunset sky + sea ── */
+  background-color: #0a2a4a;
+  background-image:
+    /* Bougainvillea glow left */
+    radial-gradient(ellipse 22% 40% at 3% 60%, rgba(255,0,110,.18) 0%, transparent 70%),
+    /* Bougainvillea glow right */
+    radial-gradient(ellipse 22% 40% at 97% 60%, rgba(255,0,110,.18) 0%, transparent 70%),
+    /* Sunset horizon glow */
+    radial-gradient(ellipse 70% 40% at 50% 72%, rgba(255,140,60,.30) 0%, transparent 70%),
+    /* Sky gradient: deep blue top → orange-pink horizon */
+    linear-gradient(to bottom,
+      #03045e 0%,
+      #0077b6 25%,
+      #00b4d8 50%,
+      #f4a261 70%,
+      #e76f51 80%,
+      #264653 100%
+    ),
+    /* Sea shimmer lines */
+    repeating-linear-gradient(180deg, transparent 0px, transparent 8px, rgba(255,255,255,.025) 8px, rgba(255,255,255,.025) 9px);
+}
+
+.gamePanel::before, .gamePanel::after { display: none; }
+
+/* ── Cyclades whitewash card container ── */
+.rbCard {
+  background: rgba(245,240,232,0.97);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 3px #e8e0d5,
+    0 0 0 6px #1a6bb5,
+    0 0 0 9px #e8e0d5,
+    0 0 50px rgba(0,100,180,.25),
+    0 20px 60px rgba(0,0,0,0.55);
+  padding: 30px 36px 26px;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  width: 100%; max-width: 480px; position: relative;
+}
+
+/* ── Logo header ── */
+.rbLogo {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%;
+}
+.rbLogoIcon { font-size: 3.5rem; line-height: 1; filter: drop-shadow(0 4px 0 rgba(0,0,0,0.7)); }
+.rbLogoTitle {
+  font-family: 'Cinzel Decorative', 'Press Start 2P', serif;
+  font-size: clamp(1.2rem, 2.8vw, 2.1rem);
+  color: #1a6bb5;
+  text-shadow: 1px 1px 0 rgba(0,0,0,.15), 0 2px 8px rgba(26,107,181,.3);
+  letter-spacing: 2px; text-align: center; line-height: 1.3;
+}
+.rbLogoSub {
+  font-family: 'Cinzel', 'Nunito', serif;
+  font-size: clamp(0.85rem, 1.5vw, 1.05rem); font-weight: 600;
+  color: #4a6fa5; letter-spacing: 2px; text-align: center;
+}
+
+/* ── Section title (for sub-screens) ── */
+.rbTitle {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.75rem, 1.5vw, 1.1rem);
+  color: #ffd700;
+  text-shadow: 2px 2px 0 #000, 0 0 10px rgba(255,200,50,.3);
+  display: flex; align-items: center; gap: 8px; align-self: flex-start;
+}
+
+/* ── Inputs ── */
+.gpInput {
+  width: 100%; padding: 12px 16px; border-radius: 8px;
+  border: 2px solid #8ab4d4; background: #ffffff; color: #1a3a5c;
+  font-size: 1rem; font-family: 'Heebo', 'Nunito', sans-serif;
+  font-weight: 500; outline: none; direction: rtl;
+  transition: border .15s, box-shadow .15s;
+  box-shadow: inset 0 1px 4px rgba(0,80,160,0.08);
+}
+.gpInput:focus {
+  border-color: #1a6bb5;
+  box-shadow: 0 0 0 3px rgba(26,107,181,0.18), inset 0 1px 4px rgba(0,80,160,0.08);
+}
+.gpInput::placeholder { color: #8aabcc; font-weight: 400; }
+
+/* ── Buttons ── */
+.gpBtn {
+  width: 100%; padding: 14px 18px; border-radius: 8px;
+  font-family: 'Cinzel', 'Heebo', serif;
+  font-size: clamp(0.75rem, 1.3vw, 0.95rem);
+  color: #ffffff; letter-spacing: 1.5px;
+  cursor: pointer; border: none; transition: all .15s;
+  background: linear-gradient(135deg, #1a6bb5, #0d4f8b);
+  box-shadow: 0 4px 0 #083a6b, 0 6px 16px rgba(0,80,180,0.35),
+              inset 0 1px 0 rgba(255,255,255,.15);
+  line-height: 1.6;
+}
+.gpBtn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2280d4, #1a6bb5);
+  transform: translateY(-2px); box-shadow: 0 6px 0 #083a6b, 0 10px 20px rgba(0,80,180,0.4);
+}
+.gpBtn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #083a6b; }
+.gpBtn:disabled { background: linear-gradient(to bottom,#aaa,#888); color:#ddd; cursor:not-allowed; box-shadow:0 3px 0 #666; }
+.gpBtn.primary { background: linear-gradient(135deg, #1a6bb5, #0d4f8b); }
+.gpBtn.secondary {
+  background: linear-gradient(135deg, #8a9bae, #6b7a8d);
+  color: #fff; box-shadow: 0 4px 0 #4f5e6e, 0 6px 14px rgba(0,0,0,.25);
+}
+.gpBtn.secondary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #a0b0c0, #8a9bae);
+  transform: translateY(-2px); box-shadow: 0 6px 0 #4f5e6e;
+}
+.gpBtn.secondary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #4f5e6e; }
+.gpBtn.danger {
+  background: linear-gradient(to bottom, #dd3333, #880000);
+  color: #fff; box-shadow: 0 5px 0 #440000, 0 7px 12px rgba(0,0,0,.5);
+}
+.gpBtn.danger:hover:not(:disabled) {
+  background: linear-gradient(to bottom, #ff4444, #aa1111);
+  transform: translateY(-2px); box-shadow: 0 7px 0 #440000;
+}
+.gpBtn.danger:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #440000; }
+
+/* ── Error message ── */
+.gpErr {
+  width: 100%; min-height: 1.4em; font-size: .72rem; font-weight: 700;
+  color: #ff7777; background: rgba(80,0,0,0.4); border-radius: 3px;
+  border: 1px solid #550000; padding: 2px 8px; text-align: center;
+  line-height: 1.4em; font-family: 'Nunito', Arial, sans-serif; direction: rtl;
+}
+
+/* ── Divider ── */
+.gpDivider { width: 100%; border: none; border-top: 2px solid #3a2e1a; margin: 2px 0; }
+
+/* ── World list (grid of cards) ── */
+#worldList {
+  display: flex; flex-direction: column; gap: 10px;
+  width: 100%; max-height: 260px; overflow-y: auto;
+  padding-right: 2px;
+}
+#worldList::-webkit-scrollbar { width: 5px; }
+#worldList::-webkit-scrollbar-thumb { background: #c8dff0; border-radius: 10px; }
+
+.worldCard {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border-radius: 3px;
+  background: rgba(22,18,12,0.85);
+  box-shadow: 0 0 0 2px #1a1200, 0 0 0 4px #b8860b, 0 0 0 6px #1a1200;
+  cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
+}
+.worldCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 2px #1a1200, 0 0 0 4px #ffd700, 0 0 0 6px #1a1200, 0 0 16px rgba(255,215,0,0.3);
+}
+.worldCard .wIcon { font-size: 1.8rem; margin-left: 10px; flex-shrink: 0; }
+.worldCard .wName {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.45rem, 0.9vw, 0.62rem); color: #ffd700;
+}
+.worldCard .wMeta { font-size:.72rem; font-weight:600; color:#c8b89a; margin-top:4px; direction:rtl; font-family:'Nunito',sans-serif; }
+.worldCard .wDel { background:none; border:none; cursor:pointer; font-size:1.1rem; padding:6px; border-radius:3px; transition:.12s; color:#cc4444; }
+.worldCard .wDel:hover { background: rgba(150,0,0,0.3); }
+
+/* No-worlds empty state */
+.emptyState { text-align:center; padding:18px 0; color:#c8b89a; font-weight:700; font-size:.85rem; font-family:'Nunito',sans-serif; direction:rtl; }
+.emptyState .emptyIcon { font-size:2.5rem; display:block; margin-bottom:6px; }
+
+/* ── Invite code row ── */
+.inviteRow {
+  display: flex; gap: 8px; width: 100%;
+}
+.inviteRow .gpInput { flex: 1; }
+.inviteRow .gpBtn   { width: auto; padding: 12px 18px; white-space: nowrap; flex-shrink: 0; }
+
+/* ── World type cards ── */
+#worldTypeGrid { display: flex; gap: 10px; width: 100%; }
+.wtCard {
+  flex: 1; padding: 12px 8px 10px; border-radius: 3px;
+  background: rgba(22,18,12,0.85);
+  box-shadow: 0 0 0 2px #1a1200, 0 0 0 4px #b8860b, 0 0 0 6px #1a1200;
+  text-align: center; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.38rem, 0.75vw, 0.52rem); color: #c8b89a; direction: rtl;
+}
+.wtCard .wtIcon { font-size: 1.8rem; display: block; margin-bottom: 4px; }
+.wtCard small { display:block; font-family:'Nunito',sans-serif; color:#7a6a50; font-size:.68rem; margin-top:3px; }
+.wtCard:hover { transform:translateY(-3px); box-shadow:0 0 0 2px #1a1200,0 0 0 4px #ffd700,0 0 0 6px #1a1200,0 0 14px rgba(255,215,0,0.3); color:#ffd700; }
+.wtCard.sel { transform:translateY(-3px); box-shadow:0 0 0 2px #001a1a,0 0 0 4px #00b4d8,0 0 0 6px #001a1a,0 0 16px rgba(0,180,216,0.4); color:#90e0ef; }
+.wtCard.sel small { color:#90e0ef; }
+
+/* ── Size selector ── */
+.gpSelect {
+  width: 100%; padding: 12px 16px; border-radius: 3px;
+  border: 2px solid #b8860b; background: #1a1510; color: #c8b89a;
+  font-size: 0.9rem; font-family: 'Nunito', Arial, sans-serif;
+  font-weight: 700; outline: none; cursor: pointer;
+  transition: border .15s; direction: rtl; appearance: none;
+}
+.gpSelect:focus { border-color: #ffd700; }
+
+/* ── Menu Dropdown ── */
+#menuDropdown {
+  position: fixed; left: 14px; top: 12px; z-index: 20;
+}
+#menuToggleBtn {
+  background: linear-gradient(to bottom, #ffe066, #c9950a);
+  border: none; border-radius: 3px;
+  color: #1a0d00; font-size: 1.1rem;
+  font-family: 'Press Start 2P', monospace;
+  padding: 8px 14px; cursor: pointer; transition: all .12s;
+  box-shadow: 0 4px 0 #7a5a00, 0 5px 10px rgba(0,0,0,0.5);
+  display: none;
+}
+#menuToggleBtn:hover {
+  background: linear-gradient(to bottom,#ffed80,#e0aa18);
+  transform: translateY(-2px); box-shadow: 0 6px 0 #7a5a00;
+}
+#menuDropdownContent {
+  display: none; flex-direction: column; gap: 6px;
+  margin-top: 8px; min-width: 160px;
+}
+#menuDropdown.open #menuDropdownContent { display: flex; }
+
+/* ── In-game HUD buttons (inside dropdown) ── */
+#saveBtn, #inviteBtn, #exitGameBtn {
+  background: linear-gradient(to bottom, #ffe066, #c9950a);
+  border: none; border-radius: 3px;
+  color: #1a0d00; font-size: clamp(0.38rem, 0.75vw, 0.52rem);
+  font-family: 'Press Start 2P', monospace;
+  padding: 8px 12px; cursor: pointer; transition: all .12s;
+  box-shadow: 0 4px 0 #7a5a00, 0 5px 10px rgba(0,0,0,0.5);
+  display: none; text-transform: uppercase; letter-spacing: 1px;
+}
+#saveBtn:hover, #inviteBtn:hover, #exitGameBtn:hover {
+  background: linear-gradient(to bottom,#ffed80,#e0aa18);
+  transform: translateY(-2px); box-shadow: 0 6px 0 #7a5a00;
+}
+
+#onlinePlayers {
+  background:rgba(15,10,6,0.90);
+  box-shadow:0 0 0 2px #1a1200,0 0 0 4px #b8860b,0 0 0 6px #1a1200;
+  border-radius:3px; color:#c8b89a; font-size:.7rem; font-weight:700;
+  font-family:'Nunito',Arial,sans-serif;
+  padding:8px 12px; min-width:120px; line-height:1.9; display:none; direction:rtl;
+}
+
+/* ── God Badge (in-game) ── */
+#godBadge {
+  background:rgba(15,10,6,0.90);
+  box-shadow:0 0 0 2px #1a1200,0 0 0 4px #b8860b,0 0 0 6px #1a1200;
+  border-radius:3px;
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(0.38rem,0.75vw,0.52rem);
+  padding:8px 12px; display:none; line-height:1.7; color:#ffd700;
+}
+
+/* ── Stats HUD Bar ── */
+#statsBar {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 10; display: none;
+  background: rgba(10,8,4,0.88);
+  box-shadow: 0 0 0 2px #1a1200, 0 0 0 4px #b8860b, 0 0 0 6px #1a1200;
+  border-radius: 4px; padding: 6px 16px;
+  gap: 18px; align-items: center; direction: rtl;
+  font-family: 'Press Start 2P', monospace;
+}
+.statItem {
+  display: flex; align-items: center; gap: 5px;
+}
+.statIcon { font-size: 0.9rem; }
+.statLabel {
+  color: #c8b89a; font-size: 0.45rem; text-transform: uppercase;
+}
+.statVal {
+  color: #ffd700; font-size: 0.55rem; min-width: 28px; text-align: center;
+  font-weight: bold;
+}
+.statBarBg {
+  width: 70px; height: 10px; background: #2a1a0a;
+  border: 2px solid #5a3a10; border-radius: 2px; overflow: hidden;
+}
+.statBarFill {
+  height: 100%; background: linear-gradient(to right, #ff2222, #ff4444);
+  transition: width 0.3s;
+}
+
+/* ── Lib Panel Close Button ── */
+#libCloseBtn {
+  flex-shrink: 0; z-index: 20;
+  background: rgba(180,30,30,0.85); border: 2px solid #ff4444;
+  border-radius: 3px; color: #fff; font-size: 1rem;
+  width: 32px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-family: Arial, sans-serif; transition: all .15s;
+  line-height: 1;
+}
+#libCloseBtn:hover {
+  background: #ff2222; transform: scale(1.1);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODE SELECT SCREEN
+═══════════════════════════════════════════════════════════════ */
+.modeCards {
+  display: flex; gap: 28px; justify-content: center; align-items: stretch;
+  padding: 30px 20px; flex: 1; max-height: 420px;
+}
+.modeCard {
+  width: 280px; padding: 28px 22px; border-radius: 8px; cursor: pointer;
+  background: rgba(20,16,10,.92);
+  box-shadow: 0 0 0 3px #1a1200, 0 0 0 5px #7a5800, 0 0 20px rgba(0,0,0,.6);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  transition: all .25s; position: relative; overflow: hidden;
+}
+.modeCard::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(255,215,0,.08), transparent);
+  opacity: 0; transition: opacity .25s;
+}
+.modeCard:hover { transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 0 0 3px #1a1200, 0 0 0 5px #ffd700, 0 0 30px rgba(255,215,0,.3);
+}
+.modeCard:hover::before { opacity: 1; }
+.modeIcon { font-size: 3.5rem; margin-bottom: 14px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); }
+.modeTitle {
+  font-family: 'Press Start 2P', monospace; font-size: .95rem;
+  color: #ffd700; margin-bottom: 12px; text-shadow: 2px 2px 0 #000;
+}
+.modeDesc {
+  font-family: 'Nunito', sans-serif; font-size: .82rem; color: #c8b89a;
+  line-height: 1.7; direction: rtl;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GAME MODE HUD
+═══════════════════════════════════════════════════════════════ */
+#gameModeHUD {
+  position: fixed; top: 50px; left: 50%; transform: translateX(-50%);
+  z-index: 12; display: flex; gap: 14px; align-items: center;
+  background: rgba(245,240,232,.92); border: 2px solid #1a6bb5; border-radius: 10px;
+  padding: 6px 16px; font-family: 'Cinzel', 'Press Start 2P', serif;
+  box-shadow: 0 4px 20px rgba(0,80,180,.25), 0 2px 8px rgba(0,0,0,.3);
+}
+#gmStageBar {
+  display: flex; align-items: center; gap: 6px;
+  color: #1a6bb5; font-size: .6rem;
+  border-right: 1px solid #8ab4d4; padding-right: 12px;
+}
+#gmPowerBar, #gmBelieversBar {
+  display: flex; align-items: center; gap: 5px;
+}
+.gmBarLabel { color: #c8a840; font-size: .45rem; white-space: nowrap; }
+.gmBarTrack {
+  width: 80px; height: 10px; background: rgba(0,0,0,.6);
+  border: 1px solid #7a5800; border-radius: 3px; overflow: hidden;
+}
+.gmBarFill {
+  height: 100%; background: linear-gradient(to right, #ff6600, #ffd700);
+  transition: width .3s; border-radius: 2px;
+}
+.gmBarVal { color: #fff; font-size: .5rem; min-width: 24px; text-align: center; }
+#gmWaveInfo {
+  display: flex; align-items: center; gap: 6px;
+  color: #ff6666; font-size: .5rem;
+  border-left: 1px solid #5a4a20; padding-left: 12px;
+}
+#gmVillagerCount {
+  color: #88cc66; font-size: .5rem;
+  border-left: 1px solid #5a4a20; padding-left: 12px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GAMES OF GODS — Pixel-Art God/Weapon Select Screens
+═══════════════════════════════════════════════════════════════ */
+#godSelectScreen, #weaponSelectScreen, #modeSelectScreen {
+  position: fixed; inset: 0; z-index: 40;
+  display: none; flex-direction: column; align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  /* Cyclades sky + sea background */
+  background-color: #0077b6;
+  background-image:
+    radial-gradient(ellipse 60% 30% at 50% 100%, rgba(0,180,216,.5) 0%, transparent 70%),
+    radial-gradient(ellipse 30% 20% at 20% 80%, rgba(255,0,110,.12) 0%, transparent 60%),
+    radial-gradient(ellipse 30% 20% at 80% 80%, rgba(255,0,110,.12) 0%, transparent 60%),
+    linear-gradient(to bottom, #03045e 0%, #0077b6 40%, #00b4d8 70%, #48cae4 100%),
+    repeating-linear-gradient(180deg, transparent 0px, transparent 12px, rgba(255,255,255,.03) 12px, rgba(255,255,255,.03) 13px);
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+}
+/* Header ─────────────────────────────── */
+.gogHeader {
+  width: 100%; text-align: center; padding: 14px 80px 8px;
+  position: relative; z-index: 2; flex-shrink: 0;
+}
+.gogBigTitle {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(1.8rem, 5vw, 4.2rem);
+  color: #fff;
+  letter-spacing: 3px; line-height: 1.1;
+  text-shadow:
+    4px 4px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000,
+    0 0 20px rgba(80,160,255,0.55),
+    0 0 50px rgba(40,100,220,0.30),
+    0 8px 0 #333,
+    0 10px 20px rgba(0,0,0,0.85);
+}
+.gogSubTitle {
+  font-family: 'Nunito', Arial, sans-serif;
+  font-size: clamp(1.1rem, 2.2vw, 1.8rem);
+  font-weight: 900;
+  color: #e8d49a;
+  margin-top: 8px;
+  direction: rtl;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0 #000, 0 0 12px rgba(200,160,60,0.4);
+}
+
+/* ════ TORCHES — large wall-mounted sconces ════ */
+.gogTorch {
+  position: absolute;
+  top: 6%;
+  z-index: 4;
+  width: 28px;
+  /* Torch handle */
+  height: 90px;
+  background: linear-gradient(to top,
+    #1a0800 0%, #3d1800 20%, #6b3010 50%, #8B4513 70%, #a05820 90%, #c07830 100%);
+  border-radius: 4px 4px 8px 8px;
+  box-shadow: inset 2px 0 4px rgba(255,180,80,.15), inset -2px 0 4px rgba(0,0,0,.4),
+              2px 0 8px rgba(0,0,0,.5);
+}
+/* Wall bracket above handle */
+.gogTorch::before {
+  content: '';
+  position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+  width: 52px; height: 18px;
+  background: linear-gradient(to bottom, #3a1c00, #2a1000);
+  border-radius: 6px 6px 0 0;
+  box-shadow: 0 -3px 0 #1a0800, 0 2px 6px rgba(0,0,0,.6),
+              inset 0 2px 4px rgba(255,160,40,.1);
+}
+/* Flame */
+.gogTorch::after {
+  content: '🔥';
+  position: absolute; top: -58px; left: 50%; transform: translateX(-50%);
+  font-size: 2.8rem;
+  animation: torchFlicker 0.14s infinite alternate;
+  filter: drop-shadow(0 0 18px #ff7700) drop-shadow(0 0 35px #ff4400);
+}
+.gogTorchL { left: -6px; }
+.gogTorchR { right: -6px; }
+
+/* Torchlight aura behind each torch */
+.gogTorchL::after,
+.gogTorchR::after {
+  filter: drop-shadow(0 0 20px #ff8800) drop-shadow(0 0 45px #ff5500);
+}
+
+@keyframes torchFlicker {
+  0%   { transform: translateX(-50%) scaleX(1.0) scaleY(1.0) rotate(-4deg);
+         filter: brightness(0.95) drop-shadow(0 0 14px #ff6600) drop-shadow(0 0 28px #cc3300); }
+  33%  { transform: translateX(-50%) scaleX(1.12) scaleY(0.92) rotate(3deg);
+         filter: brightness(1.25) drop-shadow(0 0 22px #ffaa00) drop-shadow(0 0 44px #ff6600); }
+  66%  { transform: translateX(-50%) scaleX(0.92) scaleY(1.08) rotate(-2deg);
+         filter: brightness(1.0)  drop-shadow(0 0 16px #ff7700) drop-shadow(0 0 32px #cc4400); }
+  100% { transform: translateX(-50%) scaleX(1.08) scaleY(1.06) rotate(5deg);
+         filter: brightness(1.35) drop-shadow(0 0 26px #ffcc00) drop-shadow(0 0 50px #ff8800); }
+}
+/* 4×2 card grid ─────────────────────────── */
+.gogGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: clamp(6px, 0.8vw, 12px);
+  width: min(96vw, 920px);
+  height: min(62vh, 530px);
+  flex: 1;
+  align-self: center;
+  z-index: 2;
+}
+/* Individual card ─────────────────────── */
+.gogCard {
+  position: relative;
+  border-radius: 3px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.12s, box-shadow 0.12s;
+  box-shadow:
+    0 0 0 3px #1a1200,
+    0 0 0 5px #b8860b,
+    0 0 0 7px #ffd700,
+    0 0 0 9px #b8860b,
+    0 0 0 11px #1a1200,
+    0 6px 18px rgba(0,0,0,0.7);
+  animation: gogCardIn 0.38s ease-out backwards;
+}
+.gogCard:nth-child(1){animation-delay:.04s} .gogCard:nth-child(2){animation-delay:.09s}
+.gogCard:nth-child(3){animation-delay:.14s} .gogCard:nth-child(4){animation-delay:.19s}
+.gogCard:nth-child(5){animation-delay:.24s} .gogCard:nth-child(6){animation-delay:.29s}
+.gogCard:nth-child(7){animation-delay:.34s} .gogCard:nth-child(8){animation-delay:.39s}
+@keyframes gogCardIn {
+  from { opacity:0; transform:translateY(28px) scale(0.88); }
+  to   { opacity:1; transform:translateY(0)    scale(1);    }
+}
+.gogCard:hover {
+  transform: translateY(-5px) scale(1.04);
+  box-shadow:
+    0 0 0 3px #1a1200,
+    0 0 0 5px #ffd700,
+    0 0 0 7px #fffde0,
+    0 0 0 9px #ffd700,
+    0 0 0 11px #1a1200,
+    0 0 28px rgba(255,215,0,0.45), 0 14px 28px rgba(0,0,0,0.8);
+  z-index: 5;
+}
+.gogCard.sel {
+  transform: translateY(-5px) scale(1.06);
+  box-shadow:
+    0 0 0 3px #001a1a,
+    0 0 0 5px #00b4d8,
+    0 0 0 7px #90e0ef,
+    0 0 0 9px #00b4d8,
+    0 0 0 11px #001a1a,
+    0 0 36px rgba(0,229,255,0.55), 0 14px 28px rgba(0,0,0,0.8);
+  z-index: 6;
+}
+/* Card internals ──────────────────────── */
+.gogCardBg {
+  position: absolute; inset: 0; background-size: cover; background-position: center;
+}
+.gogCardDeco {
+  position: absolute; inset: 0;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 4px 6px; font-size: clamp(0.9rem, 1.5vw, 1.3rem);
+  z-index: 2; pointer-events: none;
+  filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.9));
+}
+.gogCardChar {
+  position: absolute;
+  bottom: 24%; left: 50%; transform: translateX(-50%);
+  font-size: clamp(2.5rem, 4.2vw, 4rem);
+  filter: drop-shadow(2px 4px 0 rgba(0,0,0,0.9)) drop-shadow(0 0 10px rgba(255,220,100,.3));
+  z-index: 3; pointer-events: none;
+  animation: gogCharBob 2.8s ease-in-out infinite;
+}
+@keyframes gogCharBob {
+  0%,100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(-4px); }
+}
+/* Pixel-art sprite fills card above name bar */
+.gogCardSprite {
+  position: absolute;
+  inset: 0 0 36px 0;
+  overflow: hidden;
+}
+.gogCardSprite svg {
+  width: 100%; height: 100%; display: block;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+}
+.gogCardName {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.92), rgba(0,0,0,.70));
+  color: #ffd700;
+  font-family: 'Nunito', Arial, sans-serif;
+  font-size: clamp(0.82rem, 1.5vw, 1.15rem);
+  font-weight: 900;
+  text-align: center; padding: 8px 4px 6px;
+  direction: rtl;
+  border-top: 2px solid #b8860b;
+  z-index: 4;
+  letter-spacing: 0.5px;
+  text-shadow: 1px 1px 0 #000;
+}
+.gogCard.sel .gogCardName { color: #90e0ef; border-top-color: #00b4d8; }
+/* Corner Greek-key decoration (CSS pseudo) */
+.gogCard::before, .gogCard::after {
+  content: ''; position: absolute; width: 16px; height: 16px; z-index: 5;
+  background:
+    linear-gradient(#b8860b 2px,transparent 2px) 0 0/100% 100%,
+    linear-gradient(90deg,#b8860b 2px,transparent 2px) 0 0/100% 100%;
+  pointer-events: none;
+}
+.gogCard::before { top: 2px; left: 2px; }
+.gogCard::after  { bottom: 2px; right: 2px; transform: rotate(180deg); }
+/* HUD — top-left bars ─────────────────── */
+.gogHudBars {
+  position: absolute; top: 10px; left: 12px; z-index: 20;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.gogBar { display: flex; align-items: center; gap: 4px; }
+.gogBarIcon { font-size: 0.7rem; width: 14px; text-align: center; }
+.gogBarTrack {
+  width: 110px; height: 10px;
+  background: #1a1a1a; border: 2px solid #444;
+  image-rendering: pixelated; overflow: hidden;
+}
+.gogBarFill { height: 100%; image-rendering: pixelated; transition: width 0.3s; }
+.gogBarFill.hp { background: repeating-linear-gradient(90deg,#cc0000 0px,#ff3333 3px,#cc0000 6px); }
+.gogBarFill.mp { background: repeating-linear-gradient(90deg,#0044cc 0px,#0099ff 3px,#0044cc 6px); }
+/* HUD — top-right ──────────────────────── */
+.gogHudRight {
+  position: absolute; top: 10px; right: 12px; z-index: 20;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+}
+.gogLive {
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(0,0,0,0.72);
+  border: 2px solid #444; border-radius: 4px; padding: 3px 8px;
+  color: #fff; font-size: 9px; font-family: 'Press Start 2P', monospace;
+}
+.gogLiveDot {
+  width: 9px; height: 9px; background: #ff1111; border-radius: 50%;
+  animation: livePulse 1s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%,100%{ opacity:1; transform:scale(1); }
+  50%    { opacity:0.25; transform:scale(0.75); }
+}
+.gogCompass {
+  width: 68px; height: 68px;
+  background: radial-gradient(circle, #1a1a1a 60%, #111 100%);
+  border: 3px solid #555; border-radius: 50%;
+  position: relative; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 10px rgba(0,0,0,0.6), inset 0 0 6px rgba(0,0,0,0.4);
+}
+.gogCompassN,.gogCompassS,.gogCompassE,.gogCompassW {
+  position: absolute; font-size: 7px;
+  font-family: 'Press Start 2P', monospace;
+}
+.gogCompassN { top:  4px; left:50%; transform:translateX(-50%); color:#ff4444; }
+.gogCompassS { bottom:4px; left:50%; transform:translateX(-50%); color:#aaa; }
+.gogCompassE { right: 5px; top:50%; transform:translateY(-50%); color:#aaa; }
+.gogCompassW { left:  5px; top:50%; transform:translateY(-50%); color:#aaa; }
+.gogCompassNeedle {
+  width: 3px; height: 26px;
+  background: linear-gradient(to bottom, #ff4444 50%, #999 50%);
+  border-radius: 2px; box-shadow: 0 0 4px rgba(255,68,68,0.6);
+}
+/* Bottom-right small LIVE */
+.gogLiveSmall {
+  position: absolute; bottom: 10px; right: 12px; z-index: 20;
+  display: flex; align-items: center; gap: 4px;
+  background: rgba(0,0,0,0.65); border: 1px solid #333; border-radius: 3px;
+  padding: 3px 6px; color: #00ccff; font-size: 8px;
+  font-family: 'Press Start 2P', monospace;
+}
+.gogLiveSmallDot {
+  width: 7px; height: 7px; background: #00aaff; border-radius: 50%;
+  animation: livePulse 1.4s ease-in-out infinite 0.3s;
+}
+/* Footer ──────────────────────────────── */
+.gogFooter {
+  width: 100%; padding: 8px 16px 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  flex-shrink: 0; z-index: 2;
+}
+.gogDesc {
+  color: #e8d49a; font-family: 'Nunito', Arial, sans-serif;
+  font-size: clamp(1rem, 1.8vw, 1.3rem); font-weight: 800;
+  text-align: center; min-height: 1.4em; direction: rtl;
+  text-shadow: 1px 2px 0 #000, 0 0 8px rgba(255,200,60,.25);
+}
+.gogBtnRow { display: flex; gap: 14px; align-items: center; }
+.gogBtn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.65rem, 1.3vw, 0.9rem);
+  color: #1a0d00;
+  background: linear-gradient(to bottom, #ffe888, #d4a012, #b8860b);
+  border: none; border-radius: 3px;
+  padding: 13px 28px; cursor: pointer;
+  box-shadow: 0 5px 0 #7a5a00, 0 7px 14px rgba(0,0,0,0.6),
+              inset 0 1px 0 rgba(255,255,255,.25);
+  transition: all 0.08s;
+  text-transform: uppercase; letter-spacing: 1.5px;
+}
+.gogBtn:hover:not(:disabled) {
+  background: linear-gradient(to bottom, #fff0a0, #e8b820, #c9950a);
+  transform: translateY(-3px); box-shadow: 0 8px 0 #7a5a00, 0 10px 18px rgba(0,0,0,0.6);
+}
+.gogBtn:active:not(:disabled) {
+  transform: translateY(4px); box-shadow: 0 1px 0 #7a5a00;
+}
+.gogBtn:disabled { background: linear-gradient(to bottom,#444,#2a2a2a); color:#555; cursor:not-allowed; box-shadow:0 4px 0 #111; }
+.gogBtnBack {
+  background: linear-gradient(to bottom, #5a5040, #353025);
+  color: #c8b89a; box-shadow: 0 5px 0 #1a1508, 0 7px 12px rgba(0,0,0,.5);
+}
+.gogBtnBack:hover { background: linear-gradient(to bottom, #706050, #454035); transform: translateY(-3px); box-shadow: 0 8px 0 #1a1508; }
+/* Bottom-left HP bar duplicate (smaller) */
+.gogHudBarsBot {
+  position: absolute; bottom: 10px; left: 12px; z-index: 20;
+  display: flex; flex-direction: column; gap: 4px;
+}
+
+/* ── Costume/tool items in library ── */
+.costumeSection { color:#c8b89a; font-family:'Press Start 2P',monospace; font-size:.48rem; margin:8px 0 4px; letter-spacing:1px; }
+.costumeItem {
+  width:72px; height:66px;
+  background:rgba(22,18,10,.9);
+  box-shadow:0 0 0 2px #1a1200,0 0 0 3px #7a5800;
+  border-radius:2px; cursor:pointer; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; color:#fff;
+  font-size:1.5rem; gap:2px; transition:.12s; user-select:none;
+}
+.costumeItem span { font-size:8px; color:#c8b89a; font-family:'Nunito',sans-serif; }
+.costumeItem:hover {
+  box-shadow:0 0 0 2px #1a1200,0 0 0 3px #ffd700,0 0 8px rgba(255,215,0,.35);
+  transform:scale(1.06);
+}
+.costumeItem.sel { box-shadow:0 0 0 2px #001a1a,0 0 0 3px #00b4d8,0 0 8px rgba(0,180,216,.4); }
+
+/* ── Underwater overlay ─────────────────────────────── */
+#underwaterOverlay {
+  position: fixed; inset: 0; pointer-events: none; display: none; z-index: 6;
+}
+#underwaterOverlay .uw-tint {
+  position: absolute; inset: 0;
+  background: rgba(40, 130, 210, 0.22);
+  animation: uwtint 3.5s ease-in-out infinite;
+}
+@keyframes uwtint {
+  0%, 100% { background: rgba(40, 130, 210, 0.22); }
+  50%      { background: rgba(55, 150, 225, 0.26); }
+}
+#underwaterOverlay .uw-rays {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 42% 28% at 28% 16%, rgba(190,240,255,0.30) 0%, transparent 65%),
+    radial-gradient(ellipse 32% 22% at 72% 12%, rgba(160,225,255,0.24) 0%, transparent 65%),
+    radial-gradient(ellipse 24% 18% at 50% 25%, rgba(200,250,255,0.20) 0%, transparent 60%);
+  animation: uwrays 5s ease-in-out infinite alternate;
+}
+@keyframes uwrays {
+  0%   { transform: scaleX(1)    translateY(0%);   opacity: 0.75; }
+  40%  { transform: scaleX(1.06) translateY(-2%);  opacity: 1.0;  }
+  70%  { transform: scaleX(0.95) translateY(1%);   opacity: 0.85; }
+  100% { transform: scaleX(1.03) translateY(-1%);  opacity: 0.95; }
+}
+#underwaterOverlay .uw-vignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(10, 50, 110, 0.35) 100%);
+}
+
+/* ═══ MINI-MAP ══════════════════════════════════════════════ */
+#miniMap {
+  position: fixed; bottom: 80px; right: 14px;
+  width: 130px; height: 130px;
+  border: 2px solid #b8860b;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px #1a1200, 0 0 12px rgba(0,0,0,.7);
+  display: none;
+  z-index: 12;
+}
+#miniMapCanvas { width: 130px; height: 130px; display: block; image-rendering: pixelated; }
+
+/* ═══ GOD POWER COOLDOWN HUD ════════════════════════════════ */
+#godPowerCooldown {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  display: none; flex-direction: column; align-items: center; gap: 3px;
+  z-index: 12;
+}
+#godPowerKey {
+  width: 44px; height: 44px;
+  background: rgba(10,8,4,.88);
+  border: 2px solid #b8860b;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Press Start 2P', monospace;
+  font-size: .7rem; color: #ffd700;
+  box-shadow: 0 0 8px rgba(0,0,0,.6);
+  position: relative; overflow: hidden;
+}
+#godPowerKey .cdOverlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,.72);
+  transform-origin: bottom;
+  transform: scaleY(0);
+  transition: transform .1s linear;
+  pointer-events: none;
+}
+#godPowerKey .cdIcon { position: relative; z-index: 1; font-size: 1.2rem; }
+#godPowerCdText {
+  color: #ffd700; font-size: 8px;
+  font-family: 'Press Start 2P', monospace;
+  text-shadow: 1px 1px 0 #000;
+  min-height: 10px;
+}
+
+/* ═══ VICTORY / GAME-OVER SCREEN ════════════════════════════ */
+#victoryScreen, #gameOverScreen {
+  position: fixed; inset: 0; z-index: 50;
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.82);
+  font-family: 'Press Start 2P', monospace;
+  animation: fadeInScreen .6s ease-out;
+}
+@keyframes fadeInScreen {
+  from { opacity: 0; transform: scale(.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.endScreenBox {
+  background: rgba(10,8,4,.95);
+  border: 3px solid #b8860b;
+  border-radius: 10px;
+  padding: 32px 40px;
+  max-width: 480px; width: 90%;
+  box-shadow: 0 0 0 5px #1a1200, 0 0 40px rgba(255,215,0,.25);
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+.endScreenTitle {
+  font-size: 1.4rem; color: #ffd700;
+  text-shadow: 3px 3px 0 #000, 0 0 20px rgba(255,215,0,.5);
+  line-height: 1.4;
+}
+#gameOverScreen .endScreenTitle { color: #ff4444; text-shadow: 3px 3px 0 #000, 0 0 20px rgba(255,0,0,.4); }
+.endScreenStats {
+  width: 100%; display: flex; flex-direction: column; gap: 8px;
+  border-top: 1px solid #5a4a20; border-bottom: 1px solid #5a4a20;
+  padding: 12px 0;
+}
+.endStatRow {
+  display: flex; justify-content: space-between; align-items: center;
+  color: #c8a840; font-size: .48rem;
+}
+.endStatRow .val { color: #fff; }
+.endScreenBtn {
+  background: linear-gradient(to bottom, #b8860b, #8b6508);
+  border: 2px solid #ffd700; border-radius: 5px;
+  color: #fff; font-family: 'Press Start 2P', monospace;
+  font-size: .55rem; padding: 10px 22px; cursor: pointer;
+  box-shadow: 0 4px 0 #5a3a00, 0 0 12px rgba(255,215,0,.3);
+  transition: all .12s;
+}
+.endScreenBtn:hover {
+  background: linear-gradient(to bottom, #ffd700, #b8860b);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #5a3a00, 0 0 20px rgba(255,215,0,.5);
+}
+
+/* ═══ STAGE ANNOUNCEMENT SCREEN ═════════════════════════════════════════════ */
+#stageAnnounce {
+  position: fixed; inset: 0; z-index: 45;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.65);
+  animation: stageAnnFadeIn .4s ease-out;
+}
+@keyframes stageAnnFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+#stageAnnounceScroll {
+  background: linear-gradient(160deg, #f5f0e8 0%, #e8dfc8 40%, #f5f0e8 100%);
+  border: 3px solid #1a6bb5;
+  border-radius: 16px;
+  box-shadow: 0 0 0 6px rgba(26,107,181,.2), 0 20px 60px rgba(0,0,0,.6);
+  padding: 48px 64px;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  animation: stageScrollUnfurl .7s cubic-bezier(0.22,1,0.36,1);
+  max-width: 520px; text-align: center;
+}
+@keyframes stageScrollUnfurl {
+  from { transform: scaleY(0.05) scaleX(0.8); opacity: 0; }
+  to   { transform: scaleY(1) scaleX(1); opacity: 1; }
+}
+#stageAnnounceIcon { font-size: 4rem; filter: drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
+#stageAnnounceTitle {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  color: #1a6bb5;
+  text-shadow: 1px 1px 0 rgba(0,0,0,.1);
+  letter-spacing: 2px;
+}
+#stageAnnounceSub {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.9rem, 1.8vw, 1.2rem);
+  color: #4a6fa5; letter-spacing: 1px;
+}
+
+/* ═══ CYCLADES GOD CARDS UPDATE ════════════════════════════════════════════ */
+.gogCardName {
+  font-family: 'Cinzel', serif !important;
+  font-size: .75rem !important;
+  letter-spacing: 1.5px;
+}
+.gogHeader {
+  font-family: 'Cinzel Decorative', serif !important;
+}
+
+/* ═══ CYCLADES WAVE BAR ═══════════════════════════════════════════════════════ */
+.gmBarFill {
+  height: 100%; background: linear-gradient(to right, #0096c7, #1a6bb5) !important;
+  transition: width .3s; border-radius: 2px;
+}
+.gmBarLabel { color: #1a6bb5 !important; }
+.gmBarVal   { color: #1a3a5c !important; }
+#gmWaveInfo { color: #c9184a !important; border-left-color: #8ab4d4 !important; }
+#gmVillagerCount { color: #1a6bb5 !important; border-left-color: #8ab4d4 !important; }

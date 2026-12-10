@@ -1,32 +1,91 @@
-/**
- * Vite entry — validates extracted modules (Phase A scaffold).
- * Full game: http://localhost:3000/ (minecraft-chaluton.html via Express).
- */
+import './mobile/pointer-lock-shim.js';
+import { initTouchControls } from './mobile/touch-controls.js';
+import * as THREE from 'three';
+import { state } from './core/state.js';
+import { renderer } from './render/renderer.js';
+import { camera } from './render/scene.js';
+import { SZ } from './world/world-store.js';
+import { EYE, player } from './player/player.js';
+import { K } from './input/keyboard.js';
+import { animate } from './core/game-loop.js';
+import { initAuth } from './ui/auth.js';
+import './styles/game.css';
+import './render/renderer.js';
+import './render/scene.js';
+import './render/lighting.js';
+import './render/sky.js';
+import './config/blocks.js';
+import './media/textures/block-textures.js';
+import './world/world-store.js';
+import './world/instanced-blocks.js';
+import './world/interactive-blocks.js';
+import './world/terrain.js';
+import './player/player.js';
+import './input/keyboard.js';
+import './input/wheel.js';
+import './input/pointer-lock.js';
+import './ui/toolbar.js';
+import './player/targeting.js';
+import './combat/arrows.js';
+import './audio/sound.js';
+import './structures/structures.js';
+import './media/sprites/structure-sprites.js';
+import './creatures/creatures.js';
+import './config/gods.js';
+import './gods/god-powers.js';
+import './player/costume.js';
+import './ui/library.js';
+import './media/sprites/god-sprites.js';
+import './media/image-sets.js';
+import './config/select-cards.js';
+import './ui/select-screens.js';
+import './ui/library-cards.js';
+import './render/culling.js';
+import './world/water-flow.js';
+import './render/animated-blocks.js';
+import './render/world-wrap.js';
+import './effects/splash.js';
+import './core/game-loop.js';
+import './net/session.js';
+import './net/api.js';
+import './net/remote-players.js';
+import './player/body.js';
+import './player/first-person.js';
+import './ui/online-players.js';
+import './net/websocket.js';
+import './world/persistence.js';
+import './game-mode/world-gen.js';
+import './structures/cyclades.js';
+import './game-mode/villagers.js';
+import './game-mode/monsters.js';
+import './game-mode/game-mode.js';
+import './ui/end-screens.js';
+import './gods/powers-vs-monsters.js';
+import './ui/minimap.js';
+import './game-mode/enter-game-mode.js';
+import './core/enter-game.js';
+import './gods/passives.js';
+import './core/exit-game.js';
+import './ui/world-select.js';
+import './ui/auth.js';
+import './core/utils.js';
 
-import { BLOCK_DEFINITIONS, BLOCK_PALETTE } from './world/block-definitions.js';
-import { api, setApiToken } from './net/api.js';
-import { WS_MESSAGE, wsUrl } from './net/ws-protocol.js';
-import { createRenderer } from './render/bootstrap.js';
+// ── INIT ──────────────────────────────────────────────
+// Start the render loop immediately (shows sky while loading)
+camera.position.set(SZ/2, 40 + EYE, SZ/2);
+camera.rotation.order = 'YXZ';
+requestAnimationFrame(animate);
 
-const status = document.getElementById('status');
-if (status) {
-  const blockCount = Object.keys(BLOCK_DEFINITIONS).length;
-  status.innerHTML = [
-    `מודולים נטענו: <strong>${blockCount}</strong> הגדרות בלוק, `,
-    `<strong>${BLOCK_PALETTE.length}</strong> פריטים בפלטה.<br>`,
-    `REST: <code>api()</code> מוכן · WS: <code>${wsUrl()}</code> · הודעות: `,
-    Object.values(WS_MESSAGE).join(', '),
-    `<br>Renderer bootstrap: WebGL ${createRenderer(1, 1).domElement ? 'OK' : '—'}`,
-    `<br><br>להרצת המשחק: <a href="http://localhost:3000/">http://localhost:3000/</a> (דורש <code>node server</code>).`,
-  ].join('');
-}
+// Show login screen (or auto-join via invite link)
+initAuth();
 
-export {
-  BLOCK_DEFINITIONS,
-  BLOCK_PALETTE,
-  api,
-  setApiToken,
-  WS_MESSAGE,
-  wsUrl,
-  createRenderer,
+// ── גשר לבקרי המגע ולבדיקות (mobile/touch-controls.js) ──
+window.GOG = {
+  renderer,
+  K,
+  get player()      { return player; },
+  get placingItem() { return state.placingItem; },
+  releaseMouse()    { state.lmbDown = false; },
 };
+
+initTouchControls(window.GOG);
