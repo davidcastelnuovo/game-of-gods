@@ -1,7 +1,10 @@
 import { state } from './state.js';
 import { camera, scene } from '../render/scene.js';
-import { gameClouds, setupSky } from '../render/sky.js';
-import { world } from '../world/world-store.js';
+import { setupSky } from '../render/sky.js';
+import { setOcean, world } from '../world/world-store.js';
+import { SEA_LEVEL, SEA_SURFACE, isSeaWorld } from '../../../shared/config/world.mjs';
+import { ARCHIPELAGO } from '../../../shared/config/islands.mjs';
+import { archipelagoSpawn } from '../../../shared/world/archipelago.mjs';
 import { EYE, player } from '../player/player.js';
 import { spawnCreature } from '../creatures/creatures.js';
 import { updateCostumeHUD, updateStatsHUD } from '../ui/library-cards.js';
@@ -25,35 +28,13 @@ export async function enterGame(worldData, inviteCode) {
   // Load terrain (async for large worlds — shows progress bar)
   await loadWorldBlocks(worldData.blocks);
 
-  // Spawn player on the highest land column closest to the map center.
-  // For Cyclades worlds the center is often ocean, so we spiral out until
-  // we find a non-water top block above sea level.
-  const mid = Math.floor(state.worldSZ / 2);
-  const SEA_LEVEL = 6;
-  function topBlockAt(sx, sz) {
-    for (let y = 40; y >= 1; y--) {
-      const info = world.get(`${sx}|${y}|${sz}`);
-      if (info && info.id !== 'water') return y;
-    }
-    return -1;
-  }
-  let spawnX = mid, spawnZ = mid, spawnY = -1;
-  outer:
-  for (let radius = 0; radius < state.worldSZ / 2; radius++) {
-    for (let dx = -radius; dx <= radius; dx++) {
-      for (let dz = -radius; dz <= radius; dz++) {
-        if (Math.max(Math.abs(dx), Math.abs(dz)) !== radius && radius > 0) continue;
-        const sx = mid + dx, sz = mid + dz;
-        if (sx < 0 || sz < 0 || sx >= state.worldSZ || sz >= state.worldSZ) continue;
-        const ty = topBlockAt(sx, sz);
-        if (ty > SEA_LEVEL) {
-          spawnX = sx; spawnZ = sz; spawnY = ty + 1;
-          break outer;
-        }
-      }
-    }
-  }
-  if (spawnY < 0) spawnY = SEA_LEVEL + 2; // fallback — spawn above sea
+  // Spawn: sea worlds start at the archipelago's spawn point (Parikia quay),
+  // other worlds on the land column closest to the map center.
+  setOcean(worldData.type);
+  const start = isSeaWorld(worldData.type)
+    ? archipelagoSpawn(ARCHIPELAGO)
+    : { x: Math.floor(state.worldSZ / 2), z: Math.floor(state.worldSZ / 2), minY: SEA_LEVEL + 1 };
+  const { x: spawnX, y: spawnY, z: spawnZ } = findLandNear(start);
   player.pos.set(spawnX + 0.5, spawnY, spawnZ + 0.5);
 
   // Camera
@@ -63,12 +44,7 @@ export async function enterGame(worldData, inviteCode) {
   camera.rotation.x = player.pitch;
 
   // Setup sky dome / sun / clouds (reset if re-entering game)
-  if (state.skyDome) { scene.remove(state.skyDome); state.skyDome = null; }
-  if (state.sunSphere) { scene.remove(state.sunSphere); state.sunSphere = null; }
-  if (state.moonSphere) { scene.remove(state.moonSphere); state.moonSphere = null; }
-  gameClouds.forEach(c => scene.remove(c));
-  gameClouds.length = 0;
-  setupSky();
+  setupSky({ seaSurface: isSeaWorld(worldData.type) ? SEA_SURFACE : null });
 
   // Apply selected god passive effects
   applyGodPassive();
@@ -105,4 +81,30 @@ export async function enterGame(worldData, inviteCode) {
 
   // Show game overlay (click to lock pointer)
   document.getElementById('overlay').style.display = 'flex';
+}
+
+// Highest solid (non-water) block of a column, or -1.
+const MAX_SPAWN_SCAN = 128;
+function topBlockAt(x, z) {
+  for (let y = MAX_SPAWN_SCAN; y >= 1; y--) {
+    const info = world.get(`${x}|${y}|${z}`);
+    if (info && info.id !== 'water') return y;
+  }
+  return -1;
+}
+
+// Spiral out from start until a column's top is at least start.minY.
+function findLandNear({ x: cx, z: cz, minY }) {
+  for (let radius = 0; radius < state.worldSZ / 2; radius++) {
+    for (let dx = -radius; dx <= radius; dx++) {
+      for (let dz = -radius; dz <= radius; dz++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== radius) continue;
+        const x = cx + dx, z = cz + dz;
+        if (x < 0 || z < 0 || x >= state.worldSZ || z >= state.worldSZ) continue;
+        const top = topBlockAt(x, z);
+        if (top >= minY) return { x, y: top + 1, z };
+      }
+    }
+  }
+  return { x: cx, y: SEA_LEVEL + 2, z: cz }; // no land at all: spawn above the sea
 }

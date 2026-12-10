@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { scene } from '../render/scene.js';
 import { BGEOM, WATER_GEOM } from '../config/blocks.js';
 import { mats } from '../media/textures/block-textures.js';
-import { animBlocks, world } from './world-store.js';
+import { animBlocks, ocean, world } from './world-store.js';
+import { SEABED } from '../../../shared/config/world.mjs';
 import { interactWorld } from './interactive-blocks.js';
 
   // subset of world keys: only water + lava (for fast animation)
@@ -130,6 +131,7 @@ export function setBlock(x,y,z,id) {
 }
 
 export function hasBlock(x,y,z) {
+  if (ocean.level >= 0 && y <= SEABED) return true; // sea worlds: solid seabed under the open sea
   const info = world.get(wk(x,y,z));
   if (info && info.id !== 'water') return true; // מוצק בלבד — מים לא חוסמים תנועה
   const im = interactWorld.get(wk(x,y,z));
@@ -137,5 +139,12 @@ export function hasBlock(x,y,z) {
 }
 // בדוק אם הבלוק במיקום זה הוא מים (נוזל עביר)
 export function isWaterAt(x, y, z) {
-  return world.get(wk(x|0, y|0, z|0))?.id === 'water';
+  const k = wk(x|0, y|0, z|0);
+  const info = world.get(k);
+  if (info) return info.id === 'water';
+  return isOpenSea(y|0) && !interactWorld.has(k);
+}
+// Empty cell below the sea surface of a sea world (see ocean in world-store).
+function isOpenSea(y) {
+  return y > SEABED && y <= ocean.level;
 }

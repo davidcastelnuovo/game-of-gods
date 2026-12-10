@@ -1,12 +1,12 @@
 import { state } from '../core/state.js';
 import { camera, scene } from '../render/scene.js';
-import { gameClouds, setupSky } from '../render/sky.js';
+import { setupSky } from '../render/sky.js';
 import { EYE, player } from '../player/player.js';
 import { _updateCooldownHUD } from '../gods/god-powers.js';
 import { showInfo } from '../ui/info.js';
 import { updateCostumeHUD, updateStatsHUD } from '../ui/library-cards.js';
 import { _clearWorld } from '../world/persistence.js';
-import { genGameWorld } from './world-gen.js';
+import { GM_SEA_SURFACE, genGameWorld } from './world-gen.js';
 import { spawnVillager, villagers } from './villagers.js';
 import { gmMonsters } from './monsters.js';
 import { initGameModeState } from './game-mode.js';
@@ -64,12 +64,7 @@ export async function enterGameMode() {
   camera.rotation.x = player.pitch;
 
   // Sky
-  if (state.skyDome) { scene.remove(state.skyDome); state.skyDome = null; }
-  if (state.sunSphere) { scene.remove(state.sunSphere); state.sunSphere = null; }
-  if (state.moonSphere) { scene.remove(state.moonSphere); state.moonSphere = null; }
-  gameClouds.forEach(c => scene.remove(c));
-  gameClouds.length = 0;
-  setupSky();
+  setupSky({ seaSurface: GM_SEA_SURFACE });
 
   applyGodPassive();
   loadBarFill.style.width = '85%';

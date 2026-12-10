@@ -4,6 +4,11 @@ import { _clearWorld } from '../world/persistence.js';
 import { buildCycladesChurch, buildCycladesHarbor, buildCycladesVillage, buildCycladesWindmill } from '../structures/cyclades.js';
 import { _initVillageData } from './villagers.js';
 
+// Sea level = y 4. Shallow sea = y 3-4. Deep sea = y 1-2.
+export const GM_SEA_LEVEL = 4;
+/** The live sea floats just above the sea_shallow block tops. */
+export const GM_SEA_SURFACE = GM_SEA_LEVEL + 1.45;
+
 // ═══════════════════════════════════════════════════════════════
 // ── GAME MODE SYSTEM ──────────────────────────────────────────
 // ═══════════════════════════════════════════════════════════════
@@ -45,8 +50,7 @@ export function genGameWorld(sz) {
   const villageCX = mid;
   const villageCZ = mid + 8;
 
-  // Sea level = y 4. Shallow sea = y 3-4. Deep sea = y 1-2.
-  const SEA_LEVEL = 4;
+  const SEA_LEVEL = GM_SEA_LEVEL;
 
   for (let x = 0; x < sz; x++) {
     for (let z = 0; z < sz; z++) {
