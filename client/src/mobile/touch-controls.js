@@ -2,6 +2,7 @@
  *
  * שני ג'ויסטיקים בלבד:
  *   שמאל — הליכה (קדימה/אחורה/צדדים). בטיסה: הטיית המבט למעלה/למטה תוך כדי הליכה = עלייה/ירידה.
+ *   בטיסה בלבד מופיעים ▲▼ ליד הג'ויסטיק הימני: החזקה = עלייה/ירידה ישרה (אנכית).
  *   ימין — סיבוב המבט. הקשה עליו = קפיצה, הקשה כפולה = טיסה/נחיתה (סמל ⤒ / 🕊️ על הידית).
  * ובלי כפתורים: הקשה על המסך = שבירה/תקיפה, לחיצה ארוכה = בנייה (טבעת מתמלאת תחת האצבע), גרירה על המסך = מבט.
  * בלוקים ופריטים נבחרים מתפריט 📚.
@@ -75,7 +76,8 @@ export function initTouchControls(G) {
   root.id = 'tc';
   root.innerHTML =
     '<div class="tcJoy" id="tcMove"><div class="tcKnob"></div></div>' +
-    '<div class="tcJoy" id="tcLook"><div class="tcKnob">⤒</div></div>';
+    '<div class="tcJoy" id="tcLook"><div class="tcKnob">⤒</div></div>' +
+    '<div id="tcFly"><div class="tcFlyBtn" data-dir="up">▲</div><div class="tcFlyBtn" data-dir="down">▼</div></div>';
   document.body.appendChild(root);
 
   const overlayMsg = document.getElementById('overlayMsg');
@@ -88,7 +90,7 @@ export function initTouchControls(G) {
     if (now - lastTap < DOUBLE_MS) {
       lastTap = 0;
       G.toggleFly();
-      if (G.player.flying) showInfo('🕊️ טיסה: הבט למעלה וזוז קדימה לעלייה, הבט למטה לירידה. הקשה כפולה לנחיתה', '#00E5FF', 4500);
+      if (G.player.flying) showInfo('🕊️ טיסה: החזק ▲ או ▼ לעלייה וירידה ישרה, או הבט לכיוון וזוז קדימה. הקשה כפולה לנחיתה', '#00E5FF', 5000);
       return;
     }
     lastTap = now;
@@ -98,6 +100,15 @@ export function initTouchControls(G) {
   const lookStickEl = document.getElementById('tcLook');
   const lookStick = createStick(lookStickEl, onLookTap);
   const lookKnob = lookStickEl.querySelector('.tcKnob');
+
+  // ── ▲▼ בטיסה: עלייה/ירידה אנכית כל עוד מחזיקים ──
+  const flyHeld = { up: false, down: false };
+  root.querySelectorAll('.tcFlyBtn').forEach(btn => {
+    const set = (on) => (e) => { e.preventDefault(); flyHeld[btn.dataset.dir] = on; btn.classList.toggle('held', on); };
+    btn.addEventListener('touchstart', set(true), { passive: false });
+    btn.addEventListener('touchend', set(false));
+    btn.addEventListener('touchcancel', set(false));
+  });
 
   // ── מצב מקשים נגזר מהג'ויסטיקים, בכל פריים ──
   const held = {};
@@ -120,9 +131,13 @@ export function initTouchControls(G) {
       p.yaw -= lx * LOOK_STICK * dt;
       p.pitch = Math.max(-1.5, Math.min(1.5, p.pitch - ly * LOOK_STICK * dt));
       const climbing = p.flying && held.KeyW;
-      hold('ShiftLeft', climbing && p.pitch < -FLY_PITCH);
-      if (climbing && p.pitch > FLY_PITCH) G.K.Space = true;
+      const up   = p.flying && (flyHeld.up   || (climbing && p.pitch >  FLY_PITCH));
+      const down = p.flying && (flyHeld.down || (climbing && p.pitch < -FLY_PITCH));
+      hold('ShiftLeft', down);
+      // רווח נכתב ישירות ל-K (לא כאירוע), כדי שלא ייחשב כהקשה כפולה שמכבה טיסה
+      if (up) G.K.Space = true;
       else if (p.flying && lookStick.id === null) G.K.Space = false;
+      root.classList.toggle('flying', !!p.flying);
       const icon = p.flying ? '🕊️' : '⤒';
       if (lookKnob.textContent !== icon) lookKnob.textContent = icon;
     }
@@ -133,6 +148,7 @@ export function initTouchControls(G) {
   function releaseAll() {
     moveStick.reset(); lookStick.reset();
     for (const c in held) held[c] = false;
+    flyHeld.up = flyHeld.down = false;
     for (const k in G.K) G.K[k] = false;
     G.releaseMouse();
   }
