@@ -22,6 +22,15 @@ export function selectBlock(id) {
   showInfo('▣ ' + BD[id].e + ' ' + BD[id].n, '#FFD700', 1500);
 }
 
+/** מעבר בין טיסה להליכה — משותף למקלדת (רווח כפול) ולמגע (הקשה כפולה) */
+export function toggleFly() {
+  player.flying = !player.flying;
+  player.vel.set(0, 0, 0);
+  player.onGround = false;
+  showInfo(player.flying ? '🕊️ מצב טיסה פעיל' : '🦶 מצב הליכה פעיל', player.flying ? '#00E5FF' : '#FFD700', 2000);
+  playTone(player.flying ? 660 : 330, .2, 'sine');
+}
+
 window.addEventListener('keydown', e => {
   K[e.code] = true;
   if (e.code === 'Space') e.preventDefault();
@@ -30,13 +39,7 @@ window.addEventListener('keydown', e => {
   // e.repeat=true means key is held down (repeated) — ignore those to avoid accidental toggling
   if (e.code === 'Space' && !e.repeat) {
     const now = performance.now();
-    if (now - state.lastSpaceTime < 300) {
-      player.flying = !player.flying;
-      player.vel.set(0, 0, 0);
-      player.onGround = false;
-      showInfo(player.flying ? '🕊️ מצב טיסה פעיל' : '🦶 מצב הליכה פעיל', player.flying ? '#00E5FF' : '#FFD700', 2000);
-      playTone(player.flying ? 660 : 330, .2, 'sine');
-    }
+    if (now - state.lastSpaceTime < 300) toggleFly();
     state.lastSpaceTime = now;
   }
 

@@ -162,26 +162,9 @@ export function updatePlayer(dt) {
   }
 
   // ── Body visibility per mode ──
-  // מבט ראשון: מסתירים ראש, גו וזרועות (fpHands במקומן) — רק רגליים נראות בתחתית
+  // מבט ראשון: כל הגוף מוסתר (כולל תלבושת, כתר, גלימה) — fpHands/fpBody מחליפים אותו
   // מבט שלישי: הכל נראה
-  if (state.playerBody) {
-    state.playerBody.visible = true;
-    const fp    = (state.camMode === 0);
-    const hd    = state.playerBody.userData.headMesh;
-    const lb    = state.playerBody.userData.labelSprite;
-    const torso = state.playerBody.userData.torso;
-    const rArm  = state.playerBody.userData.rArm;
-    const lArm  = state.playerBody.userData.lArm;
-    const rLeg  = state.playerBody.userData.rLeg;
-    const lLeg  = state.playerBody.userData.lLeg;
-    if (hd)    hd.visible    = !fp;   // ראש
-    if (lb)    lb.visible    = !fp;   // שם
-    if (torso) torso.visible = !fp;   // גו
-    if (rArm)  rArm.visible  = !fp;   // זרוע ימין
-    if (lArm)  lArm.visible  = !fp;   // זרוע שמאל
-    if (rLeg)  rLeg.visible  = !fp;   // רגל ימין — fpBody עושה זאת
-    if (lLeg)  lLeg.visible  = !fp;   // רגל שמאל
-  }
+  if (state.playerBody) state.playerBody.visible = (state.camMode !== 0);
   // הצג/הסתר fpBody — נראה רק כשמביטים למטה (pitch-based)
   if (state.fpBody) {
     if (state.camMode !== 0 || !locked) {

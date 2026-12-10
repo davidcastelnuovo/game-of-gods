@@ -6,7 +6,7 @@ import { renderer } from './render/renderer.js';
 import { camera } from './render/scene.js';
 import { SZ } from './world/world-store.js';
 import { EYE, player } from './player/player.js';
-import { K } from './input/keyboard.js';
+import { K, toggleFly } from './input/keyboard.js';
 import { animate } from './core/game-loop.js';
 import { initAuth } from './ui/auth.js';
 import './styles/game.css';
@@ -88,6 +88,7 @@ window.GOG = {
   get player()      { return player; },
   get placingItem() { return state.placingItem; },
   releaseMouse()    { state.lmbDown = false; },
+  toggleFly,
 };
 
 initTouchControls(window.GOG);
