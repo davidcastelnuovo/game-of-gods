@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { interactWorld } from '../world/interactive-blocks.js';
 import { player } from '../player/player.js';

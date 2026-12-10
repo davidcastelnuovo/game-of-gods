@@ -6,7 +6,7 @@ import { player } from '../player/player.js';
 import { playTone } from '../audio/sound.js';
 import { CREATURE_DEFS, spawnCreature } from '../creatures/creatures.js';
 import { deathParticles } from '../gods/god-powers.js';
-import { showInfo } from '../ui/library.js';
+import { showInfo } from '../ui/info.js';
 import { damagePlayer } from '../ui/library-cards.js';
 import { killVillager, villagers } from './villagers.js';
 

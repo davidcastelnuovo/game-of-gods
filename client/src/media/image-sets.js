@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { imageSet } from './index.js';
 
 // ── Real pixel-art images (base64 JPEG) ──────────────────────

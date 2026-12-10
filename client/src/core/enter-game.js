@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { state } from './state.js';
 import { camera, scene } from '../render/scene.js';
 import { gameClouds, setupSky } from '../render/sky.js';

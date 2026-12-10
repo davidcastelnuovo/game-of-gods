@@ -4,7 +4,7 @@ import { scene } from '../render/scene.js';
 import { enableShadows, hasBlock } from '../world/instanced-blocks.js';
 import { player } from '../player/player.js';
 import { playTone } from '../audio/sound.js';
-import { showInfo } from '../ui/library.js';
+import { showInfo } from '../ui/info.js';
 
  // { type: 'structure'|'creature'|'interact', id } — element being placed via F
 
@@ -44,13 +44,6 @@ export const CREATURE_DEFS = [
 
 export const creatures = [];
 
-function emojiTex(emoji) {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const x = c.getContext('2d');
-  x.font = '96px serif'; x.textAlign='center'; x.textBaseline='middle';
-  x.fillText(emoji, 64, 72);
-  return new THREE.CanvasTexture(c);
-}
 
 // ── 3D CREATURE BODY SYSTEM ────────────────────────────
 function flatMat(hex, opts = {}) {

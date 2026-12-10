@@ -10,7 +10,7 @@ import { playTone } from '../audio/sound.js';
 import { creatures } from '../creatures/creatures.js';
 import { deathParticles } from '../gods/god-powers.js';
 import { WEAPON_DEFS, playerCostume } from '../player/costume.js';
-import { showInfo } from '../ui/library.js';
+import { showInfo } from '../ui/info.js';
 import { addBelievers, addDivinity, addGold } from '../ui/library-cards.js';
 import { queueWaterSpread } from '../world/water-flow.js';
 import { wsSendBlock } from '../net/websocket.js';

@@ -304,14 +304,14 @@
 
 <div id="crosshair"></div>
 <div id="hud">⚡ משחקי האלים — Game of GODS</div>
-<div id="info">בחר בלוק מהסרגל למטה</div>
-<div id="toolbar"></div>
+<div id="info">📚 בחר בלוק מהתפריט</div>
 
 <button id="libBtn" title="ספריית מבנים ויצורים">📚</button>
 
 <div id="libPanel">
   <div id="libTabs">
     <button id="libCloseBtn" title="סגור ספריה">✕</button>
+    <button class="lTab" data-tab="blocks">🧱<br>בלוקים</button>
     <button class="lTab sel" data-tab="structs">🏗️<br>מבנים</button>
     <button class="lTab" data-tab="interact">🚪<br>דלתות</button>
     <button class="lTab" data-tab="creatures">🐾<br>יצורים</button>
@@ -319,6 +319,12 @@
     <button class="lTab" data-tab="world">🌍<br>עולם</button>
   </div>
   <div id="libBody">
+
+    <!-- ── BLOCKS ── -->
+    <div id="tab-blocks" style="display:none">
+      <div class="lSection">🧱 בחר בלוק לבנייה</div>
+      <div class="libGrid" id="blockGrid"></div>
+    </div>
 
     <!-- ── STRUCTURES ── -->
     <div id="tab-structs">

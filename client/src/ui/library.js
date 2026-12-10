@@ -1,16 +1,10 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { renderer } from '../render/renderer.js';
 import { locked } from '../input/pointer-lock.js';
+import { showInfo } from './info.js';
 import { STRUCT_DEFS } from '../media/sprites/structure-sprites.js';
 
 // ── LIBRARY UI ────────────────────────────────────────
-export function showInfo(msg, color='#FFD700', dur=2000) {
-  const el = document.getElementById('info');
-  el.textContent = msg; el.style.color = color;
-  clearTimeout(el._t);
-  el._t = setTimeout(()=>{el.textContent='בחר בלוק מהסרגל למטה';el.style.color='';}, dur);
-}
 
 // Unified library item selection — press F to place at look target
 export function selectLibItem(type, id, emoji, name, btnEl) {

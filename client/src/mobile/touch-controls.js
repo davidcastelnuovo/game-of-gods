@@ -1,219 +1,176 @@
-/* משחקי האלים — בקרי מגע (ג'ויסטיק, מבט בגרירה, כפתורי פעולה)
- * מופעל מ-main.js אחרי שהמשחק עלה. פעיל רק כש-window.GOG_TOUCH (ראה pointer-lock-shim.js).
- * הבקרים לא נוגעים בלוגיקת המשחק: הם שולחים אירועי מקלדת/עכבר סינתטיים
- * (W/A/S/D, Space, Shift, R, V, F, לחיצה שמאלית/ימנית) שהמשחק כבר יודע לטפל בהם,
- * ומזיזים את player.yaw / player.pitch בגרירה.
+/* משחקי האלים — בקרי מגע
+ *
+ * שני ג'ויסטיקים בלבד:
+ *   שמאל — הליכה (קדימה/אחורה/צדדים). בטיסה: הטיית המבט למעלה/למטה תוך כדי הליכה = עלייה/ירידה.
+ *   ימין — סיבוב המבט. הקשה עליו = קפיצה, הקשה כפולה = טיסה.
+ * ובלי כפתורים: הקשה על המסך = שבירה/תקיפה, לחיצה ארוכה = הנחת בלוק, גרירה על המסך = מבט.
+ * בלוקים ופריטים נבחרים מתפריט 📚.
+ *
+ * הבקרים לא נוגעים בלוגיקת המשחק: הם שולחים אירועי מקלדת/עכבר שהמשחק כבר מכיר
+ * ומזיזים את player.yaw / player.pitch דרך הגשר G (window.GOG ב-main.js).
  */
+import '../styles/touch.css';
+
+const LOOK_DRAG = 0.0055;   // רדיאנים לפיקסל בגרירה על המסך
+const LOOK_STICK = 2.6;     // רדיאנים לשנייה בהטיה מלאה של ג'ויסטיק המבט
+const DEAD = 0.18;          // אזור מת של הג'ויסטיקים
+const TAP_MS = 250, LONG_MS = 450, MOVE_TOL = 10;
+const FLY_PITCH = 0.35;     // הטיית מבט שמעליה טיסה עולה/יורדת
+
+const KEYS = { Space: ' ', ShiftLeft: 'Shift', KeyF: 'f', KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd' };
+const key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, key: KEYS[code] || code, bubbles: true }));
+const mouse = (type, button) => document.dispatchEvent(new MouseEvent(type, { button, bubbles: true }));
+const click = (button) => { mouse('mousedown', button); setTimeout(() => mouse('mouseup', button), 90); };
+
+/** ג'ויסטיק: מחזיר את המצב הנוכחי {x,y} בטווח -1..1, ו-onTap להקשה קצרה */
+function createStick(root, onTap) {
+  const knob = root.querySelector('.tcKnob');
+  const s = { x: 0, y: 0, id: null, t0: 0, moved: false };
+  const move = (t) => {
+    const r = root.getBoundingClientRect(), R = r.width / 2;
+    let dx = (t.clientX - r.left - R) / R, dy = (t.clientY - r.top - R) / R;
+    const d = Math.hypot(dx, dy);
+    if (d > 1) { dx /= d; dy /= d; }
+    if (d > DEAD) s.moved = true;
+    knob.style.transform = `translate(${dx * R}px,${dy * R}px)`;
+    s.x = d > DEAD ? dx : 0; s.y = d > DEAD ? dy : 0;
+  };
+  const find = (e) => [...e.changedTouches].find(t => t.identifier === s.id);
+  root.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    Object.assign(s, { id: t.identifier, t0: performance.now(), moved: false });
+    move(t);
+  }, { passive: false });
+  root.addEventListener('touchmove', e => { e.preventDefault(); const t = find(e); if (t) move(t); }, { passive: false });
+  const end = (e) => {
+    if (!find(e)) return;
+    if (!s.moved && performance.now() - s.t0 < TAP_MS && onTap) onTap();
+    Object.assign(s, { x: 0, y: 0, id: null });
+    knob.style.transform = '';
+  };
+  root.addEventListener('touchend', end);
+  root.addEventListener('touchcancel', end);
+  s.reset = () => { Object.assign(s, { x: 0, y: 0, id: null }); knob.style.transform = ''; };
+  return s;
+}
+
 export function initTouchControls(G) {
   if (!window.GOG_TOUCH) return;
+  const canvas = G.renderer.domElement;
+  const isLocked = () => document.pointerLockElement === canvas;
 
-  if (!G) { console.warn('[touch] window.GOG bridge missing'); return; }
-  var canvas = G.renderer.domElement;
-  var LOOK_SENS = 0.0055;
-  var TAP_MS = 220, LONG_MS = 450, MOVE_TOL = 10;
-
-  // ── ביצועים: רזולוציה מעט נמוכה יותר במובייל ──
+  // ביצועים: רזולוציה מעט נמוכה יותר במובייל
   try {
     G.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     G.renderer.setSize(window.innerWidth, window.innerHeight);
-  } catch (e) {}
+  } catch (e) { /* ignore */ }
 
-  // ── אירועים סינתטיים ──
-  var KEYMAP = { Space: ' ', ShiftLeft: 'Shift', KeyR: 'r', KeyV: 'v', KeyF: 'f',
-                 KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyQ: 'q', KeyE: 'e' };
-  function key(type, code) {
-    window.dispatchEvent(new KeyboardEvent(type, { code: code, key: KEYMAP[code] || code, bubbles: true }));
-  }
-  function mouse(type, button) {
-    document.dispatchEvent(new MouseEvent(type, { button: button, bubbles: true }));
-  }
-  function click(button) { mouse('mousedown', button); setTimeout(function () { mouse('mouseup', button); }, 90); }
-  function isLocked() { return document.pointerLockElement === canvas; }
-  function place() {
-    if (G.placingItem) { key('keydown', 'KeyF'); key('keyup', 'KeyF'); }
-    else click(2);
-  }
-
-  // ── DOM ──
-  var css = document.createElement('style');
-  css.textContent = [
-    'html.gog-touch, html.gog-touch body { -webkit-user-select:none; user-select:none; overscroll-behavior:none; -webkit-touch-callout:none; }',
-    'html.gog-touch canvas { touch-action:none; }',
-    'html.gog-touch input, html.gog-touch textarea { -webkit-user-select:text; user-select:text; }',
-    /* מסכי כניסה/בחירת עולם: גלילה בטוחה במסך נמוך (לרוחב) בלי לחתוך את הראש */
-    'html.gog-touch .gamePanel { justify-content:flex-start; -webkit-overflow-scrolling:touch; touch-action:pan-y; }',
-    'html.gog-touch .gamePanel > .rbCard { margin:auto; }',
-    '@media (max-height:520px) { html.gog-touch .rbCard { padding:14px 22px 12px; } html.gog-touch .gogTorch { display:none; } }',
-    '#tc { position:fixed; inset:0; pointer-events:none; z-index:15; display:none; }',
-    '#tc.on { display:block; }',
-    '#tcJoy { position:absolute; left:calc(22px + env(safe-area-inset-left)); bottom:90px; width:130px; height:130px;',
-    '  border-radius:50%; background:rgba(0,0,0,.28); border:2px solid rgba(255,215,0,.45); pointer-events:auto; touch-action:none; }',
-    '#tcKnob { position:absolute; left:50%; top:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%;',
-    '  background:rgba(255,215,0,.55); box-shadow:0 0 12px rgba(255,215,0,.6); }',
-    '.tcB { position:absolute; width:62px; height:62px; border-radius:50%; pointer-events:auto; touch-action:none;',
-    '  background:rgba(0,0,0,.42); border:2px solid rgba(255,255,255,.45); color:#fff; font-size:26px;',
-    '  display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }',
-    '.tcB.down { background:rgba(255,215,0,.5); border-color:#FFD700; }',
-    '.tcB.sm { width:46px; height:46px; font-size:20px; }',
-    '#tcPause { top:calc(10px + env(safe-area-inset-top)); left:calc(150px + env(safe-area-inset-left)); }',
-    'html.gog-touch .tb { width:40px; height:40px; font-size:15px; border-width:2px; }',
-    'html.gog-touch .tb span { display:none; }',
-    'html.gog-touch #toolbar { gap:3px; padding:4px; bottom:calc(4px + env(safe-area-inset-bottom)); }',
-    'html.gog-touch #overlay small { display:none; }',
-    /* סרגל הבלוקים: גלילה אופקית במקום לחרוג מהמסך */
-    'html.gog-touch #toolbar { max-width:calc(100vw - 330px); min-width:200px; overflow-x:auto; touch-action:pan-x; scrollbar-width:none; }',
-    'html.gog-touch #toolbar::-webkit-scrollbar { display:none; }',
-    'html.gog-touch .tb { flex:0 0 auto; }',
-    /* מיני-מפה קטנה למעלה מימין, כדי לפנות מקום לכפתורים */
-    'html.gog-touch #miniMap { top:calc(62px + env(safe-area-inset-top)); bottom:auto; right:calc(14px + env(safe-area-inset-right)); width:84px; height:84px; }',
-    'html.gog-touch #miniMap canvas { width:100%; height:100%; }'
-  ].join('\n');
-  document.head.appendChild(css);
-
-  var root = document.createElement('div');
+  const root = document.createElement('div');
   root.id = 'tc';
   root.innerHTML =
-    '<div id="tcJoy"><div id="tcKnob"></div></div>' +
-    btn('tcJump',  '⬆️', 'right:24px; bottom:96px;') +
-    btn('tcBreak', '⛏️', 'right:96px; bottom:150px;') +
-    btn('tcPlace', '🧱', 'right:24px; bottom:170px;') +
-    btn('tcDown',  '⬇️', 'right:96px; bottom:78px;', 'sm') +
-    btn('tcPower', '⚡', 'right:168px; bottom:110px;', 'sm') +
-    btn('tcCam',   '👁️', 'right:104px; bottom:222px;', 'sm') +
-    btn('tcPause', '⏸️', '', 'sm');
+    '<div class="tcJoy" id="tcMove"><div class="tcKnob"></div></div>' +
+    '<div class="tcJoy" id="tcLook"><div class="tcKnob"></div></div>';
   document.body.appendChild(root);
-  function btn(id, label, style, cls) {
-    return '<div id="' + id + '" class="tcB ' + (cls || '') + '" style="' + style + '">' + label + '</div>';
-  }
 
-  var overlayMsg = document.getElementById('overlayMsg');
+  const overlayMsg = document.getElementById('overlayMsg');
   if (overlayMsg) overlayMsg.textContent = 'הקש כדי להתחיל לשחק 👆';
 
-  // הבקרים מוצגים רק בזמן משחק ("נעול")
-  function sync() {
-    root.classList.toggle('on', isLocked());
-    if (!isLocked()) releaseAll();
-  }
-  document.addEventListener('pointerlockchange', sync);
+  const tapJump = () => { key('keydown', 'Space'); setTimeout(() => key('keyup', 'Space'), 120); };
+  const moveStick = createStick(document.getElementById('tcMove'));
+  const lookStick = createStick(document.getElementById('tcLook'), tapJump);
 
-  // ── ג'ויסטיק → W/A/S/D ──
-  var joy = document.getElementById('tcJoy'), knob = document.getElementById('tcKnob');
-  var joyId = null, held = {};
-  function setDir(code, on) {
+  // ── מצב מקשים נגזר מהג'ויסטיקים, בכל פריים ──
+  const held = {};
+  const hold = (code, on) => {
     if (!!held[code] === on) return;
     held[code] = on;
     key(on ? 'keydown' : 'keyup', code);
+  };
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const p = G.player;
+    if (isLocked() && p) {
+      hold('KeyW', moveStick.y < -0.38);
+      hold('KeyS', moveStick.y > 0.38);
+      hold('KeyA', moveStick.x < -0.38);
+      hold('KeyD', moveStick.x > 0.38);
+      p.yaw -= lookStick.x * LOOK_STICK * dt;
+      p.pitch = Math.max(-1.5, Math.min(1.5, p.pitch - lookStick.y * LOOK_STICK * dt));
+      const climbing = p.flying && held.KeyW;
+      hold('ShiftLeft', climbing && p.pitch < -FLY_PITCH);
+      if (climbing && p.pitch > FLY_PITCH) G.K.Space = true;
+      else if (p.flying && lookStick.id === null) G.K.Space = false;
+    }
+    requestAnimationFrame(tick);
   }
-  function joyMove(t) {
-    var r = joy.getBoundingClientRect();
-    var R = r.width / 2;
-    var dx = t.clientX - (r.left + R), dy = t.clientY - (r.top + R);
-    var d = Math.hypot(dx, dy), m = Math.min(d, R);
-    var nx = d ? dx / d : 0, ny = d ? dy / d : 0;
-    knob.style.transform = 'translate(' + nx * m + 'px,' + ny * m + 'px)';
-    var on = m / R > 0.28;
-    setDir('KeyW', on && ny < -0.38);
-    setDir('KeyS', on && ny >  0.38);
-    setDir('KeyA', on && nx < -0.38);
-    setDir('KeyD', on && nx >  0.38);
-  }
-  function joyEnd() {
-    joyId = null;
-    knob.style.transform = '';
-    ['KeyW', 'KeyA', 'KeyS', 'KeyD'].forEach(function (c) { setDir(c, false); });
-  }
-  joy.addEventListener('touchstart', function (e) {
-    e.preventDefault();
-    var t = e.changedTouches[0]; joyId = t.identifier; joyMove(t);
-  }, { passive: false });
-  joy.addEventListener('touchmove', function (e) {
-    e.preventDefault();
-    for (var i = 0; i < e.changedTouches.length; i++)
-      if (e.changedTouches[i].identifier === joyId) joyMove(e.changedTouches[i]);
-  }, { passive: false });
-  ['touchend', 'touchcancel'].forEach(function (t) {
-    joy.addEventListener(t, function (e) {
-      for (var i = 0; i < e.changedTouches.length; i++)
-        if (e.changedTouches[i].identifier === joyId) joyEnd();
-    });
-  });
-
-  // ── כפתורים ──
-  function bindHold(id, onDown, onUp) {
-    var el = document.getElementById(id);
-    el.addEventListener('touchstart', function (e) { e.preventDefault(); el.classList.add('down'); onDown(); }, { passive: false });
-    ['touchend', 'touchcancel'].forEach(function (t) {
-      el.addEventListener(t, function (e) { e.preventDefault(); el.classList.remove('down'); if (onUp) onUp(); }, { passive: false });
-    });
-  }
-  bindHold('tcJump',  function () { key('keydown', 'Space'); },     function () { key('keyup', 'Space'); });
-  bindHold('tcDown',  function () { key('keydown', 'ShiftLeft'); }, function () { key('keyup', 'ShiftLeft'); });
-  bindHold('tcBreak', function () { mouse('mousedown', 0); },        function () { mouse('mouseup', 0); });
-  bindHold('tcPlace', place);
-  bindHold('tcPower', function () { key('keydown', 'KeyR'); key('keyup', 'KeyR'); });
-  bindHold('tcCam',   function () { key('keydown', 'KeyV'); key('keyup', 'KeyV'); });
-  bindHold('tcPause', function () { document.exitPointerLock(); });
+  requestAnimationFrame(tick);
 
   function releaseAll() {
-    joyEnd();
-    for (var k in G.K) G.K[k] = false;
+    moveStick.reset(); lookStick.reset();
+    for (const c in held) held[c] = false;
+    for (const k in G.K) G.K[k] = false;
     G.releaseMouse();
-    document.querySelectorAll('.tcB.down').forEach(function (el) { el.classList.remove('down'); });
   }
+  document.addEventListener('pointerlockchange', () => {
+    root.classList.toggle('on', isLocked());
+    if (!isLocked()) releaseAll();
+  });
 
-  // ── גרירה על הקנבס = מבט; הקשה = שבירה/תקיפה; לחיצה ארוכה = הנחת בלוק ──
-  var look = {};
-  canvas.addEventListener('touchstart', function (e) {
+  // ── מחוות על המסך: גרירה = מבט, הקשה = שבירה/תקיפה, לחיצה ארוכה = הנחה ──
+  const place = () => {
+    if (G.placingItem) { key('keydown', 'KeyF'); key('keyup', 'KeyF'); }
+    else click(2);
+  };
+  const touches = {};
+  canvas.addEventListener('touchstart', e => {
     e.preventDefault();
     if (!isLocked()) { canvas.requestPointerLock(); return; }
-    for (var i = 0; i < e.changedTouches.length; i++) {
-      var t = e.changedTouches[i];
-      var s = { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, t0: performance.now(), moved: false, long: false };
-      s.timer = setTimeout(function (s) { return function () {
+    for (const t of e.changedTouches) {
+      const s = { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, t0: performance.now(), moved: false, long: false };
+      s.timer = setTimeout(() => {
         if (!s.moved) { s.long = true; place(); if (navigator.vibrate) navigator.vibrate(20); }
-      }; }(s), LONG_MS);
-      look[t.identifier] = s;
+      }, LONG_MS);
+      touches[t.identifier] = s;
     }
   }, { passive: false });
-  canvas.addEventListener('touchmove', function (e) {
+  canvas.addEventListener('touchmove', e => {
     e.preventDefault();
-    var player = G.player;
-    if (!isLocked() || !player) return;
-    for (var i = 0; i < e.changedTouches.length; i++) {
-      var t = e.changedTouches[i], s = look[t.identifier];
+    const p = G.player;
+    if (!isLocked() || !p) return;
+    for (const t of e.changedTouches) {
+      const s = touches[t.identifier];
       if (!s) continue;
-      var dx = t.clientX - s.x, dy = t.clientY - s.y;
+      const dx = t.clientX - s.x, dy = t.clientY - s.y;
       s.x = t.clientX; s.y = t.clientY;
       if (!s.moved && Math.hypot(t.clientX - s.sx, t.clientY - s.sy) > MOVE_TOL) { s.moved = true; clearTimeout(s.timer); }
       if (s.moved) {
-        player.yaw -= dx * LOOK_SENS;
-        player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch - dy * LOOK_SENS));
+        p.yaw -= dx * LOOK_DRAG;
+        p.pitch = Math.max(-1.5, Math.min(1.5, p.pitch - dy * LOOK_DRAG));
       }
     }
   }, { passive: false });
-  function lookEnd(e) {
-    for (var i = 0; i < e.changedTouches.length; i++) {
-      var t = e.changedTouches[i], s = look[t.identifier];
+  const touchEnd = (e) => {
+    for (const t of e.changedTouches) {
+      const s = touches[t.identifier];
       if (!s) continue;
       clearTimeout(s.timer);
       if (!s.moved && !s.long && performance.now() - s.t0 < TAP_MS && isLocked()) click(0);
-      delete look[t.identifier];
+      delete touches[t.identifier];
     }
-  }
-  canvas.addEventListener('touchend', lookEnd);
-  canvas.addEventListener('touchcancel', lookEnd);
+  };
+  canvas.addEventListener('touchend', touchEnd);
+  canvas.addEventListener('touchcancel', touchEnd);
 
   // ── מסך מלא + נעילה לרוחב בהקשה הראשונה (כשנתמך) ──
-  var triedFs = false;
-  document.addEventListener('touchend', function () {
-    if (triedFs) return; triedFs = true;
-    var el = document.documentElement;
-    var req = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (req && !window.matchMedia('(display-mode: standalone)').matches && !window.Capacitor) {
-      try { var p = req.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  document.addEventListener('touchend', function once() {
+    document.removeEventListener('touchend', once);
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req && !window.matchMedia('(display-mode: standalone)').matches) {
+      try { const r = req.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ignore */ }
     }
-    try { screen.orientation.lock('landscape').catch(function () {}); } catch (e) {}
+    try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* ignore */ }
   }, { passive: true });
-
-  sync();
 }

@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { showGodSelect } from './select-screens.js';
 import { api } from '../net/api.js';
 import { escapeHtml, timeAgo } from '../core/utils.js';

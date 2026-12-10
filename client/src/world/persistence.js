@@ -1,11 +1,10 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { scene } from '../render/scene.js';
 import { animBlocks, world } from './world-store.js';
 import { imeshByID, setBlock } from './instanced-blocks.js';
 import { INTERACTIVE_TYPES, animInteract, interactWorld, setInteractBlock } from './interactive-blocks.js';
 import { CREATURE_DEFS, creatures, spawnCreature } from '../creatures/creatures.js';
-import { showInfo } from '../ui/library.js';
+import { showInfo } from '../ui/info.js';
 import { farTiles } from '../render/culling.js';
 import { api } from '../net/api.js';
 import { villagers } from '../game-mode/villagers.js';
@@ -125,21 +124,6 @@ function _loadWorldAsync(blocks) {
 }
 
 
-function spawnCreatureAt(emoji, x, y, z) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
-  const ctx = canvas.getContext('2d');
-  ctx.font = '80px serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(emoji, 64, 64);
-  const tex = new THREE.CanvasTexture(canvas);
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-  sprite.scale.set(1.2, 1.2, 1.2);
-  sprite.position.set(x + 0.5, y + 0.6, z + 0.5);
-  sprite.userData.creature = true;
-  scene.add(sprite);
-}
 
 export async function saveWorldNow(silent) {
   if (!state.currentWorld || !state.isOwner) return;

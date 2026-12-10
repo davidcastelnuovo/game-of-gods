@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { hasBlock, setBlock } from '../world/instanced-blocks.js';
 import { _clearWorld } from '../world/persistence.js';

@@ -1,6 +1,6 @@
 import './mobile/pointer-lock-shim.js';
 import { initTouchControls } from './mobile/touch-controls.js';
-import * as THREE from 'three';
+import { IS_ARTIFACT } from './config/target.js';
 import { state } from './core/state.js';
 import { renderer } from './render/renderer.js';
 import { camera } from './render/scene.js';
@@ -24,7 +24,7 @@ import './player/player.js';
 import './input/keyboard.js';
 import './input/wheel.js';
 import './input/pointer-lock.js';
-import './ui/toolbar.js';
+import './ui/block-picker.js';
 import './player/targeting.js';
 import './combat/arrows.js';
 import './audio/sound.js';
@@ -69,6 +69,8 @@ import './core/exit-game.js';
 import './ui/world-select.js';
 import './ui/auth.js';
 import './core/utils.js';
+
+if (IS_ARTIFACT) document.documentElement.classList.add('gog-artifact');
 
 // ── INIT ──────────────────────────────────────────────
 // Start the render loop immediately (shows sky while loading)

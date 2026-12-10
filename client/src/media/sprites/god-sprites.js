@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 
 // ── Pixel-art SVG sprites for god cards ──────────────────────
 export const GOG_SPRITES = {

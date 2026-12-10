@@ -1,0 +1,38 @@
+/* ── מובייל: שני ג'ויסטיקים בלבד (ראה mobile/touch-controls.js) ── */
+html.gog-touch, html.gog-touch body {
+  -webkit-user-select: none; user-select: none;
+  overscroll-behavior: none; -webkit-touch-callout: none;
+}
+html.gog-touch canvas { touch-action: none; }
+html.gog-touch input, html.gog-touch textarea { -webkit-user-select: text; user-select: text; }
+
+/* מסכי כניסה/בחירת עולם: גלילה בטוחה במסך נמוך בלי לחתוך את הראש */
+html.gog-touch .gamePanel { justify-content: flex-start; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+html.gog-touch .gamePanel > .rbCard { margin: auto; }
+html.gog-touch #overlay small { display: none; }
+@media (max-height: 520px) {
+  html.gog-touch .rbCard { padding: 14px 22px 12px; }
+  html.gog-touch .gogTorch { display: none; }
+}
+
+/* מיני-מפה קטנה למעלה מימין */
+html.gog-touch #miniMap {
+  top: calc(62px + env(safe-area-inset-top)); bottom: auto;
+  right: calc(14px + env(safe-area-inset-right)); width: 84px; height: 84px;
+}
+html.gog-touch #miniMap canvas { width: 100%; height: 100%; }
+
+#tc { position: fixed; inset: 0; pointer-events: none; z-index: 15; display: none; }
+#tc.on { display: block; }
+.tcJoy {
+  position: absolute; bottom: calc(28px + env(safe-area-inset-bottom));
+  width: 136px; height: 136px; border-radius: 50%;
+  background: rgba(0, 0, 0, .22); border: 2px solid rgba(255, 255, 255, .35);
+  pointer-events: auto; touch-action: none;
+}
+#tcMove { left: calc(28px + env(safe-area-inset-left)); }
+#tcLook { right: calc(28px + env(safe-area-inset-right)); }
+.tcKnob {
+  position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px;
+  border-radius: 50%; background: rgba(255, 255, 255, .55); box-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+}

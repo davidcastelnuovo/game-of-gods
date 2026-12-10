@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { hasBlock, isWaterAt, setBlock } from './instanced-blocks.js';
 
 // ── WATER FLOW PHYSICS ────────────────────────────────

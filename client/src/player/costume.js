@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 
      // [{mesh, vel, life}] — flying debris after creature death
 

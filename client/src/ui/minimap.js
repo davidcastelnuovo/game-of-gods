@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { player } from '../player/player.js';
 import { gmMonsters } from '../game-mode/monsters.js';
@@ -6,7 +5,7 @@ import { gmMonsters } from '../game-mode/monsters.js';
 // ── Mini-Map ────────────────────────────────────────────────
 const _mmSize = 130;
 const _mmRadius = _mmSize / 2;
-const _mmScale = _mmSize / 64; // 64 = world size
+ // 64 = world size
 
 export function _updateMiniMap() {
   const canvas = document.getElementById('miniMapCanvas');

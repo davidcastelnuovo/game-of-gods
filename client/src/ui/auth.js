@@ -1,7 +1,7 @@
-import * as THREE from 'three';
+import { IS_ARTIFACT } from '../config/target.js';
 import { state } from '../core/state.js';
 import { WEAPON_DEFS, playerCostume } from '../player/costume.js';
-import { showInfo } from './library.js';
+import { showInfo } from './info.js';
 import { showGodSelect, showWeaponSelect } from './select-screens.js';
 import { _inviteFromURL } from '../net/session.js';
 import { api } from '../net/api.js';
@@ -166,7 +166,7 @@ export function initAuth() {
 
   // ── Show initial screen ──
   // גרסת ארטיפקט: אין חשבונות — נכנסים ישר לבחירת עולם
-  if (window.GOG_LOCAL_API) {
+  if (IS_ARTIFACT) {
     state.currentUser = { token: 'local', userId: 'local', id: 'local', username: 'שחקן' };
     afterLogin();
     return;

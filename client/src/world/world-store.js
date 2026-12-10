@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 
 // ── WORLD ─────────────────────────────────────────────
 export const SZ = 26;

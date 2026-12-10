@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 
 // ── Pixel-art god display data (8 featured gods) ──

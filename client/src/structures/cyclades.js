@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { setBlock } from '../world/instanced-blocks.js';
 
 // ── Cyclades Village Builder ─────────────────────────────────
@@ -342,12 +341,4 @@ export function buildCycladesHarbor(cx, by, cz) {
   setBlock(bx2+1, by+2, bz2, 'blue_dome');
 }
 
-// ── Village builder (legacy wrapper) ────────────────────────
-function buildGameVillage(cx, baseY, cz) {
-  buildCycladesVillage(cx, baseY, cz);
-}
 
-// ── Cyclades house (legacy wrapper) ─────────────────────────
-function buildVillageHouse(hx, by, hz) {
-  buildCycladesHouse(hx, by, hz);
-}

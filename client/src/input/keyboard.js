@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { scene } from '../render/scene.js';
 import { BD, PALETTE } from '../config/blocks.js';
@@ -8,7 +7,8 @@ import { locked } from './pointer-lock.js';
 import { lastHit } from '../player/targeting.js';
 import { playTone } from '../audio/sound.js';
 import { _startGodCooldown } from '../gods/god-powers.js';
-import { clearLibPlacing, showInfo } from '../ui/library.js';
+import { clearLibPlacing } from '../ui/library.js';
+import { showInfo } from '../ui/info.js';
 import { triggerDirtySave } from '../world/persistence.js';
 import { _godRPowerVsMonsters } from '../gods/powers-vs-monsters.js';
 
@@ -17,14 +17,9 @@ export const K = {};
 
 export function selectBlock(id) {
   state.selBlock = id;
-  if (typeof clearLibPlacing === 'function') clearLibPlacing(); // בחירת בלוק מבטלת בחירה מהספרייה
-  document.querySelectorAll('.tb').forEach((b,bi) => b.classList.toggle('sel', PALETTE[bi]===state.selBlock));
-  // Flash selected block name on screen
-  const info = document.getElementById('info');
-  info.textContent = '▣ ' + BD[id].e + ' ' + BD[id].n;
-  info.style.color = '#FFD700';
-  clearTimeout(info._t);
-  info._t = setTimeout(() => { info.textContent = 'בחר בלוק מהסרגל למטה'; info.style.color=''; }, 1500);
+  clearLibPlacing(); // בחירת בלוק מבטלת בחירה מהספרייה
+  document.querySelectorAll('.tb').forEach(b => b.classList.toggle('sel', b.dataset.block === id));
+  showInfo('▣ ' + BD[id].e + ' ' + BD[id].n, '#FFD700', 1500);
 }
 
 window.addEventListener('keydown', e => {
@@ -39,11 +34,7 @@ window.addEventListener('keydown', e => {
       player.flying = !player.flying;
       player.vel.set(0, 0, 0);
       player.onGround = false;
-      const info = document.getElementById('info');
-      info.textContent = player.flying ? '🕊️ מצב טיסה פעיל' : '🦶 מצב הליכה פעיל';
-      info.style.color = player.flying ? '#00E5FF' : '#FFD700';
-      clearTimeout(info._t);
-      info._t = setTimeout(() => { info.textContent = 'בחר בלוק מהסרגל למטה'; info.style.color=''; }, 2000);
+      showInfo(player.flying ? '🕊️ מצב טיסה פעיל' : '🦶 מצב הליכה פעיל', player.flying ? '#00E5FF' : '#FFD700', 2000);
       playTone(player.flying ? 660 : 330, .2, 'sine');
     }
     state.lastSpaceTime = now;

@@ -13,7 +13,7 @@ import { interactWorld } from './interactive-blocks.js';
 const INITIAL_CAPACITY = 2048;
 export const imeshByID = Object.create(null);   // id → InstancedMesh
 const _tmpMat4  = new THREE.Matrix4();
-const _hiddenM4 = new THREE.Matrix4().makeScale(0, 0, 0); // for momentarily freed slots
+ // for momentarily freed slots
 
 function _makeIMesh(id, capacity) {
   const geom = (id === 'water') ? WATER_GEOM : BGEOM;

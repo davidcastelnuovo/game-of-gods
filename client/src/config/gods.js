@@ -7,7 +7,7 @@ import { PW, player } from '../player/player.js';
 import { lastHit } from '../player/targeting.js';
 import { playTone } from '../audio/sound.js';
 import { spawnCreature } from '../creatures/creatures.js';
-import { showInfo } from '../ui/library.js';
+import { showInfo } from '../ui/info.js';
 import { wsSendBlock } from '../net/websocket.js';
 import { triggerDirtySave } from '../world/persistence.js';
 

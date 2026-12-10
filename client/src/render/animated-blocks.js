@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { animBlocks } from '../world/world-store.js';
 import { imeshByID } from '../world/instanced-blocks.js';
 

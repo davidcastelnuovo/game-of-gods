@@ -3,7 +3,7 @@ import { state } from '../core/state.js';
 import { camera, scene } from '../render/scene.js';
 import { player } from '../player/player.js';
 import { playTone } from '../audio/sound.js';
-import { showInfo } from '../ui/library.js';
+import { showInfo } from '../ui/info.js';
 import { updateStatsHUD } from '../ui/library-cards.js';
 import { gmMonsters } from '../game-mode/monsters.js';
 

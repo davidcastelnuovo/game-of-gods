@@ -1,10 +1,11 @@
-import * as THREE from 'three';
+import { IS_ARTIFACT } from '../config/target.js';
+import { localApi } from './local-api.js';
 import { state } from '../core/state.js';
 
 // ── API helper ─────────────────────────────────────────
 export async function api(method, urlPath, body) {
-  // גרסת ארטיפקט (בלי שרת): artifact/local-api.js מממש את אותם נתיבים מקומית
-  if (window.GOG_LOCAL_API) return window.GOG_LOCAL_API(method, urlPath, body);
+  // גרסת ארטיפקט (בלי שרת): local-api.js מממש את אותם נתיבים בדפדפן
+  if (IS_ARTIFACT) return localApi(method, urlPath, body);
   const headers = { 'Content-Type': 'application/json' };
   if (state.currentUser?.token) headers['Authorization'] = 'Bearer ' + state.currentUser.token;
   const res = await fetch(urlPath, {

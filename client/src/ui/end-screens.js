@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { playTone } from '../audio/sound.js';
 import { villagers } from '../game-mode/villagers.js';

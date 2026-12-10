@@ -1,13 +1,13 @@
-import * as THREE from 'three';
+import { IS_ARTIFACT } from '../config/target.js';
 import { state } from '../core/state.js';
 import { setBlock } from '../world/instanced-blocks.js';
 import { player } from '../player/player.js';
-import { showInfo } from '../ui/library.js';
+import { showInfo } from '../ui/info.js';
 import { addRemotePlayer, removeRemotePlayer, updateRemotePlayer } from './remote-players.js';
 
 // ── WebSocket ──────────────────────────────────────────
 export function connectWS(worldId, inviteCode) {
-  if (window.GOG_LOCAL_API) return; // אין מולטיפלייר בגרסת ארטיפקט
+  if (IS_ARTIFACT) return; // אין מולטיפלייר בגרסת ארטיפקט
   if (state.gameWs) { try { state.gameWs.close(); } catch {} }
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   const ws = new WebSocket(`${proto}://${location.host}/ws`);

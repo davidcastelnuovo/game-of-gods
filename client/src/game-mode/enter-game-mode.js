@@ -1,10 +1,9 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { camera, scene } from '../render/scene.js';
 import { gameClouds, setupSky } from '../render/sky.js';
 import { EYE, player } from '../player/player.js';
 import { _updateCooldownHUD } from '../gods/god-powers.js';
-import { showInfo } from '../ui/library.js';
+import { showInfo } from '../ui/info.js';
 import { updateCostumeHUD, updateStatsHUD } from '../ui/library-cards.js';
 import { _clearWorld } from '../world/persistence.js';
 import { genGameWorld } from './world-gen.js';

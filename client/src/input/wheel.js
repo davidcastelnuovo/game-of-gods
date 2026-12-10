@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { PALETTE } from '../config/blocks.js';
 import { player } from '../player/player.js';

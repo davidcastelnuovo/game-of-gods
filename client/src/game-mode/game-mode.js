@@ -1,8 +1,7 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { player } from '../player/player.js';
 import { playTone } from '../audio/sound.js';
-import { showInfo } from '../ui/library.js';
+import { showInfo } from '../ui/info.js';
 import { damagePlayer } from '../ui/library-cards.js';
 import { killVillager, updateVillagers, villagers } from './villagers.js';
 import { _spawnAcidSpit, _updateAcidProjectiles, gmMonsters, spawnGMMonster } from './monsters.js';

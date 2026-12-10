@@ -1,9 +1,8 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { setBlock } from '../world/instanced-blocks.js';
 import { playTone } from '../audio/sound.js';
 import { STRUCT_DEFS } from '../media/sprites/structure-sprites.js';
-import { showInfo } from '../ui/library.js';
+import { showInfo } from '../ui/info.js';
 
 // ── STRUCTURES ────────────────────────────────────────
 export function placeStructure(type, bx, by, bz) {

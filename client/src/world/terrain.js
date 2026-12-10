@@ -1,6 +1,3 @@
-import * as THREE from 'three';
-import { SZ } from './world-store.js';
-import { hasBlock, setBlock } from './instanced-blocks.js';
 
 // ── TERRAIN ───────────────────────────────────────────
 // Multi-octave terrain height — dramatic mountains up to y≈38
@@ -34,53 +31,3 @@ export function getBiome(x, z) {
   return 'plains';
 }
 
-function genTerrain() {
-  // ── Place terrain blocks ──
-  for (let x = 0; x < SZ; x++) {
-    for (let z = 0; z < SZ; z++) {
-      const top   = terrainH(x, z);
-      const biome = getBiome(x, z);
-
-      // Surface layers per biome
-      if (biome === 'mountain') {
-        const surf = top >= 28 ? 'snow' : 'stone';
-        setBlock(x, top,   z, surf);
-        setBlock(x, top-1, z, 'stone');
-        setBlock(x, top-2, z, 'stone');
-      } else if (biome === 'desert') {
-        setBlock(x, top,   z, 'sand');
-        setBlock(x, top-1, z, 'sand');
-        setBlock(x, top-2, z, 'sand');
-      } else {
-        setBlock(x, top,   z, 'grass');
-        setBlock(x, top-1, z, 'dirt');
-        setBlock(x, top-2, z, 'dirt');
-      }
-      // Stone fill down to bedrock
-      for (let y = top - 3; y >= 0; y--) setBlock(x, y, z, 'stone');
-
-      // Low-lying water (sea/lake level = y 5)
-      if (top <= 5) {
-        for (let wl = top + 1; wl <= 5; wl++) setBlock(x, wl, z, 'water');
-      }
-
-      // Ores underground
-      if (top > 4) {
-        if (Math.random() < 0.028) setBlock(x, 1 + Math.floor(Math.random() * (top - 3)), z, 'gold');
-        if (Math.random() < 0.018) setBlock(x, 1 + Math.floor(Math.random() * (top - 3)), z, 'diamond');
-      }
-
-      // Trees — plains & jungle (biome-specific density and height)
-      const treeChance = biome === 'jungle' ? 0.06 : biome === 'plains' ? 0.022 : 0;
-      if (Math.random() < treeChance && top > 3) {
-        const th = biome === 'jungle' ? (5 + Math.floor(Math.random() * 3)) : (3 + Math.floor(Math.random() * 2));
-        for (let ty = top + 1; ty <= top + th; ty++) setBlock(x, ty, z, 'wood');
-        const lRad = biome === 'jungle' ? 3 : 2;
-        for (let dx = -lRad; dx <= lRad; dx++)
-          for (let dz = -lRad; dz <= lRad; dz++)
-            for (let dy = top + Math.ceil(th * 0.5); dy <= top + th + 2; dy++)
-              if (!hasBlock(x + dx, dy, z + dz)) setBlock(x + dx, dy, z + dz, 'leaves');
-      }
-    }
-  }
-}

@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { renderer } from '../render/renderer.js';
 import { scene } from '../render/scene.js';

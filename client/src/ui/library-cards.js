@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { SZ } from '../world/world-store.js';
 import { hasBlock, setBlock } from '../world/instanced-blocks.js';
@@ -10,7 +9,8 @@ import { lastHit } from '../player/targeting.js';
 import { placeStructure } from '../structures/structures.js';
 import { spawnCreature } from '../creatures/creatures.js';
 import { ARMOR_DEFS, TOOL_DEFS, WEAPON_DEFS, playerCostume } from '../player/costume.js';
-import { selectLibItem, showInfo } from './library.js';
+import { selectLibItem } from './library.js';
+import { showInfo } from './info.js';
 import { COSTUME_IMAGES, CREATURE_IMAGES } from '../media/image-sets.js';
 import { GOG_COSTUME_DEFS, GOG_CREATURE_DEFS } from '../config/select-cards.js';
 import { createGodBody } from '../player/body.js';
@@ -193,14 +193,13 @@ export function damagePlayer(n) {
   updateStatsHUD();
   if (state.playerHP <= 0) showInfo('💀 נפלת! מתחיל מחדש...', '#ff2222', 3000);
 }
-function healPlayer(n) { state.playerHP = Math.min(state.playerMaxHP, state.playerHP + n); updateStatsHUD(); }
 
 // Tabs — also lazy-build on tab switch
 document.querySelectorAll('.lTab').forEach(tab => {
   tab.addEventListener('click', ()=>{
     document.querySelectorAll('.lTab').forEach(t=>t.classList.remove('sel'));
     tab.classList.add('sel');
-    ['structs','interact','creatures','costumes','world'].forEach(id=>{
+    ['blocks','structs','interact','creatures','costumes','world'].forEach(id=>{
       document.getElementById('tab-'+id).style.display = id===tab.dataset.tab?'block':'none';
     });
     if (tab.dataset.tab === 'costumes')  buildLibGogCostumes();
@@ -208,8 +207,6 @@ document.querySelectorAll('.lTab').forEach(tab => {
   });
 });
 
-// F key: place any library item (structure / creature / interact-block) at current look target
-const _oldKeydown = window.onkeydown;
 document.addEventListener('keydown', e => {
   if (e.code === 'KeyF' && state.placingItem && locked) {
     let px = Math.floor(player.pos.x), py = 0, pz = Math.floor(player.pos.z);

@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { GOD_DEFS } from '../config/gods.js';
 import { GOG_SPRITES } from '../media/sprites/god-sprites.js';

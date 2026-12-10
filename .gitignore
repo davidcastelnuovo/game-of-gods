@@ -8,6 +8,7 @@ article-reader/
 .next/
 .localized/
 Icon*
-textures/
+/textures/
 .claude/
 artifact/dist/
+client/dist-artifact/

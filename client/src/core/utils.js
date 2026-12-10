@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 
 // ── Utilities ──────────────────────────────────────────
 export function escapeHtml(s) {
