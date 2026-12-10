@@ -1,27 +1,25 @@
-/** Moored kaiki made of blocks: white hull, blue bow and stern, wooden deck, mast with furled sail. */
+/** Boats from blueprints, floating at sea level with nothing under them (the sea is implicit). */
 import { SEA_LEVEL } from '../../config/world.mjs';
-import { put, isLand } from '../grid.mjs';
+import { isLand } from '../grid.mjs';
+import { footprint, stampBlueprint, cornerForCentre } from '../blueprint.mjs';
+import { putInto } from './footprint.mjs';
 
-/** Boat along direction (dx, dz) starting at (x, z); `length` 4–7. Returns false if it would hit land. */
-export function buildBoat(g, x, z, [dx, dz], length = 5, { sail = true } = {}) {
-  const sx = dz !== 0 ? 1 : 0, sz = dx !== 0 ? 1 : 0;   // sideways
-  for (let i = 0; i < length; i++) {
-    for (const s of [0, 1]) if (isLand(g, x + dx * i + sx * s, z + dz * i + sz * s)) return false;
-  }
-  const y = SEA_LEVEL;
-  for (let i = 0; i < length; i++) {
-    const end = i === 0 || i === length - 1;
-    for (const s of [0, 1]) {
-      const bx = x + dx * i + sx * s, bz = z + dz * i + sz * s;
-      put(g, bx, y, bz, 'whitewash');                      // hull
-      put(g, bx, y + 1, bz, end ? 'blue_dome' : 'wood');   // painted bow/stern, wooden deck
+/** True if every column of the rectangle is open sea with nothing built at deck level. */
+function openWater(g, x0, z0, w, d) {
+  for (let x = x0; x < x0 + w; x++) {
+    for (let z = z0; z < z0 + d; z++) {
+      if (isLand(g, x, z)) return false;
+      for (let y = SEA_LEVEL; y <= SEA_LEVEL + 2; y++) if (g.structures.has(`${x}|${y}|${z}`)) return false;
     }
   }
-  if (sail) {
-    const mx = x + dx * Math.floor(length / 2), mz = z + dz * Math.floor(length / 2);
-    put(g, mx, y + 2, mz, 'wood');
-    put(g, mx, y + 3, mz, 'wood');
-    put(g, mx, y + 4, mz, 'cloud');
-  }
+  return true;
+}
+
+/** Float a boat centred on (cx, cz), bow toward rotation `rot`. Returns false if it doesn't fit. */
+export function floatBoat(g, bp, cx, cz, rot) {
+  const [x0, z0] = cornerForCentre(bp, cx, cz, rot);
+  const { w, d } = footprint(bp, rot);
+  if (!openWater(g, x0, z0, w, d)) return false;
+  stampBlueprint(putInto(g), bp, x0, SEA_LEVEL, z0, { rot });
   return true;
 }

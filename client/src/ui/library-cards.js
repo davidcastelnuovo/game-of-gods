@@ -8,6 +8,7 @@ import { player } from '../player/player.js';
 import { locked } from '../input/pointer-lock.js';
 import { lastHit } from '../player/targeting.js';
 import { placeStructure } from '../structures/structures.js';
+import { facingRotation } from '../../../shared/world/blueprint.mjs';
 import { spawnCreature } from '../creatures/index.js';
 import { ARMOR_DEFS, TOOL_DEFS, WEAPON_DEFS, playerCostume } from '../player/costume.js';
 import { selectLibItem } from './library.js';
@@ -210,7 +211,8 @@ document.addEventListener('keydown', e => {
 
     const { type, id } = state.placingItem;
     if (type === 'structure') {
-      placeStructure(id, px, py, pz);
+      // Front faces back toward the player (camera forward = (-sin yaw, -cos yaw)).
+      placeStructure(id, px, py, pz, facingRotation(Math.sin(player.yaw), Math.cos(player.yaw)));
     } else if (type === 'creature') {
       spawnCreature(id, { x: px + 0.5, y: py, z: pz + 0.5 });
     } else if (type === 'interact') {

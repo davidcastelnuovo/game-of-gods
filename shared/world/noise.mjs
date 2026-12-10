@@ -44,3 +44,11 @@ export function rng(seed) {
     return ((s >>> 0) % 1_000_000) / 1_000_000;
   };
 }
+
+/** Pick a key from a { key: weight } table with a seeded random. */
+export function pickWeighted(table, r) {
+  const entries = Object.entries(table);
+  let roll = r() * entries.reduce((s, [, w]) => s + w, 0);
+  for (const [key, w] of entries) if ((roll -= w) < 0) return key;
+  return entries[entries.length - 1][0];
+}
