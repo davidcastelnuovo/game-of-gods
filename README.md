@@ -29,6 +29,10 @@ cd client && npm install && npm run dev
 
 פרטים: [client/README.md](./client/README.md).
 
+## מובייל
+
+המשחק עובד בטלפון ובטאבלט (ג'ויסטיק, גרירה למבט, כפתורי פעולה), ניתן להתקנה למסך הבית (PWA), ויש עטיפת Capacitor לאנדרואיד ו-iOS. פרטים: [mobile/README.md](./mobile/README.md).
+
 ## מסמכים
 
 - [docs/assets-pipeline.md](./docs/assets-pipeline.md) — זרימת נכסים תלת־ממד (עברית)

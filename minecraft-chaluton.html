@@ -2,7 +2,15 @@
 <html lang="he">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a2520">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="משחקי האלים">
+<link rel="manifest" href="/mobile/web/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/mobile/web/icons/apple-touch-icon.png">
+<script src="/mobile/web/pointer-lock-shim.js"></script>
 <title>משחקי האלים ⚡ Game of GODS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;800;900&family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Heebo:wght@300;400;500;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
@@ -9267,7 +9275,18 @@ requestAnimationFrame(animate);
 // Show login screen (or auto-join via invite link)
 initAuth();
 
+// ── גשר לבקרי המגע במובייל (mobile/web/touch-controls.js) ──
+// הקוד כולו בתוך IIFE, אז חושפים רק את מה שהבקרים צריכים.
+window.GOG = {
+  renderer,
+  K,
+  get player()      { return player; },
+  get placingItem() { return placingItem; },
+  releaseMouse()    { lmbDown = false; },
+};
+
 })();
 </script>
+<script src="/mobile/web/touch-controls.js"></script>
 </body>
 </html>
