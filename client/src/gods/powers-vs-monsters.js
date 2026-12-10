@@ -183,7 +183,7 @@ export function _godRPowerVsMonsters() {
   gmMonsters.forEach(m => {
     if (m.hp <= 0 && !m._dying) {
       m._dying = true;
-      scene.remove(m.mesh);
+      scene.remove(m.group);
       state.gmState.totalKills++;
       state.gmState.believers = (state.gmState.believers || 0) + (m.def?.reward || 1);
       state.playerBelievers += (m.def?.reward || 1);
@@ -193,10 +193,11 @@ export function _godRPowerVsMonsters() {
 }
 
 function _flashMonster(m, hexColor) {
-  if (!m.mesh) return;
-  const origColor = m.mesh.material?.color?.getHex?.() ?? 0xffffff;
-  if (m.mesh.material) m.mesh.material.color.setHex(hexColor);
-  setTimeout(() => {
-    if (m.mesh?.material) m.mesh.material.color.setHex(origColor);
-  }, 250);
+  if (!m.group) return;
+  const saved = [];
+  m.group.traverse(o => {
+    const c = o.material?.color;
+    if (c) { saved.push([c, c.getHex()]); c.setHex(hexColor); }
+  });
+  setTimeout(() => saved.forEach(([c, hex]) => c.setHex(hex)), 250);
 }
