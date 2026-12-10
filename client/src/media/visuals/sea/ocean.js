@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { SEA } from '../palette.js';
 import { STYLE } from '../style.js';
 import { SEA_LEVEL, WAVES_GLSL } from './waves.js';
+import { FAR_SEA_GLSL } from './far-sea.js';
 
 const vertexShader = `
 uniform float uTime;
@@ -40,6 +41,7 @@ uniform float uOpacity;
 varying vec3 vWorld;
 varying float vWave;
 ${WAVES_GLSL}
+${FAR_SEA_GLSL}
 #include <fog_pars_fragment>
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -69,10 +71,10 @@ void main() {
   col = mix(col, uFoam, crest);
 
   float dist = length(vWorld.xz - cameraPosition.xz);
-  col = mix(col, uHorizon, smoothstep(uFadeStart, uFadeEnd, dist));
-
   gl_FragColor = vec4(col, mix(uOpacity, 1.0, max(fresnel, smoothstep(uFadeStart * 0.3, uFadeStart, dist))));
   #include <tonemapping_fragment>
+  // Fade into the far sea after tone mapping: the sky dome isn't tone mapped, so they match exactly.
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, farSea(-viewDir, uHorizon, uDeep), smoothstep(uFadeStart, uFadeEnd, dist));
   #include <encodings_fragment>
   #include <fog_fragment>
 }`;
