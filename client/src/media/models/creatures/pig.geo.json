@@ -1,0 +1,293 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.gog.pig",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 6,
+    "visible_bounds_height": 5,
+    "visible_bounds_offset": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "body",
+     "pivot": [
+      0,
+      8,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -5,
+        4,
+        -7.5
+       ],
+       "size": [
+        10,
+        8,
+        15
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "leg_fl",
+     "pivot": [
+      3,
+      5,
+      -4.5
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        1,
+        0,
+        -6.5
+       ],
+       "size": [
+        4,
+        6,
+        4
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "leg_fr",
+     "pivot": [
+      -3,
+      5,
+      -4.5
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -5,
+        0,
+        -6.5
+       ],
+       "size": [
+        4,
+        6,
+        4
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "leg_bl",
+     "pivot": [
+      3,
+      5,
+      4.5
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        1,
+        0,
+        2.5
+       ],
+       "size": [
+        4,
+        6,
+        4
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "leg_br",
+     "pivot": [
+      -3,
+      5,
+      4.5
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -5,
+        0,
+        2.5
+       ],
+       "size": [
+        4,
+        6,
+        4
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "head",
+     "pivot": [
+      0,
+      11,
+      -6.5
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -4,
+        7,
+        -14.5
+       ],
+       "size": [
+        8,
+        8,
+        7
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tail",
+     "pivot": [
+      0,
+      10,
+      7.5
+     ],
+     "parent": "body",
+     "rotation": [
+      40,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        9,
+        7.5
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "snout",
+     "pivot": [
+      0,
+      11,
+      -11
+     ],
+     "parent": "head",
+     "cubes": [
+      {
+       "origin": [
+        -2,
+        7,
+        -13
+       ],
+       "size": [
+        4,
+        3,
+        2
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "ears",
+     "pivot": [
+      0,
+      15,
+      -7.5
+     ],
+     "parent": "head",
+     "cubes": [
+      {
+       "origin": [
+        2,
+        14,
+        -7
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -4,
+        14,
+        -7
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

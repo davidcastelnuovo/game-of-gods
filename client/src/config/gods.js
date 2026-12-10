@@ -6,7 +6,7 @@ import { hasBlock, setBlock } from '../world/instanced-blocks.js';
 import { PW, player } from '../player/player.js';
 import { lastHit } from '../player/targeting.js';
 import { playTone } from '../audio/sound.js';
-import { spawnCreature } from '../creatures/creatures.js';
+import { spawnCreature } from '../creatures/index.js';
 import { showInfo } from '../ui/info.js';
 import { setSkyPhase } from '../render/sky.js';
 import { wsSendBlock } from '../net/websocket.js';
