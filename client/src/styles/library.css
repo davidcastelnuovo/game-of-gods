@@ -71,3 +71,12 @@
 #tab-world .ui-btn { margin-bottom: var(--sp-2); }
 #tab-world .ui-btn.active { box-shadow: var(--ring-gold); }
 .lTab span { font-size: 1.2rem; line-height: 1; }
+
+/* בלוקים עם הטקסטורה האמיתית (רקע נוצר בזמן ריצה ב-block-picker.js) וכותרות קבוצה */
+.tb { background-size: cover; image-rendering: pixelated; justify-content: flex-end; overflow: hidden; padding: 0; }
+.tb span { width: 100%; border-radius: 0; background: rgba(4, 20, 40, .72); color: var(--c-white); }
+.libGroupTitle {
+  grid-column: 1 / -1; margin-top: var(--sp-2); padding-bottom: var(--sp-1);
+  font: 700 var(--fs-xs)/1.2 var(--font-display); color: var(--c-gold-lo);
+  border-bottom: 1px solid var(--line-soft);
+}
