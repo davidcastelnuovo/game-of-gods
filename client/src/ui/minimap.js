@@ -44,8 +44,8 @@ export function _updateMiniMap() {
   ctx.fillStyle = '#ff3333';
   gmMonsters.forEach(m => {
     if (m.hp <= 0) return;
-    const mx = m.mesh.position.x * scale;
-    const mz = m.mesh.position.z * scale;
+    const mx = m.group.position.x * scale;
+    const mz = m.group.position.z * scale;
     ctx.beginPath();
     ctx.arc(mx, mz, 2.5, 0, Math.PI * 2);
     ctx.fill();

@@ -20,7 +20,7 @@ export function _godRPowerVsMonsters() {
     // Lightning bolt — damages all monsters in radius 12
     gmMonsters.forEach(m => {
       if (m.hp <= 0) return;
-      const dx = m.mesh.position.x - px, dz = m.mesh.position.z - pz;
+      const dx = m.group.position.x - px, dz = m.group.position.z - pz;
       if (Math.sqrt(dx*dx + dz*dz) < 12) {
         m.hp -= 40;
         _flashMonster(m, 0xffff00);
@@ -33,14 +33,14 @@ export function _godRPowerVsMonsters() {
     // Tidal wave — pushes all monsters back and damages
     gmMonsters.forEach(m => {
       if (m.hp <= 0) return;
-      const dx = m.mesh.position.x - px, dz = m.mesh.position.z - pz;
+      const dx = m.group.position.x - px, dz = m.group.position.z - pz;
       const dist = Math.sqrt(dx*dx + dz*dz);
       if (dist < 15) {
         m.hp -= 25;
         // Push back
         const nx = dx/dist, nz = dz/dist;
-        m.mesh.position.x += nx * 5;
-        m.mesh.position.z += nz * 5;
+        m.group.position.x += nx * 5;
+        m.group.position.z += nz * 5;
         _flashMonster(m, 0x0088ff);
         affected++;
       }
@@ -50,7 +50,7 @@ export function _godRPowerVsMonsters() {
   } else if (godId === 'ares') {
     // Berserker rage — massive damage to nearest 3 monsters
     const sorted = gmMonsters.filter(m => m.hp > 0).map(m => {
-      const dx = m.mesh.position.x - px, dz = m.mesh.position.z - pz;
+      const dx = m.group.position.x - px, dz = m.group.position.z - pz;
       return { m, dist: Math.sqrt(dx*dx + dz*dz) };
     }).sort((a,b) => a.dist - b.dist).slice(0, 3);
     sorted.forEach(({m}) => { m.hp -= 60; _flashMonster(m, 0xff2200); affected++; });
@@ -60,7 +60,7 @@ export function _godRPowerVsMonsters() {
     // Sun burst — damages all in radius 10, heals player slightly
     gmMonsters.forEach(m => {
       if (m.hp <= 0) return;
-      const dx = m.mesh.position.x - px, dz = m.mesh.position.z - pz;
+      const dx = m.group.position.x - px, dz = m.group.position.z - pz;
       if (Math.sqrt(dx*dx + dz*dz) < 10) {
         m.hp -= 30;
         _flashMonster(m, 0xffee00);
@@ -75,7 +75,7 @@ export function _godRPowerVsMonsters() {
     // Wisdom shield — stuns all nearby monsters for 3 seconds
     gmMonsters.forEach(m => {
       if (m.hp <= 0) return;
-      const dx = m.mesh.position.x - px, dz = m.mesh.position.z - pz;
+      const dx = m.group.position.x - px, dz = m.group.position.z - pz;
       if (Math.sqrt(dx*dx + dz*dz) < 14) {
         m.stunned = (m.stunned || 0) + 3;
         _flashMonster(m, 0xaaaaff);
@@ -87,7 +87,7 @@ export function _godRPowerVsMonsters() {
   } else if (godId === 'artemis') {
     // Arrow volley — snipes 5 farthest monsters
     const sorted = gmMonsters.filter(m => m.hp > 0).map(m => {
-      const dx = m.mesh.position.x - px, dz = m.mesh.position.z - pz;
+      const dx = m.group.position.x - px, dz = m.group.position.z - pz;
       return { m, dist: Math.sqrt(dx*dx + dz*dz) };
     }).sort((a,b) => b.dist - a.dist).slice(0, 5);
     sorted.forEach(({m}) => { m.hp -= 35; _flashMonster(m, 0x88ff44); affected++; });
@@ -97,7 +97,7 @@ export function _godRPowerVsMonsters() {
     // Volcanic eruption — massive damage in small radius
     gmMonsters.forEach(m => {
       if (m.hp <= 0) return;
-      const dx = m.mesh.position.x - px, dz = m.mesh.position.z - pz;
+      const dx = m.group.position.x - px, dz = m.group.position.z - pz;
       if (Math.sqrt(dx*dx + dz*dz) < 8) {
         m.hp -= 80;
         _flashMonster(m, 0xff6600);
@@ -110,7 +110,7 @@ export function _godRPowerVsMonsters() {
     // Charm — converts nearby monsters to fight for you briefly
     gmMonsters.forEach(m => {
       if (m.hp <= 0) return;
-      const dx = m.mesh.position.x - px, dz = m.mesh.position.z - pz;
+      const dx = m.group.position.x - px, dz = m.group.position.z - pz;
       if (Math.sqrt(dx*dx + dz*dz) < 10) {
         m.charmed = (m.charmed || 0) + 5;
         _flashMonster(m, 0xff88cc);
@@ -129,7 +129,7 @@ export function _godRPowerVsMonsters() {
     let nearest = null, nearDist = Infinity;
     gmMonsters.forEach(m => {
       if (m.hp <= 0) return;
-      const dx = m.mesh.position.x - player.pos.x, dz = m.mesh.position.z - player.pos.z;
+      const dx = m.group.position.x - player.pos.x, dz = m.group.position.z - player.pos.z;
       const d = Math.sqrt(dx*dx + dz*dz);
       if (d < nearDist) { nearDist = d; nearest = m; }
     });
@@ -140,7 +140,7 @@ export function _godRPowerVsMonsters() {
     // Nature's wrath — roots all monsters in radius 12
     gmMonsters.forEach(m => {
       if (m.hp <= 0) return;
-      const dx = m.mesh.position.x - px, dz = m.mesh.position.z - pz;
+      const dx = m.group.position.x - px, dz = m.group.position.z - pz;
       if (Math.sqrt(dx*dx + dz*dz) < 12) {
         m.stunned = (m.stunned || 0) + 4;
         m.hp -= 15;
@@ -164,7 +164,7 @@ export function _godRPowerVsMonsters() {
     // Soul drain — kills all monsters below 30% HP, damages others
     gmMonsters.forEach(m => {
       if (m.hp <= 0) return;
-      const dx = m.mesh.position.x - px, dz = m.mesh.position.z - pz;
+      const dx = m.group.position.x - px, dz = m.group.position.z - pz;
       if (Math.sqrt(dx*dx + dz*dz) < 16) {
         if (m.hp < m.maxHp * 0.3) {
           m.hp = 0; // instant kill
