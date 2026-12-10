@@ -1,0 +1,62 @@
+/* ════════════════════════════════════════════════════════════════
+   מעברים: שני סוגים בלבד בכל המשחק, עם אותם זמנים ועקומות (tokens.css)
+   1. ui-screen  — מסכי תפריט: נכנס בהחלקה ודהייה, כיוון לפי קדימה/אחורה
+   2. ui-veil    — מעבר סצנה (כניסה לעולם, יציאה, טעינה): וילון ים עם לוגו ופס התקדמות
+   השלב של המשחק נשמר ב-<html data-phase>: menu · loading · ready · game  (ui/kit/phase.js)
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── 1. מסכים ── */
+.ui-screen {
+  --dir: 1;                                   /* 1 = קדימה, -1 = אחורה (RTL: קדימה נכנס משמאל) */
+  position: fixed; inset: 0; z-index: var(--z-screen);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--sp-4);
+  padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateX(calc(var(--dir) * var(--slide) * -1));
+  transition: opacity var(--dur-screen) var(--ease-out),
+              transform var(--dur-screen) var(--ease-out),
+              visibility 0s linear var(--dur-screen);
+}
+html[data-nav="back"] .ui-screen { --dir: -1; }
+.ui-screen.is-active {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+  transition: opacity var(--dur-screen) var(--ease-out), transform var(--dur-screen) var(--ease-out), visibility 0s;
+}
+.ui-screen.is-leaving { transform: translateX(calc(var(--dir) * var(--slide))); }
+/* רקע משותף לכל מסכי התפריט: הים והשמיים של המשחק נראים מבעד לשכבה עדינה */
+.ui-screens-bg {
+  position: fixed; inset: 0; z-index: calc(var(--z-screen) - 1); pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 110%, rgba(8, 51, 94, .85) 0%, rgba(8, 51, 94, 0) 60%),
+    linear-gradient(180deg, rgba(4, 20, 40, .15), rgba(4, 20, 40, .45));
+  opacity: 0; transition: opacity var(--dur-veil) var(--ease-out);
+}
+html[data-phase="menu"] .ui-screens-bg { opacity: 1; }
+
+/* ── 2. וילון סצנה ── */
+.ui-veil {
+  position: fixed; inset: 0; z-index: var(--z-veil);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-4);
+  padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+  background:
+    url('../media/ui/meander.svg') bottom calc(var(--safe-b) + 4px) center / 20px 10px repeat-x,
+    var(--surface-sea);
+  color: var(--text-on-glass);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--dur-veil) var(--ease-out), visibility 0s linear var(--dur-veil);
+}
+.ui-veil.is-on {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity var(--dur-veil) var(--ease-out), visibility 0s;
+}
+.ui-veil .logo { transform: scale(.96); transition: transform var(--dur-veil) var(--ease-out); }
+.ui-veil.is-on .logo { transform: none; }
+.ui-veil__msg { font-size: var(--fs-md); color: var(--text-on-glass-soft); min-height: 1.5em; }
+.ui-veil .ui-bar { width: min(70vw, 320px); }
+.ui-veil .ui-bar__fill { box-shadow: 0 0 12px rgba(230, 199, 102, .6); }
+
+/* ── מה מוצג בכל שלב ── */
+html:not([data-phase="ready"]):not([data-phase="game"]) .hud { display: none !important; }
+html[data-phase="ready"] .hud { opacity: .55; }
+.hud { transition: opacity var(--dur-base) var(--ease-out); }

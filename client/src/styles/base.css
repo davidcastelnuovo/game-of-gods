@@ -1,0 +1,22 @@
+/* בסיס: איפוס, גופן גוף, כיוון, פוקוס. אין כאן ערכים קבועים — הכול מ-tokens.css */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  overflow: hidden;
+  background: var(--c-aegean-deep);
+  color: var(--c-ink);
+  font: 400 var(--fs-md)/1.5 var(--font-body);
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+canvas { display: block; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+button:disabled { cursor: not-allowed; }
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--c-gold-hi); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* גרסת ארטיפקט: אין חשבונות, הזמנות ושרת */
+html.gog-artifact .server-only { display: none !important; }

@@ -15,13 +15,6 @@ export const GM_SEA_SURFACE = GM_SEA_LEVEL + 1.45;
 state.currentGameMode = 'canvas'; // 'canvas' or 'game'
 state.gmState = null; // game mode state
 
-export function showModeSelect() {
-  ['weaponSelectScreen','godSelectScreen'].forEach(id => {
-    document.getElementById(id).style.display = 'none';
-  });
-  document.getElementById('modeSelectScreen').style.display = 'flex';
-}
-
 // ── Game World Generator ─────────────────────────────────────
 export function genGameWorld(sz) {
   _clearWorld();

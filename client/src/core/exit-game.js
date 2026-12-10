@@ -5,7 +5,7 @@ import { teardownSky } from '../render/sky.js';
 import { animBlocks, setOcean, world } from '../world/world-store.js';
 import { clearChunks } from '../world/chunks/chunk-meshes.js';
 import { animInteract, interactWorld } from '../world/interactive-blocks.js';
-import { locked, overlay } from '../input/pointer-lock.js';
+import { locked } from '../input/pointer-lock.js';
 import { ray } from '../player/targeting.js';
 import { creatures } from '../creatures/creatures.js';
 import { farTiles } from '../render/culling.js';
@@ -14,11 +14,15 @@ import { remotePlayers } from '../net/session.js';
 import { saveWorldNow } from '../world/persistence.js';
 import { villagers } from '../game-mode/villagers.js';
 import { acidProjectiles, gmMonsters } from '../game-mode/monsters.js';
-import { showWorldSelect } from '../ui/world-select.js';
+import { confirmDialog } from '../ui/kit/dialog.js';
+import { showScreen } from '../ui/kit/screens.js';
+import { coverVeil, revealVeil } from '../ui/kit/veil.js';
+import { setMode } from '../ui/kit/phase.js';
 
-// ── Exit game back to world select ─────────────────────
-export async function exitGame() {
-  if (!confirm('לצאת מהמשחק ולחזור לרשימת העולמות?')) return;
+// ── Exit game back to the title screen ─────────────────
+export async function exitGame({ ask = true } = {}) {
+  if (ask && !await confirmDialog('לצאת לתפריט הראשי?', { ok: 'יציאה', iconName: 'temple' })) return;
+  await coverVeil(state.isOwner ? 'שומרים את העולם…' : 'חוזרים לתפריט…');
   // Save first if owner
   if (state.isOwner) await saveWorldNow().catch(() => {});
   // Disconnect WS
@@ -29,15 +33,10 @@ export async function exitGame() {
   // Release pointer lock
   if (locked) { try { document.exitPointerLock(); } catch {} }
   state.gameStarted = false;
-  overlay.style.display = 'none';
   clearChunks();
   world.clear(); animBlocks.clear(); setOcean(null);
   creatures.forEach(c => scene.remove(c.group)); creatures.length = 0;
   remotePlayers.forEach(rp => scene.remove(rp.group)); remotePlayers.clear();
-  // Hide in-game HUD
-  ['saveBtn','inviteBtn','exitGameBtn','onlinePlayers','godBadge','believersBar'].forEach(id => {
-    const el = document.getElementById(id); if (el) el.style.display = 'none';
-  });
   // Clean up game mode
   villagers.forEach(v => scene.remove(v.group)); villagers.length = 0;
   gmMonsters.length = 0; state.gmState = null; state.currentGameMode = 'canvas';
@@ -47,9 +46,7 @@ export async function exitGame() {
   state.selectedGogCostume = null; state.selectedGogCreature = null;
   // Clean up sky
   teardownSky();
-  // Hide minimap and reset cooldown
-  const _mmEl = document.getElementById('miniMap');
-  if (_mmEl) _mmEl.style.display = 'none';
+  // Reset cooldown
   const _cdEl = document.getElementById('godPowerCooldown');
   if (_cdEl) _cdEl.style.display = 'none';
   state.godPowerCooldownRemaining = 0; state.godPowerCooldownMax = 0;
@@ -82,6 +79,8 @@ export async function exitGame() {
   interactWorld.clear();
   animInteract.clear();
   state.currentWorld = null; state.isOwner = false;
-  // Back to world select
-  showWorldSelect();
+  // Back to the title screen, then lift the veil
+  setMode('canvas');
+  showScreen('title', { back: true });
+  await revealVeil('menu');
 }

@@ -4,6 +4,7 @@ import { villagers } from '../game-mode/villagers.js';
 import { GM_STAGES } from '../game-mode/game-mode.js';
 import { enterGameMode } from '../game-mode/enter-game-mode.js';
 import { exitGame } from '../core/exit-game.js';
+import { iconSvg } from './kit/icons.js';
 
 // ── Victory / Game-Over screens ────────────────────────────
 function _fmtTime(ms) {
@@ -59,16 +60,12 @@ export function _showStageAnnouncement(stageIdx) {
   if (!el) return;
   const stageData = GM_STAGES[stageIdx];
   if (!stageData) return;
-  const icons = ['🌊', '⚡', '🔥', '☄️', '💀'];
-  const colors = ['#1a6bb5', '#7b2d8b', '#c9184a', '#e76f51', '#03045e'];
+  const icons = ['shield', 'bolt', 'temple'];
   const icon  = document.getElementById('stageAnnounceIcon');
   const title = document.getElementById('stageAnnounceTitle');
   const sub   = document.getElementById('stageAnnounceSub');
-  if (icon)  icon.textContent  = icons[stageIdx] || '⚡';
-  if (title) {
-    title.textContent = `שלב ${stageIdx + 1} — ${stageData.name}`;
-    title.style.color = colors[stageIdx] || '#1a6bb5';
-  }
+  if (icon)  icon.innerHTML   = iconSvg(icons[stageIdx] || 'bolt');
+  if (title) title.textContent = `שלב ${stageIdx + 1}: ${stageData.name}`;
   if (sub)   sub.textContent   = `${stageData.waves.length} גלים מתקרבים`;
   el.style.display = 'flex';
   setTimeout(() => { el.style.display = 'none'; }, 3500);
@@ -85,5 +82,5 @@ export function _exitToMenu() {
   ['victoryScreen','gameOverScreen'].forEach(id => {
     const el = document.getElementById(id); if (el) el.style.display = 'none';
   });
-  exitGame();
+  exitGame({ ask: false });
 }

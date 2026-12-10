@@ -10,6 +10,7 @@ import { farTiles } from '../render/culling.js';
 import { api } from '../net/api.js';
 import { villagers } from '../game-mode/villagers.js';
 import { acidProjectiles, gmMonsters } from '../game-mode/monsters.js';
+import { setVeilProgress } from '../ui/kit/veil.js';
 
 // ── World load / save ──────────────────────────────────
 function serializeWorld() {
@@ -81,14 +82,13 @@ function _loadWorldSync(blocks) {
   _spawnCreatureBlocks(creatureSpawns);
 }
 
+// לא לשמור באמצע טעינה: serializeWorld היה מחזיר עולם חלקי
+let loadingWorld = false;
+
 function _loadWorldAsync(blocks) {
   return new Promise(resolve => {
     _clearWorld();
-    const overlayMsg  = document.getElementById('overlayMsg');
-    const loadBar     = document.getElementById('loadBar');
-    const loadBarFill = document.getElementById('loadBarFill');
-    document.getElementById('overlay').style.display = 'flex';
-    loadBar.style.display = 'block';
+    loadingWorld = true;
 
     const regular = [], creatures = [];
     blocks.forEach(b =>
@@ -106,13 +106,11 @@ function _loadWorldAsync(blocks) {
         else setBlock(b.x, b.y, b.z, b.id);
       }
       const pct = Math.round(i / total * 100);
-      loadBarFill.style.width = pct + '%';
-      if (overlayMsg) overlayMsg.textContent = `טוען... ${pct}%`;
+      setVeilProgress(i / total, `טוען את העולם… ${pct}%`);
       if (i < total) { requestAnimationFrame(step); return; }
       flushChunks();
       _spawnCreatureBlocks(creatures);
-      loadBar.style.display = 'none';
-      if (overlayMsg) overlayMsg.textContent = 'לחץ בכל מקום כדי להתחיל לשחק';
+      loadingWorld = false;
       resolve();
     }
     requestAnimationFrame(step);
@@ -124,12 +122,11 @@ function _loadWorldAsync(blocks) {
 export async function saveWorldNow(silent) {
   if (!state.currentWorld || !state.isOwner) return;
   // לא לשמור באמצע טעינת עולם: serializeWorld היה מחזיר עולם חלקי ומוחק את השאר
-  if (document.getElementById('loadBar')?.style.display === 'block') return;
+  if (loadingWorld) return;
   try {
     await api('PUT', `/api/worlds/${state.currentWorld.id}/save`, { blocks: serializeWorld() });
-    const sb = document.getElementById('saveBtn');
-    if (sb) sb.textContent = '💾 שמור';
-    if (!silent) showInfo('💾 נשמר!', '#56c936', 1500);
+    document.getElementById('saveBtn').classList.remove('is-dirty');
+    if (!silent) showInfo('נשמר!', 'var(--c-olive)', 1500);
   } catch (e) {
     showInfo('❌ שגיאה בשמירה: ' + e.message, '#f77', 3000);
   }
@@ -139,8 +136,7 @@ export async function saveWorldNow(silent) {
 // Waits 5 s of inactivity then saves silently.
 export function triggerDirtySave() {
   if (!state.isOwner) return;
-  const sb = document.getElementById('saveBtn');
-  if (sb && sb.style.display !== 'none') sb.textContent = '💾 שמור •';
+  document.getElementById('saveBtn').classList.add('is-dirty');
   if (state.dirtySaveTimer) clearTimeout(state.dirtySaveTimer);
   state.dirtySaveTimer = setTimeout(() => {
     state.dirtySaveTimer = null;

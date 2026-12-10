@@ -1,0 +1,132 @@
+/* ════════════════════════════════════════════════════════════════
+   HUD נקי: בר מאמינים אחד במרכז-למעלה (+ קו חיים דק כשנפגעים),
+   שני כפתורי פינה (תפריט, ספרייה), מיני-מפה, מקש כוח האל, כוונת.
+   כולם על משטח זכוכית אחד (.ui-glass) ומשאירים את מרכז המסך פנוי.
+   ════════════════════════════════════════════════════════════════ */
+.hud { position: fixed; z-index: var(--z-hud); }
+
+/* כוונת */
+#crosshair { top: 50%; left: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); pointer-events: none; }
+#crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(255, 255, 255, .9); box-shadow: 0 0 2px rgba(0, 0, 0, .8); }
+#crosshair::before { width: 2px; height: 100%; left: 50%; transform: translateX(-50%); }
+#crosshair::after  { height: 2px; width: 100%; top: 50%; transform: translateY(-50%); }
+html.gog-touch #crosshair { opacity: .6; }
+
+/* ── בר המאמינים ── */
+#believersBar {
+  top: var(--safe-t); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3); border-radius: var(--r-pill);
+  font: 700 var(--fs-sm)/1 var(--font-body); pointer-events: none;
+}
+#believersBar .bbIcon { color: var(--c-believers); font-size: 1.15em; }
+#believersBar .ui-bar { width: clamp(90px, 20vw, 200px); height: 6px; --bar-color: var(--c-believers); }
+#believersBar .bbVal { min-width: 2ch; font-variant-numeric: tabular-nums; }
+#believersBar .bbLife {
+  position: absolute; inset: auto var(--sp-3) -6px; height: 3px; --bar-color: var(--c-life);
+  opacity: 0; transition: opacity var(--dur-base);
+}
+#believersBar .bbLife.hurt { opacity: 1; }
+
+/* ── הודעה קצרה (#info, ui/info.js) ── */
+#info {
+  top: calc(var(--safe-t) + var(--hud-btn) + var(--sp-2)); left: 50%; transform: translate(-50%, -6px);
+  z-index: var(--z-toast); max-width: min(90vw, 560px);
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md);
+  border-inline-start: 4px solid var(--toast-accent, var(--c-gold-hi));
+  font-size: var(--fs-sm); text-align: center; white-space: pre-line; pointer-events: none;
+  opacity: 0; transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+#info.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── כפתורי פינה ── */
+#menuDropdown { top: var(--safe-t); left: var(--safe-l); z-index: var(--z-sheet); }
+#libBtn       { top: var(--safe-t); right: var(--safe-r); }
+#menuDropdownContent {
+  position: absolute; top: calc(100% + var(--sp-2)); left: 0;
+  width: min(260px, 70vw); padding: var(--sp-2); gap: var(--sp-1);
+  transform-origin: top left;
+  opacity: 0; visibility: hidden; transform: scale(.94) translateY(-4px);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base);
+}
+#menuDropdown.open #menuDropdownContent { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+#menuDropdownContent .ui-btn--menu .ui-icon { color: var(--c-aegean); }
+#menuDropdownContent .ui-divider { margin: var(--sp-1) 0; }
+#godBadge { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); font: 700 var(--fs-md)/1.2 var(--font-display); }
+#onlinePlayers { padding: 0 var(--sp-3); font-size: var(--fs-xs); color: var(--c-ink-soft); line-height: 1.8; }
+#onlinePlayers:empty { display: none; }
+html:not(.is-owner) .owner-only { display: none !important; }
+
+/* ── מיני-מפה (במצב "הגנה על הכפר") ── */
+#miniMap {
+  top: calc(var(--safe-t) + var(--hud-btn) + var(--sp-2)); right: var(--safe-r);
+  width: var(--minimap); height: var(--minimap); border-radius: 50%; overflow: hidden;
+  box-shadow: 0 0 0 var(--bw) var(--c-gold), var(--shadow-2);
+}
+html:not([data-mode="game"]) #miniMap { display: none; }
+#miniMapCanvas { width: 100%; height: 100%; image-rendering: pixelated; }
+
+/* ── מקש כוח האל ── */
+#godPowerCooldown {
+  bottom: var(--safe-b); left: 50%; transform: translateX(-50%);
+  display: none; flex-direction: column; align-items: center; gap: 2px;
+}
+#godPowerKey {
+  position: relative; overflow: hidden;
+  width: var(--hud-btn); height: var(--hud-btn); border-radius: var(--r-md);
+  display: grid; place-items: center; font-size: calc(var(--hud-btn) * .46);
+  box-shadow: inset 0 0 0 var(--bw) var(--c-gold), var(--shadow-1);
+}
+#godPowerKey .cdOverlay { position: absolute; inset: 0; background: rgba(4, 20, 40, .72); transform-origin: bottom; transform: scaleY(0); transition: transform .1s linear; }
+#godPowerKey .cdIcon { position: relative; }
+#godPowerCdText { min-height: 1em; font: 700 var(--fs-xs)/1 var(--font-body); color: var(--c-white); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
+html.gog-touch #godPowerCooldown { bottom: calc(var(--safe-b) + 4px); }
+
+/* ── מתחת למים ── */
+#underwaterOverlay { inset: 0; pointer-events: none; display: none; z-index: calc(var(--z-hud) - 1); }
+#underwaterOverlay .uw-tint { position: absolute; inset: 0; background: rgba(40, 130, 210, .22); animation: uw-tint 3.5s ease-in-out infinite; }
+#underwaterOverlay .uw-rays {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 42% 28% at 28% 16%, rgba(190, 240, 255, .30) 0%, transparent 65%),
+    radial-gradient(ellipse 32% 22% at 72% 12%, rgba(160, 225, 255, .24) 0%, transparent 65%);
+  animation: uw-rays 5s ease-in-out infinite alternate;
+}
+#underwaterOverlay .uw-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(10, 50, 110, .35) 100%); }
+@keyframes uw-tint { 50% { background: rgba(55, 150, 225, .26); } }
+@keyframes uw-rays { to { transform: scaleX(1.04) translateY(-2%); opacity: .85; } }
+
+/* ── הכרזת שלב ── */
+#stageAnnounce {
+  inset: 0; z-index: var(--z-modal); display: none; align-items: center; justify-content: center;
+  pointer-events: none; animation: ui-fade var(--dur-screen) var(--ease-out);
+}
+#stageAnnounce .ui-panel { width: auto; min-width: min(80vw, 380px); align-items: center; animation: ui-pop var(--dur-screen) var(--ease-swing); }
+#stageAnnounceIcon { font-size: calc(var(--fs-hero) * .8); color: var(--c-aegean); }
+#stageAnnounceSub { font-size: var(--fs-md); color: var(--c-ink-soft); }
+
+/* ── מסכי ניצחון / הפסד ── */
+.end-screen { position: fixed; inset: 0; z-index: var(--z-modal); display: none; align-items: center; justify-content: center; background: var(--surface-scrim); animation: ui-fade var(--dur-screen) var(--ease-out); }
+.end-screen .ui-panel { animation: ui-pop var(--dur-screen) var(--ease-swing); }
+.end-screen__icon { align-self: center; font-size: calc(var(--fs-hero) * .7); color: var(--c-gold); }
+#gameOverScreen .end-screen__icon { color: var(--c-danger); }
+.endScreenStats { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-2) 0; border-block: 1px solid var(--line-soft); }
+.endStatRow { display: flex; justify-content: space-between; font-size: var(--fs-sm); color: var(--c-ink-soft); }
+.endStatRow .val { font-weight: 700; color: var(--c-ink); }
+@keyframes ui-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── טלפון לאורך בזמן משחק: לבקש לסובב ── */
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  html.gog-touch[data-phase="game"] .rotate-hint,
+  html.gog-touch[data-phase="ready"] .rotate-hint {
+    display: flex; position: fixed; inset: 0; z-index: var(--z-toast);
+    flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3);
+    background: var(--surface-sea); color: var(--c-white); font: 700 var(--fs-lg)/1.3 var(--font-display); text-align: center;
+  }
+  .rotate-hint .ui-icon { font-size: 3rem; color: var(--c-gold-hi); animation: rotate-tilt 1.6s var(--ease-out) infinite; }
+}
+@keyframes rotate-tilt { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+
+/* שינויים שלא נשמרו: נקודה ליד "שמור" (world/persistence.js) */
+#saveBtn.is-dirty span::after { content: ' •'; color: var(--c-gold); }

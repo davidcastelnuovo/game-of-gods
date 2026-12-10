@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#2a2520">
+<meta name="theme-color" content="#08335E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,316 +12,220 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;800;900&family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Heebo:wght@300;400;500;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Cinzel:wght@700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<!-- ── LOGIN SCREEN ───────────────────────────────────── -->
-<div id="loginScreen" class="gamePanel">
-  <div class="gogTorch gogTorchL"></div>
-  <div class="gogTorch gogTorchR"></div>
-  <div class="rbCard">
-    <div class="rbLogo">
-      <span class="rbLogoIcon">⚡</span>
-      <span class="rbLogoTitle">משחקי האלים</span>
-      <span class="rbLogoSub">Game of GODS • Multiplayer</span>
-    </div>
-    <input id="loginUser" class="gpInput" placeholder="👤  שם משתמש" autocomplete="username" />
-    <input id="loginPass" class="gpInput" type="password" placeholder="🔒  סיסמה" autocomplete="current-password" />
-    <button id="loginBtn" class="gpBtn primary" style="margin-top:4px">▶ כניסה למשחק</button>
-    <button id="registerBtn" class="gpBtn secondary">+ הרשמה — משתמש חדש</button>
-    <div id="loginErr" class="gpErr"></div>
+<!-- ════ מסכי תפריט: כולם בנויים מאותם רכיבים (styles/components.css), מעבר אחיד (ui/kit/screens.js) ════ -->
+<div class="ui-screens-bg"></div>
+
+<!-- פתיחה: כפתור אחד, ושני מצבים משניים -->
+<section class="ui-screen ui-screen--title" data-screen="title">
+  <div class="logo">
+    <i class="logo__mark" data-icon="bolt"></i>
+    <h1 class="logo__name">משחקי האלים</h1>
+    <div class="logo__sub">GAME OF GODS</div>
   </div>
+  <button class="ui-btn ui-btn--primary ui-btn--hero" data-action="play" autofocus><i data-icon="play"></i>שחק</button>
+  <nav class="title-menu">
+    <button class="ui-btn" data-action="worlds"><i data-icon="island"></i>העולמות שלי</button>
+    <button class="ui-btn" data-action="defend"><i data-icon="shield"></i>הגנה על הכפר</button>
+  </nav>
+</section>
+
+<!-- כניסה לחשבון: רק בגרסת השרת (מולטיפלייר) -->
+<section class="ui-screen" data-screen="login">
+  <div class="ui-panel">
+    <div class="ui-panel__head">
+      <button class="ui-btn ui-btn--ghost ui-btn--icon" data-action="back" aria-label="חזרה"><i data-icon="back"></i></button>
+      <h2 class="ui-title">כניסה</h2>
+      <span class="screen-head__spacer"></span>
+    </div>
+    <input id="loginUser" class="ui-input" placeholder="שם משתמש" autocomplete="username" autofocus />
+    <input id="loginPass" class="ui-input" type="password" placeholder="סיסמה" autocomplete="current-password" />
+    <button id="loginBtn" class="ui-btn ui-btn--primary"><i data-icon="user"></i>כניסה</button>
+    <button id="registerBtn" class="ui-btn ui-btn--secondary"><i data-icon="plus"></i>משתמש חדש</button>
+    <p id="loginErr" class="ui-error" role="alert"></p>
+  </div>
+</section>
+
+<!-- העולמות שלי -->
+<section class="ui-screen" data-screen="worlds">
+  <div class="ui-panel ui-panel--wide">
+    <div class="ui-panel__head">
+      <button class="ui-btn ui-btn--ghost ui-btn--icon" data-action="back" aria-label="חזרה"><i data-icon="back"></i></button>
+      <h2 class="ui-title">העולמות שלי</h2>
+      <span class="screen-head__spacer"></span>
+    </div>
+    <div id="worldList" class="ui-list"></div>
+    <div class="ui-row">
+      <input id="newWorldName" class="ui-input" placeholder="שם לעולם חדש" maxlength="30" />
+      <button id="createWorldConfirm" class="ui-btn ui-btn--primary"><i data-icon="plus"></i>צור</button>
+    </div>
+    <div class="ui-row server-only">
+      <input id="inviteCodeInput" class="ui-input" placeholder="קוד הזמנה" />
+      <button id="joinInviteBtn" class="ui-btn ui-btn--secondary"><i data-icon="link"></i>הצטרף</button>
+    </div>
+    <p id="worldSelectErr" class="ui-error" role="alert"></p>
+    <button id="logoutBtn" class="ui-btn ui-btn--ghost server-only">התנתק</button>
+  </div>
+</section>
+
+<!-- בחירת אל: קרוסלה, הנשק נגזר מהאל -->
+<section class="ui-screen ui-screen--gods" data-screen="gods">
+  <header class="screen-head">
+    <button class="ui-btn ui-btn--icon" data-action="back" aria-label="חזרה"><i data-icon="back"></i></button>
+    <h2 class="ui-title">בחר את האל שלך</h2>
+    <span class="screen-head__spacer"></span>
+  </header>
+  <button class="ui-btn ui-btn--icon god-nav god-nav--prev" data-action="god-prev" aria-label="הקודם"><i data-icon="back"></i></button>
+  <div class="god-carousel" id="godCarousel" role="listbox" aria-label="אלים"></div>
+  <button class="ui-btn ui-btn--icon god-nav god-nav--next" data-action="god-next" aria-label="הבא"><i data-icon="next"></i></button>
+  <footer class="god-footer">
+    <div class="god-info">
+      <div class="god-info__name" id="godName"></div>
+      <div class="god-info__desc" id="godDesc"></div>
+      <div class="god-info__weapon"><span class="ui-chip" id="godWeapon"></span></div>
+    </div>
+    <button class="ui-btn ui-btn--primary ui-btn--hero" data-action="confirm-god" id="godConfirmBtn"><i data-icon="play"></i><span>שחק</span></button>
+  </footer>
+</section>
+
+<!-- נטען: הקשה/לחיצה נועלת את העכבר ומתחילה (input/pointer-lock.js) -->
+<section id="overlay" class="ui-screen ui-screen--start">
+  <div class="start-cta ui-glass"><i data-icon="play"></i><span id="overlayMsg">לחץ כדי לשחק</span></div>
+  <div class="start-keys">
+    <span class="ui-chip"><kbd>WASD</kbd> הליכה</span>
+    <span class="ui-chip"><kbd>עכבר</kbd> מבט</span>
+    <span class="ui-chip"><kbd>Space</kbd> קפיצה · פעמיים = טיסה</span>
+    <span class="ui-chip"><kbd>לחיצה שמאלית</kbd> שבירה</span>
+    <span class="ui-chip"><kbd>ימנית / F</kbd> הנחה</span>
+    <span class="ui-chip"><kbd>R</kbd> כוח האל</span>
+    <span class="ui-chip"><kbd>Esc</kbd> עצירה</span>
+  </div>
+</section>
+
+<!-- וילון סצנה: כניסה, יציאה וטעינה (ui/kit/veil.js) -->
+<div id="veil" class="ui-veil" aria-live="polite">
+  <div class="logo">
+    <i class="logo__mark" data-icon="bolt"></i>
+    <div class="logo__name">משחקי האלים</div>
+  </div>
+  <div class="ui-bar"><div class="ui-bar__fill"></div></div>
+  <div class="ui-veil__msg"></div>
 </div>
 
-<!-- ── WORLD SELECT SCREEN ────────────────────────────── -->
-<div id="worldSelectScreen" class="gamePanel" style="display:none">
-  <div class="gogTorch gogTorchL"></div>
-  <div class="gogTorch gogTorchR"></div>
-  <div class="rbCard" style="max-width:440px">
-    <div class="rbTitle">🌍 העולמות שלי</div>
-    <div id="worldList"></div>
-    <button id="newWorldBtn" class="gpBtn primary">+ צור עולם חדש</button>
-    <hr class="gpDivider"/>
-    <div class="inviteRow">
-      <input id="inviteCodeInput" class="gpInput" placeholder="🔗 קוד הזמנה" />
-      <button id="joinInviteBtn" class="gpBtn secondary">הצטרף</button>
-    </div>
-    <div id="worldSelectErr" class="gpErr"></div>
-    <button id="logoutBtn" class="gpBtn danger">↩ התנתק</button>
-  </div>
-</div>
+<!-- ════ HUD: בר מאמינים אחד, שני כפתורי פינה, מיני-מפה, כוח האל (styles/hud.css) ════ -->
+<div id="crosshair" class="hud"></div>
 
-<!-- ── CREATE WORLD SCREEN ────────────────────────────── -->
-<div id="createWorldScreen" class="gamePanel" style="display:none">
-  <div class="gogTorch gogTorchL"></div>
-  <div class="gogTorch gogTorchR"></div>
-  <div class="rbCard" style="max-width:440px">
-    <div class="rbTitle">🏝️ עולם חדש — איי יוון</div>
-    <p style="color:#c8b89a;font-size:.88rem;line-height:1.6;direction:rtl;text-align:center;margin:6px 0 10px">
-      עולם אחד גדול שכולו ים ואיים בסגנון האיים היווניים (קיקלדס).<br>
-      בכל אי: הרים, כפר דייגים עם בתים לבנים וחלונות כחולים, טחנת רוח, באר, נחל הר, ומרינה עם ספינות.
-    </p>
-    <input id="newWorldName" class="gpInput" placeholder="✏️  שם העולם" maxlength="30" />
-    <button id="createWorldConfirm" class="gpBtn primary">🏝️ צור עולם!</button>
-    <button id="createWorldCancel" class="gpBtn">← חזרה</button>
-    <div id="createWorldErr" class="gpErr"></div>
-  </div>
-</div>
-
-<!-- ── GOD SELECT SCREEN ──────────────────────────────── -->
-<div id="godSelectScreen" style="display:none">
-  <!-- HUD: top-left health/mana bars -->
-  <div class="gogHudBars">
-    <div class="gogBar"><div class="gogBarIcon" style="color:#ff3333">❤</div><div class="gogBarTrack"><div class="gogBarFill hp" style="width:100%"></div></div></div>
-    <div class="gogBar"><div class="gogBarIcon" style="color:#33aaff">◆</div><div class="gogBarTrack"><div class="gogBarFill mp" style="width:80%"></div></div></div>
-  </div>
-  <!-- HUD: top-right compass + LIVE -->
-  <div class="gogHudRight">
-    <div class="gogLive"><div class="gogLiveDot"></div>LIVE</div>
-    <div class="gogCompass">
-      <span class="gogCompassN">N</span><span class="gogCompassS">S</span>
-      <span class="gogCompassE">E</span><span class="gogCompassW">W</span>
-      <div class="gogCompassNeedle"></div>
-    </div>
-  </div>
-  <!-- Torches -->
-  <div class="gogTorch gogTorchL"></div>
-  <div class="gogTorch gogTorchR"></div>
-  <!-- Header -->
-  <div class="gogHeader">
-    <div class="gogBigTitle">GAMES OF GODS</div>
-    <div class="gogSubTitle">ספריית דמויות של אלי יוון</div>
-  </div>
-  <!-- 4×2 grid (filled by JS) -->
-  <div class="gogGrid" id="gogGrid"></div>
-  <!-- Footer -->
-  <div class="gogFooter">
-    <div class="gogDesc" id="godDesc">לחץ על אל לבחירה</div>
-    <div class="gogBtnRow">
-      <button id="godBackBtn"    class="gogBtn gogBtnBack">← חזרה</button>
-      <button id="godConfirmBtn" class="gogBtn" disabled>המשך ⚡</button>
-    </div>
-  </div>
-  <!-- Bottom corners -->
-  <div class="gogHudBarsBot">
-    <div class="gogBar"><div class="gogBarIcon" style="color:#ff3333">❤</div><div class="gogBarTrack"><div class="gogBarFill hp" style="width:100%"></div></div></div>
-  </div>
-  <div class="gogLiveSmall"><div class="gogLiveSmallDot"></div>LIVE</div>
-</div>
-
-<!-- ── WEAPON SELECT SCREEN ───────────────────────────────── -->
-<div id="weaponSelectScreen" style="display:none">
-  <div class="gogHudBars">
-    <div class="gogBar"><div class="gogBarIcon" style="color:#ff3333">❤</div><div class="gogBarTrack"><div class="gogBarFill hp" style="width:100%"></div></div></div>
-    <div class="gogBar"><div class="gogBarIcon" style="color:#33aaff">◆</div><div class="gogBarTrack"><div class="gogBarFill mp" style="width:80%"></div></div></div>
-  </div>
-  <div class="gogHudRight">
-    <div class="gogLive"><div class="gogLiveDot"></div>LIVE</div>
-    <div class="gogCompass">
-      <span class="gogCompassN">N</span><span class="gogCompassS">S</span>
-      <span class="gogCompassE">E</span><span class="gogCompassW">W</span>
-      <div class="gogCompassNeedle"></div>
-    </div>
-  </div>
-  <div class="gogTorch gogTorchL"></div>
-  <div class="gogTorch gogTorchR"></div>
-  <div class="gogHeader">
-    <div class="gogBigTitle">GAMES OF GODS</div>
-    <div class="gogSubTitle">ספריית כלי נשק של אלי יוון</div>
-  </div>
-  <div class="gogGrid" id="weaponSelectGrid"></div>
-  <div class="gogFooter">
-    <div class="gogDesc" id="weaponSelectDesc">בחר נשק לקרב</div>
-    <div class="gogBtnRow">
-      <button id="weaponBackBtn"    class="gogBtn gogBtnBack">← חזרה</button>
-      <button id="weaponConfirmBtn" class="gogBtn" disabled>כנס למשחק ⚔️</button>
-    </div>
-  </div>
-  <div class="gogLiveSmall"><div class="gogLiveSmallDot"></div>LIVE</div>
-</div>
-
-<!-- ── MODE SELECT SCREEN ───────────────────────────────── -->
-<div id="modeSelectScreen" style="display:none">
-  <div class="gogHudBars">
-    <div class="gogBar"><div class="gogBarIcon" style="color:#ff3333">❤</div><div class="gogBarTrack"><div class="gogBarFill hp" style="width:100%"></div></div></div>
-    <div class="gogBar"><div class="gogBarIcon" style="color:#33aaff">◆</div><div class="gogBarTrack"><div class="gogBarFill mp" style="width:80%"></div></div></div>
-  </div>
-  <div class="gogHudRight">
-    <div class="gogLive"><div class="gogLiveDot"></div>LIVE</div>
-  </div>
-  <div class="gogTorch gogTorchL"></div>
-  <div class="gogTorch gogTorchR"></div>
-  <div class="gogHeader">
-    <div class="gogBigTitle">GAMES OF GODS</div>
-    <div class="gogSubTitle">בחר מוד משחק</div>
-  </div>
-  <div class="modeCards">
-    <div class="modeCard" id="modeCanvas">
-      <div class="modeIcon">🎨</div>
-      <div class="modeTitle">מוד קאנבה</div>
-      <div class="modeDesc">בנייה חופשית, יצירה ללא גבולות.<br>בנה עולמות, הנח מבנים, ספון יצורים.<br>המקבילה לקריאייטיב במיינקראפט.</div>
-    </div>
-    <div class="modeCard" id="modeGame">
-      <div class="modeIcon">⚔️</div>
-      <div class="modeTitle">מוד המשחק</div>
-      <div class="modeDesc">תחרות האלים! הצל כפרים ממפלצות,<br>צבור מאמינים וכוח אלוהי.<br>הישרד או הפוך לבן תמותה!</div>
-    </div>
-  </div>
-  <div class="gogFooter">
-    <div class="gogBtnRow">
-      <button id="modeBackBtn" class="gogBtn gogBtnBack">← חזרה</button>
-    </div>
-  </div>
-</div>
-
-<!-- ── GAME MODE HUD ───────────────────────────────────── -->
-<!-- ── IN-GAME HUD EXTRAS ──────────────────────────────── -->
-
-<!-- Dropdown menu for left-side buttons -->
-<div id="menuDropdown">
-  <button id="menuToggleBtn">☰</button>
-  <div id="menuDropdownContent">
-    <button id="saveBtn">💾 שמור</button>
-    <button id="inviteBtn">🔗 הזמן חבר</button>
-    <button id="exitGameBtn">🏠 יציאה</button>
-    <div id="onlinePlayers"></div>
-    <div id="godBadge"></div>
-  </div>
-</div>
-
-<!-- ── HUD: בר אחד — מאמינים (וקו חיים דק שמופיע רק כשנפגעים) ── -->
-<div id="believersBar">
-  <span class="bbIcon">🙏</span>
-  <div class="bbTrack"><div class="bbFill" id="believersFill"></div></div>
+<div id="believersBar" class="hud ui-glass">
+  <i class="bbIcon" data-icon="believers"></i>
+  <div class="ui-bar"><div class="ui-bar__fill" id="believersFill"></div></div>
   <span class="bbVal" id="believersVal">0</span>
-  <div class="bbLife" id="lifeLine"><div class="bbLifeFill" id="lifeFill"></div></div>
-</div>
-<div id="underwaterOverlay">
-  <div class="uw-tint"></div>
-  <div class="uw-rays"></div>
-  <div class="uw-vignette"></div>
+  <div class="bbLife ui-bar" id="lifeLine"><div class="ui-bar__fill" id="lifeFill"></div></div>
 </div>
 
-<div id="overlay">
-  <h1>⚡ משחקי האלים — Game of GODS</h1>
-  <p id="overlayMsg">לחץ בכל מקום כדי להתחיל לשחק</p>
-  <div id="loadBar" style="display:none; width:260px; background:rgba(255,255,255,0.15);
-       border-radius:8px; overflow:hidden; height:18px; margin:2px 0 6px">
-    <div id="loadBarFill" style="height:100%; width:0%; background:#56c936;
-         border-radius:8px; transition:width 0.08s linear"></div>
+<div id="menuDropdown" class="hud">
+  <button id="menuToggleBtn" class="ui-hud-btn ui-glass" aria-label="תפריט"><i data-icon="menu"></i></button>
+  <div id="menuDropdownContent" class="ui-panel">
+    <div id="godBadge"></div>
+    <button id="saveBtn" class="ui-btn ui-btn--menu owner-only"><i data-icon="save"></i><span>שמור</span></button>
+    <button id="inviteBtn" class="ui-btn ui-btn--menu owner-only server-only"><i data-icon="link"></i><span>הזמן חבר</span></button>
+    <div id="onlinePlayers" class="server-only"></div>
+    <hr class="ui-divider">
+    <button id="exitGameBtn" class="ui-btn ui-btn--menu"><i data-icon="temple"></i><span>יציאה לתפריט</span></button>
   </div>
-  <small>
-    WASD / חצים = הזזה &nbsp;|&nbsp; Space = קפיצה<br>
-    עכבר = הסתכלות סביב<br>
-    לחיצה שמאל = שבור בלוק &nbsp;|&nbsp; לחיצה ימין / F = הצב בלוק<br>
-    גלגלת עכבר / Q E = החלף בלוק &nbsp;|&nbsp; מקשים 1–9 = בחר בלוק<br>
-    לחיצה כפולה על Space = הפעל/כבה טיסה 🕊️<br>
-    בטיסה: Space = עלה &nbsp;|&nbsp; Shift = רד<br>
-    Esc = השהה
-  </small>
-</div>
-<!-- ── MINI-MAP ──────────────────────────────────────── -->
-<div id="miniMap">
-  <canvas id="miniMapCanvas" width="130" height="130"></canvas>
 </div>
 
-<!-- ── GOD POWER COOLDOWN ────────────────────────────── -->
-<div id="godPowerCooldown">
-  <div id="godPowerKey">
+<button id="libBtn" class="hud ui-hud-btn ui-glass" title="ספרייה" aria-label="ספרייה"><i data-icon="book"></i></button>
+
+<div id="miniMap" class="hud"><canvas id="miniMapCanvas" width="130" height="130"></canvas></div>
+
+<div id="godPowerCooldown" class="hud">
+  <div id="godPowerKey" class="ui-glass">
     <div class="cdOverlay" id="cdOverlay"></div>
     <span class="cdIcon" id="cdIcon">R</span>
   </div>
   <div id="godPowerCdText"></div>
 </div>
 
+<div id="info" class="hud ui-glass" role="status"></div>
 
-<!-- ── STAGE ANNOUNCEMENT ──────────────────────────────── -->
-<div id="stageAnnounce">
-  <div id="stageAnnounceScroll">
-    <div id="stageAnnounceIcon"></div>
-    <div id="stageAnnounceTitle"></div>
+<div id="underwaterOverlay" class="hud">
+  <div class="uw-tint"></div>
+  <div class="uw-rays"></div>
+  <div class="uw-vignette"></div>
+</div>
+
+<div class="rotate-hint"><i data-icon="phone"></i>סובבו את המכשיר לרוחב</div>
+
+<!-- ── הכרזת שלב ומסכי סיום (הגנה על הכפר) ── -->
+<div id="stageAnnounce" class="hud">
+  <div class="ui-panel">
+    <i id="stageAnnounceIcon" data-icon="shield"></i>
+    <div id="stageAnnounceTitle" class="ui-title"></div>
     <div id="stageAnnounceSub"></div>
   </div>
 </div>
-<!-- ── VICTORY SCREEN ────────────────────────────────── -->
-<div id="victoryScreen">
-  <div class="endScreenBox">
-    <div class="endScreenTitle">🏆 ניצחון! 🏆<br><span style="font-size:.7rem;color:#c8a840">הוכחת שאתה אל אמיתי!</span></div>
+
+<div id="victoryScreen" class="end-screen">
+  <div class="ui-panel">
+    <i class="end-screen__icon" data-icon="bolt"></i>
+    <h2 class="ui-title">ניצחון!</h2>
+    <p class="ui-text">הוכחת שאתה אל אמיתי</p>
     <div class="endScreenStats" id="victoryStats"></div>
-    <button class="endScreenBtn" id="victoryRestartBtn">▶ שחק שוב</button>
-    <button class="endScreenBtn" style="background:linear-gradient(to bottom,#444,#222);border-color:#888;margin-top:-8px" id="victoryExitBtn">🏠 חזרה לתפריט</button>
+    <button class="ui-btn ui-btn--primary" id="victoryRestartBtn"><i data-icon="play"></i>שחק שוב</button>
+    <button class="ui-btn ui-btn--ghost" id="victoryExitBtn"><i data-icon="temple"></i>חזרה לתפריט</button>
   </div>
 </div>
 
-<!-- ── GAME OVER SCREEN ───────────────────────────────── -->
-<div id="gameOverScreen">
-  <div class="endScreenBox">
-    <div class="endScreenTitle">💀 נפלת...<br><span style="font-size:.7rem;color:#ff8888">הפכת לבן תמותה</span></div>
+<div id="gameOverScreen" class="end-screen">
+  <div class="ui-panel">
+    <i class="end-screen__icon" data-icon="shield"></i>
+    <h2 class="ui-title">נפלת…</h2>
+    <p class="ui-text">הפכת לבן תמותה</p>
     <div class="endScreenStats" id="gameOverStats"></div>
-    <button class="endScreenBtn" id="gameOverRestartBtn">▶ נסה שוב</button>
-    <button class="endScreenBtn" style="background:linear-gradient(to bottom,#444,#222);border-color:#888;margin-top:-8px" id="gameOverExitBtn">🏠 חזרה לתפריט</button>
+    <button class="ui-btn ui-btn--primary" id="gameOverRestartBtn"><i data-icon="play"></i>נסה שוב</button>
+    <button class="ui-btn ui-btn--ghost" id="gameOverExitBtn"><i data-icon="temple"></i>חזרה לתפריט</button>
   </div>
 </div>
 
-<div id="crosshair"></div>
-<div id="info"></div>
-
-<button id="libBtn" title="ספריית מבנים ויצורים">📚</button>
-
-<div id="libPanel">
+<!-- ════ ספרייה: גיליון שיש מימין (styles/library.css) ════ -->
+<div id="libPanel" class="ui-panel">
   <div id="libTabs">
-    <button id="libCloseBtn" title="סגור ספריה">✕</button>
-    <button class="lTab" data-tab="blocks">🧱<br>בלוקים</button>
-    <button class="lTab sel" data-tab="structs">🏗️<br>מבנים</button>
-    <button class="lTab" data-tab="interact">🚪<br>דלתות</button>
-    <button class="lTab" data-tab="creatures">🐾<br>יצורים</button>
-    <button class="lTab" data-tab="costumes">👗<br>תלבושת</button>
-    <button class="lTab" data-tab="world">🌍<br>עולם</button>
+    <button class="lTab" data-tab="blocks"><span>🧱</span>בלוקים</button>
+    <button class="lTab sel" data-tab="structs"><span>🏛️</span>מבנים</button>
+    <button class="lTab" data-tab="interact"><span>🚪</span>דלתות</button>
+    <button class="lTab" data-tab="creatures"><span>🐾</span>יצורים</button>
+    <button class="lTab" data-tab="costumes"><span>👑</span>תלבושת</button>
+    <button class="lTab" data-tab="world"><span>🌍</span>עולם</button>
+    <button id="libCloseBtn" class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="סגור"><i data-icon="close"></i></button>
   </div>
   <div id="libBody">
-
-    <!-- ── BLOCKS ── -->
-    <div id="tab-blocks" style="display:none">
-      <div class="lSection">🧱 בחר בלוק לבנייה</div>
+    <div id="tab-blocks" hidden>
+      <div class="lSection">בחר בלוק לבנייה</div>
       <div class="libGrid" id="blockGrid"></div>
     </div>
-
-    <!-- ── STRUCTURES ── -->
     <div id="tab-structs">
-      <div class="lSection">⚒ לחץ על מבנה ← לחץ F להנחה</div>
+      <div class="lSection">לחץ על מבנה ← לחץ F להנחה</div>
       <div class="libGrid" id="structGrid"></div>
     </div>
-
-    <!-- ── INTERACT / DOORS ── -->
-    <div id="tab-interact" style="display:none">
-      <div class="lSection">🚪 קליק ימני להנחה</div>
+    <div id="tab-interact" hidden>
+      <div class="lSection">קליק ימני להנחה</div>
       <div class="libGrid" id="interactGrid"></div>
     </div>
-
-    <!-- ── CREATURES ── -->
-    <div id="tab-creatures" style="display:none">
-      <div class="lSection">🐉 יצורים מיתולוגיים</div>
+    <div id="tab-creatures" hidden>
+      <div class="lSection">יצורים מיתולוגיים</div>
       <div class="libGogGrid" id="libGogCreatureGrid"></div>
     </div>
-
-    <!-- ── COSTUMES ── -->
-    <div id="tab-costumes" style="display:none">
-      <div class="lSection">👑 תלבושות אלים</div>
+    <div id="tab-costumes" hidden>
+      <div class="lSection">תלבושות אלים</div>
       <div class="libGogGrid" id="libGogCostumeGrid"></div>
     </div>
-
-    <!-- ── WORLD SIZE ── -->
-    <div id="tab-world" style="display:none">
-      <div class="lSection">🌍 גודל עולם</div>
-      <button class="wBtn active" data-size="26" id="wBtn26">🗺️ קטן — 26×26</button>
-      <button class="wBtn" data-size="64" id="wBtn64">🗺️ בינוני — 64×64</button>
-      <button class="wBtn" data-size="100" id="wBtn100">🗺️ גדול — 100×100</button>
-      <div class="lSection" style="margin-top:12px">⚠️ על גדלים</div>
-      <div style="color:#8a7a5a;font-size:.62rem;line-height:2;font-family:'Press Start 2P',monospace">
-        26×26 ✅ מהיר<br>
-        64×64 ✅ שוטף<br>
-        100×100 ⚠️ קצת איטי
-      </div>
+    <div id="tab-world" hidden>
+      <div class="lSection">גודל עולם</div>
+      <button class="wBtn ui-btn ui-btn--secondary ui-btn--block active" data-size="26" id="wBtn26">קטן · 26×26 · מהיר</button>
+      <button class="wBtn ui-btn ui-btn--secondary ui-btn--block" data-size="64" id="wBtn64">בינוני · 64×64 · שוטף</button>
+      <button class="wBtn ui-btn ui-btn--secondary ui-btn--block" data-size="100" id="wBtn100">גדול · 100×100 · קצת איטי</button>
     </div>
   </div>
 </div>

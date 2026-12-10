@@ -1,0 +1,171 @@
+/* ════════════════════════════════════════════════════════════════
+   רכיבים לשימוש חוזר. כל מסך במשחק בנוי מהם:
+   ui-panel · ui-title · ui-btn · ui-input · ui-row · ui-error
+   ui-list-item · ui-card · ui-bar · ui-icon · ui-glass · ui-chip · ui-dialog
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── אייקון פיקסל (media/icons) — צבע = צבע הטקסט ── */
+.ui-icon { display: inline-block; width: var(--icon); height: var(--icon); flex: none; }
+.ui-icon svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; fill: currentColor; }
+
+/* ── פאנל שיש עם פס מאנדר זהב ── */
+.ui-panel {
+  position: relative;
+  width: var(--panel-w);
+  max-height: calc(100dvh - var(--safe-t) - var(--safe-b));
+  overflow: auto;
+  display: flex; flex-direction: column; gap: var(--sp-3);
+  padding: calc(var(--sp-4) + 10px) var(--sp-4) var(--sp-4);
+  color: var(--c-ink);
+  background:
+    url('../media/ui/meander.svg') top center / 20px 10px repeat-x,
+    url('../media/ui/marble.svg') center / 240px,
+    linear-gradient(180deg, var(--c-marble) 0%, var(--c-marble-2) 100%);
+  border: var(--bw) solid var(--c-gold);
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 4px var(--c-marble), inset 0 0 0 5px var(--c-marble-edge), var(--shadow-2);
+  scrollbar-width: thin; scrollbar-color: var(--c-gold) transparent;
+}
+.ui-panel--wide { width: var(--panel-w-wide); }
+.ui-panel__head { display: flex; align-items: center; gap: var(--sp-2); }
+.ui-panel__head .ui-title { flex: 1; }
+
+.ui-title {
+  font: 700 var(--fs-xl)/1.15 var(--font-display);
+  color: var(--c-ink);
+  letter-spacing: .01em;
+  text-align: center;
+}
+.ui-title--md { font-size: var(--fs-lg); }
+.ui-text { font-size: var(--fs-sm); color: var(--c-ink-soft); text-align: center; }
+.ui-divider { border: 0; border-top: 1px solid var(--line-soft); }
+
+/* ── כפתורים ── */
+.ui-btn {
+  --btn-bg: var(--c-marble-2); --btn-fg: var(--c-ink); --btn-edge: var(--c-marble-edge);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-height: var(--btn-h); padding: 0 var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--btn-bg); color: var(--btn-fg);
+  font: 700 var(--fs-md)/1 var(--font-body);
+  box-shadow: 0 3px 0 var(--btn-edge), var(--shadow-1);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out),
+              background var(--dur-fast), filter var(--dur-fast);
+  user-select: none; white-space: nowrap;
+}
+.ui-btn:hover:not(:disabled)  { filter: brightness(1.07); transform: translateY(-1px); }
+.ui-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--btn-edge); }
+.ui-btn:disabled { opacity: .5; }
+.ui-btn--primary   { --btn-bg: linear-gradient(180deg, var(--c-aegean-hi), var(--c-aegean)); --btn-fg: var(--c-white); --btn-edge: var(--c-aegean-lo); }
+.ui-btn--secondary { --btn-bg: var(--c-white); --btn-fg: var(--c-aegean); --btn-edge: var(--c-marble-edge); box-shadow: inset 0 0 0 var(--bw) var(--c-aegean), 0 3px 0 var(--btn-edge); }
+.ui-btn--danger    { --btn-bg: var(--c-danger); --btn-fg: var(--c-white); --btn-edge: #7E211C; }
+.ui-btn--ghost     { --btn-bg: transparent; --btn-fg: var(--c-ink-soft); box-shadow: none; }
+.ui-btn--ghost:hover:not(:disabled) { --btn-fg: var(--c-aegean); }
+.ui-btn--hero {
+  min-height: var(--hero-h); padding: 0 calc(var(--sp-5) + 8px);
+  font: 700 var(--fs-lg)/1 var(--font-display); letter-spacing: .02em;
+  border-radius: var(--r-pill);
+  box-shadow: 0 4px 0 var(--btn-edge), 0 0 0 var(--bw) var(--c-gold-hi), var(--shadow-2);
+}
+.ui-btn--icon { width: var(--tap); min-height: var(--tap); padding: 0; border-radius: var(--r-pill); }
+.ui-btn--block { width: 100%; }
+/* פריט בתפריט קופץ */
+.ui-btn--menu { justify-content: flex-start; width: 100%; min-height: var(--tap); box-shadow: none; background: transparent; font-weight: 500; }
+.ui-btn--menu:hover:not(:disabled) { background: var(--c-marble-3); transform: none; }
+
+/* ── שדות ── */
+.ui-input {
+  width: 100%; min-height: var(--btn-h); padding: 0 var(--sp-3);
+  border-radius: var(--r-md);
+  border: var(--bw) solid var(--c-marble-edge);
+  background: var(--c-white); color: var(--c-ink);
+  font-size: var(--fs-md);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.ui-input::placeholder { color: var(--c-ink-soft); opacity: .7; }
+.ui-input:focus { border-color: var(--c-aegean); box-shadow: 0 0 0 3px rgba(30, 95, 166, .18); }
+.ui-row { display: flex; gap: var(--sp-2); align-items: stretch; }
+.ui-row > .ui-input { flex: 1; min-width: 0; }
+.ui-error { min-height: 1.2em; font-size: var(--fs-sm); font-weight: 500; color: var(--c-danger); text-align: center; }
+.ui-error:empty { display: none; }
+
+/* ── שורה ברשימה (עולמות) ── */
+.ui-list { display: flex; flex-direction: column; gap: var(--sp-2); max-height: 40dvh; overflow: auto; }
+.ui-list-item {
+  display: flex; align-items: center; gap: var(--sp-3);
+  min-height: calc(var(--tap) + 12px); padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md); background: var(--c-white);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+  cursor: pointer; text-align: start;
+  transition: box-shadow var(--dur-fast), transform var(--dur-fast) var(--ease-out);
+}
+.ui-list-item:hover { box-shadow: inset 0 0 0 var(--bw) var(--c-aegean); transform: translateY(-1px); }
+.ui-list-item__icon { color: var(--c-aegean); font-size: 1.4em; }
+.ui-list-item__main { flex: 1; min-width: 0; }
+.ui-list-item__title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-list-item__meta { font-size: var(--fs-xs); color: var(--c-ink-soft); }
+.ui-empty { padding: var(--sp-4) 0; text-align: center; color: var(--c-ink-soft); font-size: var(--fs-sm); }
+
+/* ── כרטיס תמונה (אלים, תלבושות, יצורים) ── */
+.ui-card {
+  position: relative; overflow: hidden;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--r-md);
+  background: var(--card-bg, var(--c-aegean-deep));
+  box-shadow: 0 0 0 var(--bw) var(--c-marble-edge), var(--shadow-1);
+  cursor: pointer; user-select: none;
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), filter var(--dur-base);
+}
+.ui-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.ui-card__emoji { position: absolute; inset: 0 0 2.2em; display: grid; place-items: center; font-size: 2.6em; }
+.ui-card__name {
+  position: absolute; inset: auto 0 0; padding: .45em .4em .5em;
+  background: linear-gradient(0deg, rgba(4, 20, 40, .9), rgba(4, 20, 40, 0));
+  color: var(--c-white); text-align: center;
+  font: 700 var(--fs-sm)/1.1 var(--font-display);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ui-card:hover { transform: translateY(-2px); }
+.ui-card.sel { box-shadow: var(--ring-gold), var(--shadow-2); }
+.ui-card.sel .ui-card__name { color: var(--c-gold-hi); }
+
+/* ── פס התקדמות ── */
+.ui-bar { position: relative; width: 100%; height: 8px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .22); overflow: hidden; }
+.ui-bar__fill {
+  position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(var(--p, 0) * 100%);
+  border-radius: inherit; background: var(--bar-color, var(--c-gold-hi));
+  transition: width var(--dur-base) var(--ease-out);
+}
+
+/* ── משטח זכוכית (כל ה-HUD) ── */
+.ui-glass {
+  background: var(--surface-glass);
+  color: var(--text-on-glass);
+  box-shadow: inset 0 0 0 1px var(--line-glass), var(--shadow-1);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.ui-hud-btn {
+  width: var(--hud-btn); height: var(--hud-btn);
+  display: grid; place-items: center;
+  border-radius: var(--r-md);
+  font-size: calc(var(--hud-btn) * .42);
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast);
+}
+.ui-hud-btn:hover  { background: var(--surface-glass-hi); }
+.ui-hud-btn:active { transform: scale(.94); }
+
+/* ── מקש / רמז קצר ── */
+.ui-chip {
+  display: inline-flex; align-items: center; gap: .4em;
+  padding: .3em .7em; border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px var(--line-glass);
+  font-size: var(--fs-xs); color: var(--text-on-glass-soft); white-space: nowrap;
+}
+.ui-chip kbd { font: 700 1em var(--font-body); color: var(--c-white); }
+
+/* ── חלון אישור (ui/kit/dialog.js) ── */
+.ui-dialog { margin: auto; border: 0; padding: 0; background: transparent; max-width: none; }
+.ui-dialog::backdrop { background: var(--surface-scrim); }
+.ui-dialog[open] .ui-panel { animation: ui-pop var(--dur-base) var(--ease-swing); }
+.ui-dialog .ui-row > .ui-btn { flex: 1; }
+@keyframes ui-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }

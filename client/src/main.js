@@ -8,8 +8,10 @@ import { SZ } from './world/world-store.js';
 import { EYE, player } from './player/player.js';
 import { K, toggleFly } from './input/keyboard.js';
 import { animate } from './core/game-loop.js';
-import { initAuth } from './ui/auth.js';
-import './styles/game.css';
+import { startEntry } from './ui/entry/flow.js';
+import { hydrateIcons } from './ui/kit/icons.js';
+import { setPhase } from './ui/kit/phase.js';
+import './styles/index.css';
 import './render/renderer.js';
 import './render/scene.js';
 import './render/lighting.js';
@@ -38,7 +40,7 @@ import './ui/library.js';
 import './media/sprites/god-sprites.js';
 import './media/image-sets.js';
 import './config/select-cards.js';
-import './ui/select-screens.js';
+import './ui/entry/god-select.js';
 import './ui/library-cards.js';
 import './render/culling.js';
 import './world/water-flow.js';
@@ -66,8 +68,9 @@ import './game-mode/enter-game-mode.js';
 import './core/enter-game.js';
 import './gods/passives.js';
 import './core/exit-game.js';
-import './ui/world-select.js';
-import './ui/auth.js';
+import './ui/entry/worlds.js';
+import './ui/entry/login.js';
+import './ui/game-menu.js';
 import './core/utils.js';
 
 if (IS_ARTIFACT) document.documentElement.classList.add('gog-artifact');
@@ -78,8 +81,10 @@ camera.position.set(SZ/2, 40 + EYE, SZ/2);
 camera.rotation.order = 'YXZ';
 requestAnimationFrame(animate);
 
-// Show login screen (or auto-join via invite link)
-initAuth();
+// Interface: pixel icons, then the entry flow (title → god → in)
+hydrateIcons();
+setPhase('menu');
+startEntry();
 
 // ── גשר לבקרי המגע ולבדיקות (mobile/touch-controls.js) ──
 window.GOG = {

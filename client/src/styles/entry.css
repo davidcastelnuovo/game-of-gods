@@ -1,0 +1,89 @@
+/* ════════════════════════════════════════════════════════════════
+   מסלול הכניסה: פתיחה ← בחירת אל ← (וילון) ← "הקש כדי לשחק"
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── לוגו (משותף למסך הפתיחה ולווילון) ── */
+.logo { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); text-align: center; color: var(--c-white); }
+.logo__mark { font-size: calc(var(--fs-hero) * .7); color: var(--c-gold-hi); filter: drop-shadow(0 3px 10px rgba(230, 199, 102, .5)); }
+.logo__name {
+  font: 900 var(--fs-hero)/1 var(--font-display);
+  text-shadow: 0 2px 0 var(--c-aegean-lo), 0 6px 24px rgba(4, 20, 40, .6);
+}
+.logo__sub {
+  font: 700 var(--fs-sm)/1 var(--font-latin); letter-spacing: .5em; margin-inline-start: .5em;
+  color: var(--c-gold-hi); direction: ltr;
+}
+.logo--sm .logo__mark { font-size: var(--fs-xl); }
+.logo--sm .logo__name { font-size: var(--fs-xl); }
+
+/* ── מסך פתיחה ── */
+.title-menu { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+.title-menu .ui-btn { --btn-fg: var(--text-on-glass); background: var(--surface-glass); box-shadow: inset 0 0 0 1px var(--line-glass); }
+.title-menu .ui-btn:hover:not(:disabled) { --btn-fg: var(--c-gold-hi); }
+.ui-screen--title .ui-btn--hero { margin-top: var(--sp-3); }
+
+/* ── מסך בחירת אל ── */
+.ui-screen--gods { justify-content: space-between; padding-inline: 0; }
+.screen-head {
+  width: 100%; display: flex; align-items: center; gap: var(--sp-2);
+  padding-inline: var(--safe-r) var(--safe-l);
+}
+.screen-head .ui-title { flex: 1; color: var(--c-white); text-shadow: 0 2px 12px rgba(4, 20, 40, .6); }
+.screen-head .ui-btn--icon { --btn-fg: var(--c-white); background: var(--surface-glass); box-shadow: inset 0 0 0 1px var(--line-glass); }
+.screen-head__spacer { width: var(--tap); }
+
+.god-carousel {
+  width: 100%; flex: 1; min-height: 0;
+  display: flex; align-items: center; gap: var(--sp-3);
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding: var(--sp-3) calc(50% - var(--card-w) / 2);
+  scrollbar-width: none; touch-action: pan-x;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+          mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.god-carousel::-webkit-scrollbar { display: none; }
+.god-carousel .ui-card {
+  flex: none; width: var(--card-w); max-height: 100%;
+  scroll-snap-align: center;
+  transform: scale(.86); filter: saturate(.7) brightness(.8);
+}
+.god-carousel .ui-card.sel { transform: scale(1); filter: none; }
+@media (max-height: 500px) {
+  /* טלפון לרוחב: הכרטיס מתאים את עצמו לגובה */
+  .god-carousel .ui-card { width: auto; height: 100%; }
+  .god-carousel { padding-block: var(--sp-2); }
+}
+
+.god-footer {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: var(--sp-4);
+  padding-inline: var(--safe-r) var(--safe-l);
+  flex-wrap: wrap;
+}
+.god-info { color: var(--c-white); text-align: center; min-width: min(80vw, 260px); }
+.god-info__name { font: 700 var(--fs-lg)/1.2 var(--font-display); color: var(--c-gold-hi); }
+.god-info__desc { font-size: var(--fs-sm); color: var(--text-on-glass-soft); }
+.god-info__weapon { margin-top: var(--sp-1); }
+.god-nav { display: none; }
+@media (hover: hover) and (min-width: 900px) {
+  /* מחשב: חיצים בצדדים */
+  .god-nav {
+    display: grid; position: absolute; top: 50%; transform: translateY(-50%); z-index: 1;
+    --btn-fg: var(--c-white); background: var(--surface-glass); box-shadow: inset 0 0 0 1px var(--line-glass);
+  }
+  .god-nav--next { left: var(--safe-l); }
+  .god-nav--prev { right: var(--safe-r); }
+}
+
+/* ── "הקש כדי לשחק" אחרי הטעינה ── */
+.ui-screen--start { cursor: pointer; z-index: calc(var(--z-veil) - 1); background: linear-gradient(180deg, rgba(4, 20, 40, .1), rgba(4, 20, 40, .55)); }
+html[data-phase="ready"] .ui-screen--start { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity var(--dur-screen) var(--ease-out), visibility 0s; }
+.start-cta {
+  display: flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-5); border-radius: var(--r-pill);
+  font: 700 var(--fs-lg)/1 var(--font-display); color: var(--c-white);
+  animation: start-pulse 2.2s var(--ease-out) infinite;
+}
+.start-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); max-width: min(92vw, 720px); }
+html.gog-touch .start-keys { display: none; }
+@keyframes start-pulse { 0%, 100% { box-shadow: inset 0 0 0 1px var(--line-glass), 0 0 0 0 rgba(230, 199, 102, .5); } 50% { box-shadow: inset 0 0 0 1px var(--line-glass), 0 0 0 12px rgba(230, 199, 102, 0); } }

@@ -48,7 +48,7 @@ export function applyGodPassive() {
       playerCostume.armor = _godCostume.armorId;
       updateCostumeHUD();
       // Highlight the matching card in the library (if already built)
-      document.querySelectorAll('#libGogCostumeGrid .libGogCard').forEach((c, i) => {
+      document.querySelectorAll('#libGogCostumeGrid .ui-card').forEach((c, i) => {
         c.classList.toggle('sel', GOG_COSTUME_DEFS[i]?.id === _costumeId);
       });
     }
@@ -60,6 +60,5 @@ function updateGodBadge() {
   if (!badge) return;
   if (!state.selectedGod) { badge.style.display = 'none'; return; }
   badge.textContent = `${state.selectedGod.emoji} ${state.selectedGod.name}`;
-  badge.style.color = state.selectedGod.color;
-  badge.style.display = 'block';
+  badge.style.display = '';
 }

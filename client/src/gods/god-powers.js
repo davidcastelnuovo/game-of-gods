@@ -49,8 +49,6 @@ export function _updateCooldownHUD() {
       : '';
   }
 }
-state._pendingWorldData = null;
-state._pendingInviteCode = '';
 state.camMode = 0;       // 0=first-person, 1=back, 2=front, 3=bird's-eye
 state.camDist = 3.5;     // 3rd-person orbit distance; scroll wheel changes it
 state.playerBody = null;    // THREE.Group — local player body (visible in 3rd-person modes)
