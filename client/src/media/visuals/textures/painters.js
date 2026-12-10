@@ -101,3 +101,45 @@ export function bevel(s, { amount = 0.08 } = {}) {
     return undefined;
   });
 }
+
+/**
+ * Parallel boards with dark seams and stretched grain (doors, decks, pier planks).
+ * `vertical` boards run top-to-bottom; `nails` adds a pair of nail heads at each board end.
+ */
+export function planks(s, ramp, { count = 4, vertical = true, seed = 0, seam = 0.7, nails = null } = {}) {
+  const w = s.size / count;
+  s.each((x, y) => {
+    const across = vertical ? x : y, along = vertical ? y : x;
+    const b = Math.floor(across / w), inBoard = across % w;
+    const base = fromRamp(ramp, hash2(b, 0, seed));
+    if (inBoard === 0) return shade(base, seam);
+    const g = fbm(vertical ? x * 4 : x * 0.5, vertical ? y * 0.5 : y * 4, s.size, { cells: 2, octaves: 3, seed: seed + b });
+    const lit = inBoard === 1 ? 1.06 : (inBoard === w - 1 ? 0.9 : 1);
+    if (nails && (along === 2 || along === s.size - 3) && (inBoard === 2 || inBoard === w - 2)) return nails;
+    return shade(base, lit * (0.88 + 0.24 * g));
+  });
+}
+
+/** Louvred slats: every `pitch` rows a lit edge, body and shadow (shutters, vents). */
+export function louvers(s, ramp, { pitch = 3, fromRow = 0, toRow = s.size, fromCol = 0, toCol = s.size, seed = 0 } = {}) {
+  s.each((x, y) => {
+    if (y < fromRow || y >= toRow || x < fromCol || x >= toCol) return undefined;
+    const k = (y - fromRow) % pitch;
+    const f = k === 0 ? 1.18 : (k === pitch - 1 ? 0.68 : 0.96);
+    return shade(fromRamp(ramp, hash2(x, y, seed) * 0.6), f * (0.95 + 0.1 * hash2(x, y, seed + 1)));
+  });
+}
+
+/** Horizontal paint bands: [{ from, to, color }] in rows, with a little grain (boat hulls). */
+export function stripes(s, bands, { seed = 0, grain = 0.05 } = {}) {
+  for (const { from, to, color } of bands) {
+    band(s, from, to, (x, y) => shade(color, 1 + (hash2(x, y, seed) - 0.5) * 2 * grain));
+  }
+}
+
+/** A frame of `width` pixels around the edge in a colour picked from a ramp. */
+export function frame(s, ramp, { width = 2, seed = 0 } = {}) {
+  const n = s.size;
+  s.each((x, y) => (x < width || y < width || x >= n - width || y >= n - width
+    ? fromRamp(ramp, hash2(x, y, seed)) : undefined));
+}
