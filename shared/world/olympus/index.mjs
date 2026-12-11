@@ -10,7 +10,6 @@ import { plantOlive } from '../features/trees.mjs';
 import { hash2 } from '../noise.mjs';
 import { buildRock } from './rock.mjs';
 import { buildClouds } from './clouds.mjs';
-import { buildStair } from './stair.mjs';
 import { olympusLayout } from './layout.mjs';
 import { surfaceAt } from './shape.mjs';
 
@@ -47,9 +46,8 @@ export function buildOlympus(g, o) {
   const layout = olympusLayout(o);
   const ga = layout.gateAngle;
   buildRock(g, o, ga);
-  buildClouds(g, o, ga);
+  buildClouds(g, o);
   for (const b of layout.buildings) stampBlueprint(putInto(g), blueprint(b.id), b.x0, b.y0, b.z0, { rot: b.rot, swap: b.swap });
   plantGardens(g, o, ga, builtColumns(layout.buildings));
-  buildStair(g, o, layout.gate);
   return layout;
 }

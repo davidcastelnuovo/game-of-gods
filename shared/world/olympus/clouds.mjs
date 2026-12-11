@@ -1,6 +1,6 @@
 /**
  * Cloud puffs of solid cloud blocks: a fluffy band on the rim, puffs clinging under the
- * island and a few drifting nearby. They never cover the city's streets or the gate.
+ * island and more drifting round it. They never cover the city's streets.
  */
 import { put } from '../grid.mjs';
 import { rng, fbm2 } from '../noise.mjs';
@@ -17,16 +17,12 @@ function puff(g, o, cx, cy, cz, radius, keep) {
   }
 }
 
-const angleGap = (a, b) => Math.abs(((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
-
-export function buildClouds(g, o, ga) {
+export function buildClouds(g, o) {
   const rand = rng(o.seed + 11);
-  // Streets stay walkable (on the island, clouds only under the ground) and the way from
-  // the gate down Iris' stair stays clear.
+  // Streets stay walkable: on the island, clouds only under the ground.
   const keep = (x, y, z) => {
     const { r, a } = polar(o, x, z);
-    if (r <= rimRadius(o, a) - 1.5) return y < o.top - 1;
-    return angleGap(a, ga) > 0.3;
+    return r > rimRadius(o, a) - 1.5 || y < o.top - 1;
   };
   const around = (count, radial, height, size) => {
     for (let i = 0; i < count; i++) {
@@ -36,7 +32,7 @@ export function buildClouds(g, o, ga) {
       puff(g, o, o.center[0] + ux * r, height(rand(), r), o.center[1] + uz * r, size(rand()), keep);
     }
   };
-  around(o.clouds.rim, (rim, t) => rim - 1 + t * 3, (t) => o.top - 2 + t * 3, (t) => 2 + t * 2.5);
-  around(o.clouds.under, (rim, t) => rim * (0.45 + t * 0.5), (t) => o.top - 6 - t * o.depth * 0.5, (t) => 2.5 + t * 3);
-  around(o.clouds.drifting, (rim, t) => rim + 6 + t * 12, (t) => o.top - 10 + t * 16, (t) => 2 + t * 3);
+  around(o.clouds.rim, (rim, t) => rim - 1 + t * 4, (t) => o.top - 2 + t * 6, (t) => 3 + t * 3);
+  around(o.clouds.under, (rim, t) => rim * (0.3 + t * 0.7), (t) => o.top - 4 - t * o.depth * 0.8, (t) => 3 + t * 3.5);
+  around(o.clouds.drifting, (rim, t) => rim + 3 + t * 14, (t) => o.top - 8 + t * 16, (t) => 3 + t * 3.5);
 }

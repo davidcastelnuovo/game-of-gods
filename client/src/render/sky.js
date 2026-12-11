@@ -26,6 +26,11 @@ export function updateSky(dt) {
   if (sea) sea.update(dt, camera, sky);
 }
 
+/** Let the sky light a cloud group placed in the world (on = false stops it). */
+export function tintWithSky(group, on = true) {
+  if (sky) sky.tintClouds(group, on);
+}
+
 /** Hide sky and sea (underwater) or show them again. */
 export function setSkyVisible(visible) {
   if (sky) sky.root.visible = visible;
