@@ -1,10 +1,9 @@
-// ── שורת ההודעות במרכז-למעלה (#info) ──
-const INFO_DEFAULT = ''; // שורת ההודעות ריקה כשאין מה להגיד
-
-export function showInfo(msg, color = '#FFD700', dur = 2000) {
+// ── הודעה קצרה במרכז-למעלה (#info). הצבע מסמן את הפס בצד ההודעה בלבד ──
+export function showInfo(msg, color = 'var(--c-gold-hi)', dur = 2000) {
   const el = document.getElementById('info');
   el.textContent = msg;
-  el.style.color = color;
+  el.style.setProperty('--toast-accent', color);
+  el.classList.add('is-on');
   clearTimeout(el._t);
-  el._t = setTimeout(() => { el.textContent = INFO_DEFAULT; el.style.color = ''; }, dur);
+  el._t = setTimeout(() => el.classList.remove('is-on'), dur);
 }

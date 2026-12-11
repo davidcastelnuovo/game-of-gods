@@ -11,6 +11,9 @@ import { spawnVillager, villagers } from './villagers.js';
 import { gmMonsters } from './monsters.js';
 import { initGameModeState } from './game-mode.js';
 import { applyGodPassive } from '../gods/passives.js';
+import { hideScreens } from '../ui/kit/screens.js';
+import { coverVeil, revealVeil, setVeilProgress } from '../ui/kit/veil.js';
+import { setMode, setOwner } from '../ui/kit/phase.js';
 
 // ── Enter Game Mode ──────────────────────────────────────────
 export async function enterGameMode() {
@@ -28,29 +31,20 @@ export async function enterGameMode() {
   state.isOwner = false;
   state.worldSZ = gmWorldSZ;
 
-  // Hide all screens
-  ['loginScreen','worldSelectScreen','createWorldScreen',
-   'godSelectScreen','weaponSelectScreen','modeSelectScreen'].forEach(id => {
-    const el = document.getElementById(id); if (el) el.style.display = 'none';
-  });
-
-  // Show loading
-  document.getElementById('overlay').style.display = 'flex';
-  document.getElementById('overlayMsg').textContent = 'יוצר עולם משחק...';
-  const loadBar = document.getElementById('loadBar');
-  const loadBarFill = document.getElementById('loadBarFill');
-  loadBar.style.display = 'block';
-  loadBarFill.style.width = '10%';
-
-  await new Promise(r => setTimeout(r, 100));
+  // Scene transition: the veil covers the screen while the village is built
+  await coverVeil('בונים את הכפר…');
+  hideScreens();
+  setMode('game');
+  setOwner(false);
+  setVeilProgress(0.1);
 
   // Generate the world
   _clearWorld();
-  loadBarFill.style.width = '30%';
+  setVeilProgress(0.3);
   await new Promise(r => setTimeout(r, 50));
 
   genGameWorld(gmWorldSZ);
-  loadBarFill.style.width = '70%';
+  setVeilProgress(0.7);
   await new Promise(r => setTimeout(r, 50));
 
   // Spawn player at village center
@@ -67,7 +61,7 @@ export async function enterGameMode() {
   setupSky({ seaSurface: GM_SEA_SURFACE });
 
   applyGodPassive();
-  loadBarFill.style.width = '85%';
+  setVeilProgress(0.85);
 
   // Spawn villagers
   villagers.forEach(v => scene.remove(v.group));
@@ -80,21 +74,12 @@ export async function enterGameMode() {
     spawnVillager(vx, 8, vz);
   }
 
-  loadBarFill.style.width = '100%';
+  setVeilProgress(1.0);
 
   // Init game state
   state.gmState = initGameModeState();
   gmMonsters.length = 0;
 
-  // Show game mode HUD, hide canvas-specific buttons
-  document.getElementById('believersBar').style.display = 'flex';
-  document.getElementById('exitGameBtn').style.display = 'block';
-  document.getElementById('menuToggleBtn').style.display = 'block';
-  document.getElementById('saveBtn').style.display = 'none';
-  document.getElementById('inviteBtn').style.display = 'none';
-  // Show minimap
-  const mmEl = document.getElementById('miniMap');
-  if (mmEl) mmEl.style.display = 'block';
   // Reset cooldown
   state.godPowerCooldownRemaining = 0; state.godPowerCooldownMax = 0;
   _updateCooldownHUD();
@@ -105,10 +90,8 @@ export async function enterGameMode() {
 
   updateCostumeHUD();
 
-  // Show overlay to start
-  loadBar.style.display = 'none';
-  document.getElementById('overlayMsg').textContent = 'לחץ בכל מקום כדי להתחיל לשחק';
-  document.getElementById('overlay').style.display = 'flex';
+  // Lift the veil onto "tap to play"
+  await revealVeil('ready');
 
-  showInfo('⚔️ מוד המשחק! הגן על הכפר ממפלצות. הרוג אויבים כדי לצבור מאמינים וכוח!', '#ffd700', 8000);
+  showInfo('הגנה על הכפר! הבס מפלצות כדי לצבור מאמינים וכוח', 'var(--c-gold-hi)', 6000);
 }

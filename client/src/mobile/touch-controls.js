@@ -81,7 +81,7 @@ export function initTouchControls(G) {
   document.body.appendChild(root);
 
   const overlayMsg = document.getElementById('overlayMsg');
-  if (overlayMsg) overlayMsg.textContent = 'הקש כדי להתחיל לשחק 👆';
+  if (overlayMsg) overlayMsg.textContent = 'הקש כדי לשחק';
 
   // הקשה על ג'ויסטיק המבט = קפיצה, הקשה כפולה = טיסה/נחיתה
   let lastTap = 0;

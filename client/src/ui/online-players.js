@@ -5,7 +5,7 @@ import { remotePlayers } from '../net/session.js';
 export function updateOnlinePlayersHUD() {
   const el = document.getElementById('onlinePlayers');
   if (!el) return;
-  let html = `<span style="color:#FFD700;font-weight:bold">מחוברים:</span><br>`;
+  let html = 'מחוברים:<br>';
   const myColor = state.currentUser ? userColorFromId(state.currentUser.id) : '#FFD700';
   html += `<span style="color:${myColor}">● ${state.currentUser?.username ?? ''} (אתה)</span><br>`;
   remotePlayers.forEach(rp => {

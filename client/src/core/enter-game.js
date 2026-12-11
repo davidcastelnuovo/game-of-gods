@@ -12,6 +12,9 @@ import { updateOnlinePlayersHUD } from '../ui/online-players.js';
 import { connectWS } from '../net/websocket.js';
 import { loadWorldBlocks, startAutoSave } from '../world/persistence.js';
 import { applyGodPassive } from '../gods/passives.js';
+import { hideScreens } from '../ui/kit/screens.js';
+import { coverVeil, revealVeil } from '../ui/kit/veil.js';
+import { setMode, setOwner } from '../ui/kit/phase.js';
 import { populateOlympus } from '../olympus/index.js';
 
 // ── Enter game ─────────────────────────────────────────
@@ -20,13 +23,13 @@ export async function enterGame(worldData, inviteCode) {
   state.isOwner = (state.currentUser.id === worldData.ownerId);
   state.worldSZ = worldData.size;
 
-  // Hide all selection screens
-  ['loginScreen','worldSelectScreen','createWorldScreen',
-   'godSelectScreen','weaponSelectScreen','modeSelectScreen'].forEach(id => {
-    const el = document.getElementById(id); if (el) el.style.display = 'none';
-  });
+  // Scene transition: the veil covers everything while the world loads
+  await coverVeil('טוען את העולם…');
+  hideScreens();
+  setMode('canvas');
+  setOwner(state.isOwner);
 
-  // Load terrain (async for large worlds — shows progress bar)
+  // Load terrain (async for large worlds — progress on the veil)
   await loadWorldBlocks(worldData.blocks);
 
   // Spawn: sea worlds start at the archipelago's spawn point (Parikia quay),
@@ -51,16 +54,8 @@ export async function enterGame(worldData, inviteCode) {
   // Apply selected god passive effects
   applyGodPassive();
 
-  // Show in-game HUD
-  if (state.isOwner) {
-    document.getElementById('saveBtn').style.display   = 'block';
-    document.getElementById('inviteBtn').style.display = 'block';
-    startAutoSave();
-  }
-  document.getElementById('exitGameBtn').style.display = 'block';
-  document.getElementById('onlinePlayers').style.display = 'block';
-  document.getElementById('menuToggleBtn').style.display = 'block';
-  document.getElementById('believersBar').style.display = 'flex';
+  // HUD is shown by CSS once the phase is ready/game (styles/transitions.css)
+  if (state.isOwner) startAutoSave();
   updateOnlinePlayersHUD();
 
   // Reset game stats
@@ -84,8 +79,8 @@ export async function enterGame(worldData, inviteCode) {
     }, 800);
   }
 
-  // Show game overlay (click to lock pointer)
-  document.getElementById('overlay').style.display = 'flex';
+  // Lift the veil onto "tap to play" (click locks the pointer: input/pointer-lock.js)
+  await revealVeil('ready');
 }
 
 // Highest solid (non-water) ground block of a column, or -1 (sky islands don't count).

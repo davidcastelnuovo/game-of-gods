@@ -1,0 +1,111 @@
+/* ════════════════════════════════════════════════════════════════
+   משחקי האלים — משתני העיצוב (design tokens)
+   המקום היחיד שבו מוגדרים צבע, גופן, גודל, ריווח, פינה, צל ותנועה.
+   כל מסך, כפתור, HUD ומעבר קורא מכאן. שינוי כאן = שינוי בכל המשחק.
+   הצבעים נלקחו מהפלטה הקיקלדית של העולם (media/visuals/palette.js).
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  /* ── צבעים: שיש, ים איגאי, זהב, טרקוטה ── */
+  --c-marble:        #F6F3EC;   /* whitewash */
+  --c-marble-2:      #EEE9E0;
+  --c-marble-3:      #E2DCD0;
+  --c-marble-edge:   #D2CABB;
+  --c-ink:           #0E2A47;   /* טקסט על שיש */
+  --c-ink-soft:      #4A5F78;
+  --c-aegean:        #1E5FA6;   /* פעולה ראשית */
+  --c-aegean-hi:     #2B6FBA;
+  --c-aegean-lo:     #113F73;
+  --c-aegean-deep:   #08335E;   /* SEA.deep */
+  --c-turquoise:     #46C3CF;   /* SEA.turquoise */
+  --c-gold:          #C9A23A;   /* מאנדר, מסגרות, בחירה */
+  --c-gold-hi:       #E6C766;
+  --c-gold-lo:       #8E6F1E;
+  --c-terracotta:    #C6714A;
+  --c-danger:        #B8352E;   /* BOAT.stripeLow */
+  --c-olive:         #66773F;
+  --c-believers:     #F2C14E;   /* בר המאמינים */
+  --c-life:          #E5534B;
+  --c-white:         #FFFFFF;
+
+  /* משטחים */
+  --surface-marble:  var(--c-marble);
+  --surface-glass:   rgba(8, 35, 64, .46);       /* HUD מעל העולם */
+  --surface-glass-hi:rgba(8, 35, 64, .66);
+  --surface-scrim:   rgba(6, 22, 42, .55);       /* מאחורי חלונות */
+  --surface-sea:     linear-gradient(180deg, #0F5C96 0%, #08335E 62%, #04213F 100%);
+  --text-on-glass:   #FFFFFF;
+  --text-on-glass-soft: rgba(255, 255, 255, .78);
+  --line-soft:       rgba(14, 42, 71, .14);
+  --line-glass:      rgba(255, 255, 255, .22);
+
+  /* ── גופנים ── */
+  --font-display: 'Frank Ruhl Libre', 'Cinzel', 'Times New Roman', serif;  /* כותרות "אבן חקוקה" */
+  --font-latin:   'Cinzel', 'Frank Ruhl Libre', serif;                     /* GAME OF GODS */
+  --font-body:    'Heebo', 'Segoe UI', system-ui, sans-serif;
+
+  /* ── גדלי טקסט שזורמים לפי המסך ── */
+  --fs-xs:   clamp(.70rem, .66rem + .20vw, .78rem);
+  --fs-sm:   clamp(.80rem, .76rem + .22vw, .90rem);
+  --fs-md:   clamp(.92rem, .86rem + .30vw, 1.05rem);
+  --fs-lg:   clamp(1.10rem, .98rem + .60vw, 1.40rem);
+  --fs-xl:   clamp(1.40rem, 1.15rem + 1.2vw, 2.10rem);
+  --fs-hero: clamp(2.20rem, 1.40rem + 4.2vmin, 4.40rem);
+
+  /* ── ריווחים ── */
+  --sp-1: clamp(4px,  .35vmin + 2px, 6px);
+  --sp-2: clamp(6px,  .6vmin + 3px, 10px);
+  --sp-3: clamp(10px, 1vmin + 4px, 16px);
+  --sp-4: clamp(14px, 1.6vmin + 6px, 24px);
+  --sp-5: clamp(20px, 2.6vmin + 8px, 40px);
+
+  /* ── פינות, קווים וצללים ── */
+  --r-sm:   6px;
+  --r-md:   10px;
+  --r-lg:   16px;
+  --r-pill: 999px;
+  --bw:     2px;
+  --shadow-1: 0 2px 6px rgba(4, 20, 40, .25);
+  --shadow-2: 0 10px 30px rgba(4, 20, 40, .35), 0 2px 6px rgba(4, 20, 40, .25);
+  --shadow-press: 0 3px 0 var(--c-aegean-lo);
+  --ring-gold: 0 0 0 var(--bw) var(--c-gold), 0 0 18px rgba(230, 199, 102, .45);
+
+  /* ── גדלים של רכיבים ── */
+  --tap:       44px;                                   /* גודל מגע מינימלי */
+  --btn-h:     clamp(44px, 5.4vmin + 18px, 54px);
+  --hero-h:    clamp(52px, 7vmin + 20px, 68px);
+  --hud-btn:   clamp(44px, 4.6vmin + 20px, 52px);
+  --icon:      1.25em;
+  --panel-w:   min(92vw, 440px);
+  --panel-w-wide: min(94vw, 560px);
+  --card-w:    clamp(132px, min(24vw, 40vh), 320px);
+  --minimap:   clamp(84px, 9vmin + 40px, 132px);
+
+  /* ── שוליים בטוחים (חריץ ופס תחתון באייפון) ── */
+  --safe-t: max(var(--sp-3), env(safe-area-inset-top));
+  --safe-r: max(var(--sp-3), env(safe-area-inset-right));
+  --safe-b: max(var(--sp-3), env(safe-area-inset-bottom));
+  --safe-l: max(var(--sp-3), env(safe-area-inset-left));
+
+  /* ── תנועה: כל המעברים במשחק ── */
+  --ease-out:   cubic-bezier(.22, 1, .36, 1);
+  --ease-in:    cubic-bezier(.55, 0, .75, .25);
+  --ease-swing: cubic-bezier(.34, 1.4, .64, 1);
+  --dur-fast:   140ms;
+  --dur-base:   240ms;
+  --dur-screen: 420ms;   /* מעבר בין מסכי תפריט */
+  --dur-veil:   650ms;   /* מעבר סצנה (כניסה/יציאה מעולם) */
+  --slide:      28px;    /* כמה מסך זז כשהוא נכנס */
+
+  /* ── שכבות ── */
+  --z-hud:     10;
+  --z-sheet:   20;
+  --z-screen:  30;
+  --z-modal:   40;
+  --z-veil:    50;
+  --z-toast:   60;
+}
+
+/* מכשירים שביקשו פחות תנועה: מעברים מיידיים */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-screen: 1ms; --dur-veil: 1ms; --slide: 0px; }
+}

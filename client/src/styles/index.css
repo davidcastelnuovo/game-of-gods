@@ -1,0 +1,8 @@
+/* כל הסגנונות של הממשק, לפי הסדר: משתנים ← בסיס ← רכיבים ← מעברים ← מסכים */
+@import './tokens.css';
+@import './base.css';
+@import './components.css';
+@import './transitions.css';
+@import './entry.css';
+@import './hud.css';
+@import './library.css';

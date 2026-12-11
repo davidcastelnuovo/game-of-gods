@@ -18,72 +18,32 @@ import { GOG_COSTUME_DEFS, GOG_CREATURE_DEFS } from '../config/select-cards.js';
 import { createGodBody } from '../player/body.js';
 import { createFPHands, updateBodyWeapon, updateFPWeapon } from '../player/first-person.js';
 import { triggerDirtySave } from '../world/persistence.js';
+import { createCard, selectCard } from './kit/card.js';
+import { confirmDialog } from './kit/dialog.js';
 
-// ── Build GOG costume cards inside the library panel ──────
-function buildLibGogCostumes() {
-  const grid = document.getElementById('libGogCostumeGrid');
+// ── כרטיסי תלבושות ויצורים בספרייה: אותו כרטיס של בחירת האל (ui/kit/card.js) ──
+function buildCardGrid(gridId, defs, images, onPick) {
+  const grid = document.getElementById(gridId);
   if (!grid || grid.children.length > 0) return;
-  GOG_COSTUME_DEFS.forEach(cd => {
-    const card = document.createElement('div');
-    card.className = 'libGogCard';
-    card.title = cd.desc;
-    const cImg = COSTUME_IMAGES[cd.id];
-    card.innerHTML = cImg
-      ? `<img src="${cImg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d0d08;display:block;">`
-      : `<div class="libGogCardBg" style="background:${cd.bg}"></div>
-         <div class="libGogCardDeco"><span>${cd.deco[0]}</span><span>${cd.deco[1]}</span></div>
-         <div class="libGogCardChar">${cd.emoji}</div>
-         <div class="libGogCardName">${cd.nameHeb}</div>`;
-    card.addEventListener('click', () => {
-      document.querySelectorAll('#libGogCostumeGrid .libGogCard').forEach(c => c.classList.remove('sel'));
-      card.classList.add('sel');
-      state.selectedGogCostume = cd;
-      // Apply armor immediately
-      if (cd.armorId) {
-        const armorMatch = ARMOR_DEFS.find(a => a.id === cd.armorId);
-        if (armorMatch) { playerCostume.armor = armorMatch.id; updateCostumeHUD(); }
-      }
-      showInfo(`${cd.emoji} ${cd.nameHeb} — ${cd.desc}`, '#ffd700', 2500);
-      card.style.filter = 'brightness(1.7)';
-      setTimeout(() => { card.style.filter = ''; }, 200);
-    });
+  defs.forEach(d => {
+    const card = createCard({ img: images[d.id], name: d.nameHeb, emoji: d.emoji, bg: d.bg, title: d.desc });
+    card.addEventListener('click', () => { selectCard(card); onPick(d, card); });
     grid.appendChild(card);
   });
 }
 
-
-
-
-
-
-
-
-
-
-// ── Build GOG creature cards inside the library panel ─────
-function buildLibGogCreatures() {
-  const grid = document.getElementById('libGogCreatureGrid');
-  if (!grid || grid.children.length > 0) return;
-  GOG_CREATURE_DEFS.forEach(crd => {
-    const card = document.createElement('div');
-    card.className = 'libGogCard';
-    card.title = crd.desc;
-    const crImg = CREATURE_IMAGES[crd.id];
-    card.innerHTML = crImg
-      ? `<img src="${crImg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d0d08;display:block;">`
-      : `<div class="libGogCardBg" style="background:${crd.bg}"></div>
-         <div class="libGogCardDeco"><span>${crd.deco[0]}</span><span>${crd.deco[1]}</span></div>
-         <div class="libGogCardChar">${crd.emoji}</div>
-         <div class="libGogCardName">${crd.nameHeb}</div>`;
-    card.addEventListener('click', () => {
-      document.querySelectorAll('#libGogCreatureGrid .libGogCard').forEach(c => c.classList.remove('sel'));
-      card.classList.add('sel');
-      card.style.filter = 'brightness(1.7)';
-      setTimeout(() => { card.style.filter = ''; }, 200);
-      selectLibItem('creature', crd.creatureId, crd.emoji, crd.nameHeb, card);
-    });
-    grid.appendChild(card);
+function buildLibGogCostumes() {
+  buildCardGrid('libGogCostumeGrid', GOG_COSTUME_DEFS, COSTUME_IMAGES, cd => {
+    state.selectedGogCostume = cd;
+    const armorMatch = cd.armorId && ARMOR_DEFS.find(a => a.id === cd.armorId);
+    if (armorMatch) { playerCostume.armor = armorMatch.id; updateCostumeHUD(); }
+    showInfo(`${cd.emoji} ${cd.nameHeb}: ${cd.desc}`, 'var(--c-gold-hi)', 2500);
   });
+}
+
+function buildLibGogCreatures() {
+  buildCardGrid('libGogCreatureGrid', GOG_CREATURE_DEFS, CREATURE_IMAGES, (crd, card) =>
+    selectLibItem('creature', crd.creatureId, crd.emoji, crd.nameHeb, card));
 }
 
 // Build costume grids
@@ -151,11 +111,6 @@ document.getElementById('libCloseBtn').addEventListener('click', ()=>{
   document.getElementById('libPanel').classList.remove('open');
 });
 
-// Menu dropdown toggle
-document.getElementById('menuToggleBtn').addEventListener('click', ()=>{
-  document.getElementById('menuDropdown').classList.toggle('open');
-});
-
 // Game stats system
 state.playerHP = 100;
 state.playerMaxHP = 100;
@@ -170,11 +125,11 @@ export function updateStatsHUD() {
   const prev = [...BELIEVER_MILESTONES].reverse().find(m => m <= n) ?? 0;
   const pct = next > prev ? ((n - prev) / (next - prev)) * 100 : 100;
   document.getElementById('believersVal').textContent = n;
-  document.getElementById('believersFill').style.width = pct + '%';
+  document.getElementById('believersFill').style.setProperty('--p', pct / 100);
   // חיים: קו דק שמופיע רק כשהשחקן פגוע
   const hp = Math.max(0, Math.min(1, state.playerHP / state.playerMaxHP));
   document.getElementById('lifeLine').classList.toggle('hurt', hp < 1);
-  document.getElementById('lifeFill').style.width = hp * 100 + '%';
+  document.getElementById('lifeFill').style.setProperty('--p', hp);
 }
 
 export function addGold(n) { state.playerGold += n; updateStatsHUD(); }
@@ -192,7 +147,7 @@ document.querySelectorAll('.lTab').forEach(tab => {
     document.querySelectorAll('.lTab').forEach(t=>t.classList.remove('sel'));
     tab.classList.add('sel');
     ['blocks','structs','interact','creatures','costumes','world'].forEach(id=>{
-      document.getElementById('tab-'+id).style.display = id===tab.dataset.tab?'block':'none';
+      document.getElementById('tab-'+id).hidden = id !== tab.dataset.tab;
     });
     if (tab.dataset.tab === 'costumes')  buildLibGogCostumes();
     if (tab.dataset.tab === 'creatures') buildLibGogCreatures();
@@ -229,10 +184,10 @@ document.addEventListener('keydown', e => {
 state.worldSZ = SZ; // track current world size (matches SZ initially)
 
 document.querySelectorAll('.wBtn').forEach(btn => {
-  btn.addEventListener('click', ()=>{
+  btn.addEventListener('click', async ()=>{
     const newSZ = parseInt(btn.dataset.size);
     if(newSZ === state.worldSZ) return;
-    if(!confirm(`להרחיב את העולם ל-${newSZ}×${newSZ}? זה עלול לקחת כמה שניות.`)) return;
+    if(!await confirmDialog(`להרחיב את העולם ל-${newSZ}×${newSZ}? זה עלול לקחת כמה שניות.`, { ok: 'הרחב' })) return;
 
     document.querySelectorAll('.wBtn').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
@@ -240,7 +195,7 @@ document.querySelectorAll('.wBtn').forEach(btn => {
     // Generate new terrain for the expanded area
     expandWorld(state.worldSZ, newSZ);
     state.worldSZ = newSZ;
-    showInfo(`🌍 עולם הורחב ל-${newSZ}×${newSZ}!`, '#56c936', 3000);
+    showInfo(`העולם הורחב ל-${newSZ}×${newSZ}`, 'var(--c-olive)', 3000);
     document.getElementById('libPanel').classList.remove('open');
   });
 });
