@@ -9,8 +9,8 @@ import { facingRotation, rotationToward, cornerForCentre } from '../blueprint.mj
 import { dir, rimRadius, surfaceAt } from './shape.mjs';
 import { hash2 } from '../noise.mjs';
 
-/** The gate (and avenue) face the rainbow stair. */
-export const gateAngle = (o) => Math.atan2(o.stair.at[1], o.stair.at[0]);
+/** Direction the gate (and the avenue) face. */
+export const gateAngle = (o) => Math.atan2(o.gateToward[1], o.gateToward[0]);
 
 /** A point `along` the avenue direction and `across` it, in world blocks. */
 function at(o, angle, along, across = 0) {
@@ -77,5 +77,5 @@ export function olympusLayout(o) {
     }
   }
 
-  return { gateAngle: ga, gate: at(o, ga, rim), buildings, gods };
+  return { gateAngle: ga, buildings, gods };
 }

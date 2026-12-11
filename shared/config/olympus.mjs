@@ -10,8 +10,8 @@
 export const OLYMPUS = {
   id: 'olympus',
   name: 'האולימפוס',
-  center: [190, 150],        // world x, z: above the hills between Lefkes and Marpissa
-  top: 108,                  // city ground row; the temple's roof ends ~28 rows higher
+  center: [228, 138],        // world x, z: high above Paros' east coast, far from Parikia
+  top: 216,                  // city ground row; the temple's roof ends ~28 rows higher
   radius: 50,                // rim radius; the rim wobbles by ±edgeWobble
   edgeWobble: 4,
   depth: 24,                 // how far the rocky underside hangs below the city at its middle
@@ -39,16 +39,20 @@ export const OLYMPUS = {
 
   stoa: 'stoa', stoaLength: 15,          // two colonnades flanking the avenue in the city
   gate: 'propylaea',
+  gateToward: [-1, 0.1],     // the gate and the avenue face west, toward Parikia
   fountain: 'fountain',
   statue: 'statue',
   trees: 0.35,               // laurel/olive density in the gardens (0..1)
 
-  clouds: { rim: 46, under: 22, drifting: 14 },   // cloud puffs on the rim, under it and around it
-
-  // Iris' rainbow stair: a spiral around a cloud pillar, from the hills south of Parikia
-  // (relative to the centre) up to the gate, so walkers can reach Olympus too. The pillar takes the nearest
-  // free, gentle patch of land within `search` blocks of `at`.
-  stair: { at: [-54, 28], radius: 3.5, search: 12, block: 'rainbow', pillar: 'cloud' },
+  // Solid cloud blocks: puffs on the rim, under the rock and around the city, so from
+  // below only the temple's roof peeks out of the clouds.
+  clouds: { rim: 90, under: 50, drifting: 40 },
+  // Painted clouds (sprites, nothing to stand on): one layer burying the underside, one
+  // ring round the city's edge. Radius from the centre, height relative to `top`, size in blocks.
+  cloudBank: [
+    { count: 36, radius: [0, 58], height: [-36, -8], size: [50, 100] },
+    { count: 44, radius: [56, 95], height: [-26, -2], size: [35, 75] },
+  ],
 
   // Mythological creatures living in the gardens (client spawns them when the world loads).
   creatures: [

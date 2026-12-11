@@ -18,6 +18,6 @@ export const isSeaWorld = (type) => SEA_WORLD_TYPES.includes(type);
  *  sky realms such as Olympus float above it. Spawn and creature ground scans start here. */
 export const SKY_FLOOR = 80;
 
-/** Flight ceiling. Must stay above the highest sky realm (Olympus' temple roof ~136)
+/** Flight ceiling. Must stay above the highest sky realm (Olympus' temple roof ~244)
  *  and inside the camera far plane (400) / sky radius (380). */
-export const MAX_FLY_Y = 180;
+export const MAX_FLY_Y = 270;

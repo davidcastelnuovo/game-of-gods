@@ -32,12 +32,15 @@ export function createSky(scene, { sun, hemi, ambient, phase = 0.18 } = {}) {
   const cloudTint = new THREE.Color();
   let t = phase;
   let paused = false;
+  const tinted = new Set();   // cloud groups outside the sky (cloud banks) that follow its light
 
   const sky = {
     root, sunDirection, sunColor, horizonColor, zenithColor,
     get phase() { return t; },
     setPhase(p) { t = ((p % 1) + 1) % 1; },
     setPaused(v) { paused = v; },
+    /** Light a cloud group in the scene like the sky's own clouds (sunset pink, night grey). */
+    tintClouds(group, on = true) { if (on) tinted.add(group); else tinted.delete(group); },
     update(dt, camera) {
       if (!root.visible) return;   // hidden (e.g. underwater): leave fog and background to the caller
       if (!paused) t = (t + dt / STYLE.dayLength) % 1;
@@ -57,6 +60,7 @@ export function createSky(scene, { sun, hemi, ambient, phase = 0.18 } = {}) {
       sunSprite.visible = s.sunHeight > -0.12;
 
       clouds.update(dt, cloudTint.copy(horizonColor).lerp(sunColor, 0.5).lerp(WHITE, Math.max(0, s.sunHeight)));
+      for (const g of tinted) for (const c of g.children) c.material.color.copy(cloudTint);
 
       if (sun) {
         sun.color.copy(sunColor);

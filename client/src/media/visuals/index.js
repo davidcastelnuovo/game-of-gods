@@ -6,6 +6,7 @@ export { RAMPS, SEA, SKY_KEYS, SUN, CLOUD, BOAT } from './palette.js';
 export { STYLE } from './style.js';
 export { BLOCK_LOOKS, hasBlockLook, createBlockTexture, createBlockMaterials, blockSwatchURL } from './textures/block-textures.js';
 export { createSky } from './sky/create-sky.js';
+export { createCloudBank } from './sky/clouds.js';
 export { dayState } from './sky/day-cycle.js';
 export { createSea } from './sea/ocean.js';
 export { SEA_LEVEL, WAVES, waveHeight, waveSlope } from './sea/waves.js';

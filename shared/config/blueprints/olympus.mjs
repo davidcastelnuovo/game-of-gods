@@ -153,7 +153,7 @@ export const statue = {
   ],
 };
 
-/** Propylaea: the monumental gate where Iris' rainbow reaches Olympus. Passage 5 wide. */
+/** Propylaea: the monumental gate at the head of the avenue, opening onto the clouds. Passage 5 wide. */
 export const propylaea = {
   id: 'propylaea',
   name: 'שער האולימפוס',
