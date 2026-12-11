@@ -1,41 +1,38 @@
-# לקוח משחקי האלים (Vite — שלב A)
+# לקוח משחקי האלים
 
-פיצול הדרגתי של `minecraft-chaluton.html` למודולי ES. **המשחק בפרודקשן עדיין נטען מהקובץ המונוליתי** דרך השרת.
+כל המשחק, כמודולי ES שנבנים עם Vite. תיקייה לכל נושא, וכל נתון או נכס גרפי מוגדר במקום אחד.
 
-## מבנה תיקיות
+## תיקיות (`src/`)
 
-| תיקייה | תפקיד (מתוכנן) |
-|--------|----------------|
-| `src/render/` | renderer, תאורה, שמיים |
-| `src/world/` | בלוקים, InstancedMesh, עולם |
-| `src/net/` | REST, WebSocket |
-| `src/ui/` | HUD, ספרייה, תפריטים |
-| `src/game/` | מצב משחק, יצורים, אלים |
-| `src/assets/` | ייבוא glTF/טקסטורות (עתידי) |
+| תיקייה | תפקיד |
+|--------|-------|
+| `main.js` | נקודת כניסה: טוען את כל המודולים, מתחיל את לולאת המשחק ואת מסך הכניסה |
+| `config/` | **נתונים בלבד**: בלוקים וצבעים (`blocks.js`), אלים (`gods.js`), כרטיסי בחירה (`select-cards.js`), יעד ה-build (`target.js`) |
+| `media/` | **כל הגרפיקה**: `images/<סט>/<שם>.jpg` (אלים, נשקים, תלבושות, יצורים), `textures/` (טקסטורות בלוקים), `sprites/` (ספרייטים לכרטיסים), `index.js` (רישום) |
+| `core/` | לולאת המשחק, כניסה/יציאה מעולם, `state.js` (משתנים שכמה מודולים משנים), עזרים |
+| `render/` | renderer, סצנה, תאורה, שמיים, culling, בלוקים מונפשים, גלישת עולם |
+| `world/` | מאגר הבלוקים, InstancedMesh, דלתות/חלונות, זרימת מים, שמירה וטעינה |
+| `player/` | שחקן ופיזיקה, כיוון, גוף, ידיים בגוף ראשון, תלבושות |
+| `input/` | מקלדת, גלגלת, Pointer Lock |
+| `mobile/` | שכבת המגע: shim ל-Pointer Lock, שני ג'ויסטיקים |
+| `combat/` `creatures/` `gods/` `effects/` `audio/` `structures/` | קרב וחיצים, יצורים, כוחות האלים, אפקטים, צליל, מבנים |
+| `game-mode/` | מצב משחק: עולם, כפר, תושבים, מפלצות, ניצחון/הפסד |
+| `ui/` | מסכים ותפריטים: כניסה, בחירת עולם/אל/נשק, ספרייה (📚, כולל לשונית בלוקים), מיני-מפה, הודעות (`info.js`) |
+| `net/` | REST (`api.js`), WebSocket, שחקנים מרוחקים, ו-`local-api.js` לגרסת הארטיפקט |
+| `styles/` | CSS: `game.css` ו-`touch.css` |
 
-**בפר בזה:** `world/block-definitions.js`, `net/api.js`, `net/ws-protocol.js`, `render/bootstrap.js`.
+## כללים
 
-## פיתוח
+- **נכס גרפי חדש** → `media/`. החלפת תמונה = החלפת הקובץ באותו שם, בלי לגעת בקוד.
+- **מספרים, צבעים, רשימות** → `config/`. לא בתוך קוד הלוגיקה.
+- **משתנה שמודול אחר צריך לשנות** → `state.X` ב-`core/state.js` (ייבוא ב-ES הוא לקריאה בלבד).
+- לפני שכותבים פונקציה, מחפשים אם כבר יש כזו (למשל `showInfo` ב-`ui/info.js`).
+
+## פקודות
 
 ```bash
-# טרמינל 1 — שרת (משחק מלא + API + WS)
-cd server && npm install && node server.js
-
-# טרמינל 2 — Vite (scaffold בלבד, פורט 5173)
-cd client && npm install && npm run dev
+npm run dev              # פורט 5173, עם פרוקסי ל-/api ול-/ws של השרת (פורט 3000)
+npm run build            # → dist/ (מוגש מ-server/)
+npm run build:artifact   # → dist-artifact/index.html (קובץ אחד, בלי שרת)
+npm run build:all        # שניהם
 ```
-
-ב-Vite, בקשות ל-`/api/*` ו-`/ws` מנותבות ל-`localhost:3000` (ראה `vite.config.js`).
-
-## בנייה
-
-```bash
-cd client && npm run build
-```
-
-הפלט ב-`client/dist/`. עדיין **לא** מוגש אוטומטית ב-`/` — השרת ממשיך להגיש `minecraft-chaluton.html`.
-
-## בדיקה ידנית (smoke)
-
-1. `cd server && node server.js` → פתח `http://localhost:3000/` — המשחק נטען, מולטיפלייר עובד.
-2. `cd client && npm run dev` → `http://localhost:5173/` — דף scaffold מציג ספירת מודולים.

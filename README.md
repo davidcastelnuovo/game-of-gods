@@ -1,38 +1,33 @@
 # משחקי האלים (Game of GODS)
 
 משחק ווקסלים בדפדפן (Three.js) עם שרת Express, שמירת עולמות ומולטיפלייר WebSocket.
+עובד במחשב ובטלפון, וגם כארטיפקט ב-claude.ai (ליחיד, בלי שרת).
 
-## הרצה מהירה (פרודקשן / משחק מלא)
-
-```bash
-cd server
-npm install
-node server.js
-```
-
-פתח **http://localhost:3000/** — מוגש `minecraft-chaluton.html` (כולל `?invite=` לקישורי הצטרפות).
-
-## פיתוח לקוח מודולרי (Vite)
-
-המשחק המלא עדיין רץ מהמונולית; תיקיית `client/` היא תחילת שלב A (מודולים).
+## הרצה
 
 ```bash
-# טרמינל 1
-cd server && node server.js
-
-# טרמינל 2
-cd client && npm install && npm run dev
+cd client && npm install && npm run build   # בונה את המשחק ל-client/dist
+cd ../server && npm install && node server.js
 ```
 
-- משחק: **http://localhost:3000/**
-- Scaffold Vite: **http://localhost:5173/** (פרוקסי ל-API ו-WS)
+פתח **http://localhost:3000/** (כולל `?invite=` לקישורי הצטרפות).
 
-פרטים: [client/README.md](./client/README.md).
+פיתוח עם רענון חי: `node server.js` בטרמינל אחד ו-`cd client && npm run dev` בשני → http://localhost:5173/
 
-## מובייל
+## מבנה
 
-המשחק עובד בטלפון ובטאבלט (ג'ויסטיק, גרירה למבט, כפתורי פעולה), ניתן להתקנה למסך הבית (PWA), ויש עטיפת Capacitor לאנדרואיד ו-iOS. פרטים: [mobile/README.md](./mobile/README.md).
+| תיקייה | מה יש בה |
+|--------|----------|
+| `client/` | המשחק עצמו: מודולי ES לפי נושא, `media/` לכל הגרפיקה, `config/` לנתונים. פירוט ב-[client/README.md](./client/README.md) |
+| `server/` | Express: חשבונות, שמירת עולמות, WebSocket למולטיפלייר. מגיש את `client/dist` |
+| `shared/` | קוד משותף לשרת ולדפדפן (מחולל העולמות) |
+| `mobile/` | עטיפת Capacitor לאנדרואיד ו-iOS. פירוט ב-[mobile/README.md](./mobile/README.md) |
+| `docs/` | מסמכים (צינור נכסים תלת־ממד) |
 
-## מסמכים
+## גרסת ארטיפקט
 
-- [docs/assets-pipeline.md](./docs/assets-pipeline.md) — זרימת נכסים תלת־ממד (עברית)
+```bash
+cd client && npm run build:artifact   # → client/dist-artifact/index.html, קובץ אחד
+```
+
+אותו קוד בדיוק, בלי חשבונות ומולטיפלייר. העולמות נוצרים בדפדפן ונשמרים כהבדלים בלבד (`client/src/net/local-api.js`).

@@ -1,0 +1,156 @@
+import { state } from '../core/state.js';
+import { scene } from '../render/scene.js';
+import { animBlocks, world } from './world-store.js';
+import { setBlock } from './instanced-blocks.js';
+import { clearChunks, flushChunks } from './chunks/chunk-meshes.js';
+import { INTERACTIVE_TYPES, animInteract, interactWorld, setInteractBlock } from './interactive-blocks.js';
+import { CREATURE_DEFS, creatures, spawnCreature } from '../creatures/index.js';
+import { clearOlympus } from '../olympus/index.js';
+import { showInfo } from '../ui/info.js';
+import { farTiles } from '../render/culling.js';
+import { api } from '../net/api.js';
+import { villagers } from '../game-mode/villagers.js';
+import { acidProjectiles, gmMonsters } from '../game-mode/monsters.js';
+
+// ── World load / save ──────────────────────────────────
+function serializeWorld() {
+  const blocks = [];
+  world.forEach(info => {
+    blocks.push({ x: info.x, y: info.y, z: info.z, id: info.id });
+  });
+  // שמור דלתות וחלונות (interactWorld) — רק ה-anchor של כל דלת, עם כיוון
+  const savedAnchors = new Set();
+  interactWorld.forEach(root => {
+    const d = root.userData;
+    if (!d.anchorKey || savedAnchors.has(d.anchorKey)) return; // מנע כפילויות
+    savedAnchors.add(d.anchorKey);
+    const entry = { x: d.x, y: d.y, z: d.z, id: d.id };
+    if (d.id === 'door_wood' || d.id === 'door_iron') entry.orientX = !!d.orientX;
+    blocks.push(entry);
+  });
+  return blocks;
+}
+
+export function loadWorldBlocks(blocks) {
+  // Small worlds: synchronous fast-path; large worlds: async with progress bar
+  if (blocks.length < 4000) { _loadWorldSync(blocks); return Promise.resolve(); }
+  return _loadWorldAsync(blocks);
+}
+
+export function _clearWorld() {
+  clearChunks();
+  world.clear();
+  animBlocks.clear();
+  creatures.forEach(c => scene.remove(c.group));
+  creatures.length = 0;
+  clearOlympus();
+  interactWorld.forEach(m => scene.remove(m));
+  interactWorld.clear();
+  animInteract.clear();
+  // Clear LOD tiles (they use creative-mode terrain, wrong for game mode)
+  farTiles.forEach(m => scene.remove(m));
+  farTiles.clear();
+  // Clear game mode entities
+  if (typeof villagers !== 'undefined') {
+    villagers.forEach(v => scene.remove(v.group));
+    villagers.length = 0;
+  }
+  if (typeof gmMonsters !== 'undefined') gmMonsters.length = 0;
+  if (typeof acidProjectiles !== 'undefined') {
+    acidProjectiles.forEach(a => { scene.remove(a.mesh); scene.remove(a.trail); });
+    acidProjectiles.length = 0;
+  }
+}
+
+function _spawnCreatureBlocks(creatureSpawns) {
+  creatureSpawns.forEach(b => {
+    const ctype = b.id.split(':')[1];
+    if (CREATURE_DEFS.find(d => d.id === ctype)) {
+      spawnCreature(ctype); // builds full 3D body
+    }
+  });
+}
+
+function _loadWorldSync(blocks) {
+  _clearWorld();
+  const creatureSpawns = [];
+  blocks.forEach(b => {
+    if (b.id && b.id.startsWith('creature:')) creatureSpawns.push(b);
+    else if (INTERACTIVE_TYPES.has(b.id)) setInteractBlock(b.x, b.y, b.z, b.id, { orientX: !!b.orientX });
+    else setBlock(b.x, b.y, b.z, b.id);
+  });
+  flushChunks();
+  _spawnCreatureBlocks(creatureSpawns);
+}
+
+function _loadWorldAsync(blocks) {
+  return new Promise(resolve => {
+    _clearWorld();
+    const overlayMsg  = document.getElementById('overlayMsg');
+    const loadBar     = document.getElementById('loadBar');
+    const loadBarFill = document.getElementById('loadBarFill');
+    document.getElementById('overlay').style.display = 'flex';
+    loadBar.style.display = 'block';
+
+    const regular = [], creatures = [];
+    blocks.forEach(b =>
+      (b.id && b.id.startsWith('creature:') ? creatures : regular).push(b));
+
+    // Placing blocks is cheap now (meshes are built once at the end), so each
+    // frame fills a time budget instead of a fixed batch.
+    const FRAME_BUDGET_MS = 25, total = regular.length;
+    let i = 0;
+    function step() {
+      const until = performance.now() + FRAME_BUDGET_MS;
+      for (; i < total && (i % 256 !== 0 || performance.now() < until); i++) {
+        const b = regular[i];
+        if (INTERACTIVE_TYPES.has(b.id)) setInteractBlock(b.x, b.y, b.z, b.id, { orientX: !!b.orientX });
+        else setBlock(b.x, b.y, b.z, b.id);
+      }
+      const pct = Math.round(i / total * 100);
+      loadBarFill.style.width = pct + '%';
+      if (overlayMsg) overlayMsg.textContent = `טוען... ${pct}%`;
+      if (i < total) { requestAnimationFrame(step); return; }
+      flushChunks();
+      _spawnCreatureBlocks(creatures);
+      loadBar.style.display = 'none';
+      if (overlayMsg) overlayMsg.textContent = 'לחץ בכל מקום כדי להתחיל לשחק';
+      resolve();
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+
+
+export async function saveWorldNow(silent) {
+  if (!state.currentWorld || !state.isOwner) return;
+  // לא לשמור באמצע טעינת עולם: serializeWorld היה מחזיר עולם חלקי ומוחק את השאר
+  if (document.getElementById('loadBar')?.style.display === 'block') return;
+  try {
+    await api('PUT', `/api/worlds/${state.currentWorld.id}/save`, { blocks: serializeWorld() });
+    const sb = document.getElementById('saveBtn');
+    if (sb) sb.textContent = '💾 שמור';
+    if (!silent) showInfo('💾 נשמר!', '#56c936', 1500);
+  } catch (e) {
+    showInfo('❌ שגיאה בשמירה: ' + e.message, '#f77', 3000);
+  }
+}
+
+// Debounced save — called after every user block change.
+// Waits 5 s of inactivity then saves silently.
+export function triggerDirtySave() {
+  if (!state.isOwner) return;
+  const sb = document.getElementById('saveBtn');
+  if (sb && sb.style.display !== 'none') sb.textContent = '💾 שמור •';
+  if (state.dirtySaveTimer) clearTimeout(state.dirtySaveTimer);
+  state.dirtySaveTimer = setTimeout(() => {
+    state.dirtySaveTimer = null;
+    saveWorldNow(true); // silent — no toast, just saves
+  }, 5000);
+}
+
+export function startAutoSave() {
+  if (state.autoSaveTimer) clearInterval(state.autoSaveTimer);
+  state.autoSaveTimer = setInterval(() => saveWorldNow(true), 15000); // every 15 s (silent)
+}

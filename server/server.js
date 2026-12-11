@@ -20,8 +20,9 @@ app.use((_req, res, next) => {
 // Parse JSON bodies up to 10 MB (large world saves)
 app.use(express.json({ limit: '10mb' }));
 
-// Serve static files
-app.use(express.static(path.join(__dirname, '..')));
+// Serve the built client (cd client && npm run build)
+const WEB_ROOT = path.join(__dirname, '..', 'client', 'dist');
+app.use(express.static(WEB_ROOT));
 
 // API routes
 app.use('/api/auth',   authRouter);
@@ -29,7 +30,9 @@ app.use('/api/worlds', worldsRouter);
 
 // Fallback: serve the game for any unknown route (supports ?invite= deep-links)
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'minecraft-chaluton.html'));
+  res.sendFile(path.join(WEB_ROOT, 'index.html'), err => {
+    if (err) res.status(500).send('Client not built. Run: cd client && npm install && npm run build');
+  });
 });
 
 const server = http.createServer(app);

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>משחקי האלים · בלוקים וחומרי בנייה</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b4dcf2; font-family: system-ui, sans-serif; }
+  #sheet { position: fixed; top: 8px; left: 8px; display: grid; grid-template-columns: repeat(4, 48px); gap: 4px;
+           background: rgba(0,0,0,.35); padding: 6px; border-radius: 8px; max-height: 96vh; overflow: auto; }
+  #sheet div { width: 48px; height: 48px; background-size: cover; image-rendering: pixelated; position: relative; }
+  #sheet span { position: absolute; bottom: 0; inset-inline: 0; font: 9px system-ui; color: #fff; background: rgba(0,0,0,.55); text-align: center; }
+</style>
+</head>
+<body>
+<div id="sheet"></div>
+<script type="module" src="./blocks.js"></script>
+</body>
+</html>
